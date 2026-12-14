@@ -1,0 +1,3600 @@
+<!--
+  =============================================================================
+  Enterprise Process Ontology Studio v4.4
+  Copyright (c) 2025-present Yasen / EA-PlayGround (https://github.com/EA-PlayGround/process_modeling)
+  SPDX-License-Identifier: GPL-3.0-or-later
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  Output & Data Clarification:
+  BPMN 2.0 diagrams (.bpmn, .xml), project files (.proj.json), exported
+  graphics (.svg, .png), and generated OWL/RDF ontologies (.ttl, .rdf)
+  created with this tool are user-generated artifacts and are NOT bound
+  by GPL-3.0 copyleft restrictions.
+
+  Third-Party Libraries & Attribution Notices:
+  - bpmn-js v17.11.1 (https://bpmn.io) — Copyright (c) 2014-present Camunda Services GmbH
+    Licensed under the bpmn.io License (MIT + visual bpmn.io watermark preservation).
+  - diagram-js, bpmn-moddle, moddle, moddle-xml — Copyright (c) 2014-present Camunda Services GmbH
+    Licensed under the MIT License.
+  - bpmn-font — Copyright (c) 2014-present Camunda Services GmbH / bpmn.io
+    Licensed under the SIL Open Font License 1.1 (fonts) & MIT License (CSS).
+  - Tailwind CSS — Copyright (c) Tailwind Labs, Inc.
+    Licensed under the MIT License.
+  See THIRD-PARTY-LICENSES.md in the repository for full license texts.
+  =============================================================================
+-->
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enterprise Process Ontology Studio v4.4</title>
+  <!-- Tailwind CSS (MIT License - Copyright (c) Tailwind Labs, Inc.) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <!-- bpmn-js v17.11.1 CSS & Production Modeler Bundle (bpmn.io License / MIT / SIL OFL 1.1) -->
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/diagram-js.css" />
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-js.css" />
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-font/css/bpmn.css" />
+  <script src="https://unpkg.com/bpmn-js@17.11.1/dist/bpmn-modeler.production.min.js"></script>
+
+  <style>
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.6);
+    }
+
+    #canvas-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 240px;
+      overflow: hidden;
+    }
+
+    #bpmn-canvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Subprocess quick +/- toggle button overlaid on canvas */
+    .subprocess-toggle-btn {
+      position: absolute;
+      z-index: 25;
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    html:not(.dark) .subprocess-toggle-btn {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #94a3b8;
+    }
+    .subprocess-toggle-btn:hover {
+      transform: scale(1.1);
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+
+    /* Dropdown menus */
+    .studio-dropdown-panel {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      margin-top: 3px;
+      min-width: 245px;
+      z-index: 60;
+      border-radius: 0.5rem;
+      padding: 0.25rem;
+      box-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.55);
+    }
+    .studio-dropdown.open .studio-dropdown-panel {
+      display: block;
+    }
+
+    /* Knowledge Graph SVG styling */
+    #kg-svg {
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    #kg-svg:active {
+      cursor: grabbing;
+    }
+    .kg-node {
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+    .kg-node:hover {
+      filter: brightness(1.15);
+    }
+    .kg-node.selected circle,
+    .kg-node.selected rect {
+      stroke: #38bdf8 !important;
+      stroke-width: 3px !important;
+    }
+
+    /* Draggable split handle */
+    #xml-splitter {
+      width: 6px;
+      cursor: col-resize;
+      transition: background-color 0.15s ease;
+    }
+    #xml-splitter:hover,
+    #xml-splitter.dragging {
+      background-color: #0284c7;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 select-none">
+
+  <!-- ===================================================================== -->
+  <!-- TOP MENU & BRAND HEADER BAR                                           -->
+  <!-- ===================================================================== -->
+  <header class="h-12 shrink-0 flex items-center justify-between px-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 z-40">
+    <!-- Left: Crisp Inline SVG EKA BPMN Logo + Title + Menu Bar -->
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="flex items-center gap-2.5 pr-2.5 border-r border-slate-200 dark:border-slate-800">
+        <!-- Inline SVG EKA BPMN Brain & Knowledge Graph Mark -->
+        <div class="relative h-9 w-9 rounded-lg overflow-hidden ring-1 ring-slate-300 dark:ring-slate-700 bg-white dark:bg-slate-950 flex items-center justify-center shrink-0 shadow-xs" title="EKA BPMN — Enterprise Process Ontology Studio">
+          <svg viewBox="0 0 44 44" class="h-8 w-8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="EKA BPMN Logo">
+            <path d="M20.5 7.5C16.2 7.5 13.4 10.1 13.4 13.1C11.1 13.6 9.5 15.6 9.5 18.1C9.5 19.6 10.1 20.9 11.1 21.8C10.1 22.9 9.5 24.4 9.5 26C9.5 29.1 11.8 31.6 14.8 32C15.6 33.9 17.7 35.2 20.5 35.2V7.5Z" fill="#64748B" />
+            <path d="M18.5 12.5C16.2 12.5 14.8 13.9 14.8 15.6M18.5 18.2C15.5 18.2 13.2 19.4 12.4 21.1M18.5 24.2C15.8 24.2 13.8 25.5 13.3 27.4M18.5 29.5C16.8 29.5 15.6 30.3 15.2 31.4" stroke="#F8FAFC" stroke-width="1.35" stroke-linecap="round"/>
+            <path d="M23.5 8.5L30.2 12.2L34.5 18.8L32.8 26.8L27.2 33.2L23.5 34.5" stroke="#64748B" stroke-width="1.2" stroke-linejoin="round"/>
+            <line x1="23.5" y1="8.5" x2="23.5" y2="34.5" stroke="#64748B" stroke-width="1.3"/>
+            <line x1="23.5" y1="14.5" x2="30.2" y2="12.2" stroke="#64748B" stroke-width="1.2"/>
+            <line x1="23.5" y1="14.5" x2="28.8" y2="19.5" stroke="#0284C7" stroke-width="1.6"/>
+            <line x1="28.8" y1="19.5" x2="34.5" y2="18.8" stroke="#64748B" stroke-width="1.2"/>
+            <line x1="28.8" y1="19.5" x2="23.5" y2="24.5" stroke="#0284C7" stroke-width="1.6"/>
+            <line x1="28.8" y1="19.5" x2="30.5" y2="27.2" stroke="#0284C7" stroke-width="1.6"/>
+            <line x1="23.5" y1="24.5" x2="30.5" y2="27.2" stroke="#0284C7" stroke-width="1.6"/>
+            <line x1="30.5" y1="27.2" x2="32.8" y2="26.8" stroke="#64748B" stroke-width="1.2"/>
+            <line x1="23.5" y1="29.5" x2="30.5" y2="27.2" stroke="#64748B" stroke-width="1.2"/>
+            <circle cx="23.5" cy="8.5" r="2.1" fill="#64748B"/>
+            <circle cx="30.2" cy="12.2" r="2.1" fill="#64748B"/>
+            <circle cx="34.5" cy="18.8" r="2.1" fill="#64748B"/>
+            <circle cx="32.8" cy="26.8" r="1.9" fill="#64748B"/>
+            <circle cx="27.2" cy="33.2" r="2.0" fill="#64748B"/>
+            <circle cx="23.5" cy="34.5" r="2.0" fill="#64748B"/>
+            <circle cx="28.8" cy="19.5" r="2.6" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.6"/>
+            <circle cx="23.5" cy="24.5" r="2.4" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.6"/>
+            <circle cx="30.5" cy="27.2" r="2.5" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.6"/>
+            <text x="22" y="41.8" text-anchor="middle" fill="#64748B" font-family="Inter, sans-serif" font-size="5.6" font-weight="800" letter-spacing="0.4">EKA BPMN</text>
+          </svg>
+        </div>
+
+        <div class="leading-tight">
+          <div class="flex items-center gap-1.5">
+            <span class="font-semibold text-xs sm:text-sm tracking-tight text-slate-900 dark:text-white truncate">
+              Enterprise Process Ontology Studio
+            </span>
+            <span class="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30">
+              v4.4
+            </span>
+          </div>
+          <div class="text-[10px] text-slate-500 dark:text-slate-400 hidden sm:block">
+            BPMN 2.0 • SubProcesses &amp; CallActivity • OWL/RDF
+          </div>
+        </div>
+      </div>
+
+      <!-- Menu Bar: File, Edit, Export, View, Help -->
+      <nav class="flex items-center gap-0.5 text-xs font-medium" aria-label="Studio Menu">
+        <!-- FILE MENU -->
+        <div class="studio-dropdown relative" data-menu="file">
+          <button type="button" onclick="toggleMenu('file')" class="px-2.5 py-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            File
+          </button>
+          <div class="studio-dropdown-panel bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+            <button type="button" onclick="closeAllMenus(); createNewProject();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
+              <span>New Project</span><span class="text-slate-400 font-mono text-[10px]">Reset</span>
+            </button>
+            <button type="button" onclick="closeAllMenus(); loadSampleProject();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
+              <span>Load v4.4 Sample Project</span><span class="text-sky-500 text-[10px]">Demo</span>
+            </button>
+            <div class="my-1 border-t border-slate-200 dark:border-slate-800"></div>
+            <button type="button" onclick="closeAllMenus(); saveProjectJson();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
+              <span>Save Project (.proj.json)</span><span class="text-slate-400 font-mono text-[10px]">Ctrl+S</span>
+            </button>
+            <button type="button" onclick="closeAllMenus(); saveProjectAs();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
+              <span>Save Project As...</span><span class="text-sky-500 font-mono text-[10px]">Save As</span>
+            </button>
+            <button type="button" onclick="closeAllMenus(); triggerFileInput('proj-file-input');" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
+              <span>Open Project (.proj.json)</span><span class="text-slate-400 font-mono text-[10px]">Load</span>
+            </button>
+            <div class="my-1 border-t border-slate-200 dark:border-slate-800"></div>
+            <button type="button" onclick="closeAllMenus(); triggerFileInput('bpmn-file-input');" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
+              <span>Import BPMN (.bpmn / .xml)</span><span class="text-slate-400 font-mono text-[10px]">XML</span>
+            </button>
+            <button type="button" onclick="closeAllMenus(); exportBpmnXml();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
+              <span>Export Active BPMN (.bpmn)</span><span class="text-slate-400 font-mono text-[10px]">XML</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- EDIT MENU -->
+        <div class="studio-dropdown relative" data-menu="edit">
+          <button type="button" onclick="toggleMenu('edit')" class="px-2.5 py-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            Edit
+          </button>
+          <div class="studio-dropdown-panel bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+            <button type="button" onclick="closeAllMenus(); performUndo();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
+              <span>Undo</span><span class="text-slate-400 font-mono text-[10px]">Ctrl+Z</span>
+            </button>
+            <button type="button" onclick="closeAllMenus(); performRedo();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
+              <span>Redo</span><span class="text-slate-400 font-mono text-[10px]">Ctrl+Y</span>
+            </button>
+            <div class="my-1 border-t border-slate-200 dark:border-slate-800"></div>
+            <button type="button" onclick="closeAllMenus(); performCopy();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
+              <span>Copy</span><span class="text-slate-400 font-mono text-[10px]">Ctrl+C</span>
+            </button>
+            <button type="button" onclick="closeAllMenus(); performCut();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
+              <span>Cut</span><span class="text-slate-400 font-mono text-[10px]">Ctrl+X</span>
+            </button>
+            <button type="button" onclick="closeAllMenus(); performPaste();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
+              <span>Paste</span><span class="text-slate-400 font-mono text-[10px]">Ctrl+V</span>
+            </button>
+            <div class="my-1 border-t border-slate-200 dark:border-slate-800"></div>
+            <button type="button" onclick="closeAllMenus(); deleteSelectedElement();" class="w-full text-left px-3 py-1.5 rounded hover:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex justify-between">
+              <span>Delete Selected</span><span class="font-mono text-[10px]">Del</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- EXPORT MENU -->
+        <div class="studio-dropdown relative" data-menu="export">
+          <button type="button" onclick="toggleMenu('export')" class="px-2.5 py-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            Export
+          </button>
+          <div class="studio-dropdown-panel bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+            <button type="button" onclick="closeAllMenus(); openRdfModal('turtle');" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
+              <span>Inspect &amp; Export Turtle (.ttl)</span><span class="text-emerald-500 font-mono text-[10px]">OWL/TTL</span>
+            </button>
+            <button type="button" onclick="closeAllMenus(); openRdfModal('rdfxml');" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
+              <span>Inspect &amp; Export RDF/XML (.rdf)</span><span class="text-emerald-500 font-mono text-[10px]">OWL/XML</span>
+            </button>
+            <button type="button" onclick="closeAllMenus(); downloadOntologyFile('turtle');" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
+              <span>Download .ttl File</span><span class="text-slate-400 font-mono text-[10px]">Save</span>
+            </button>
+            <button type="button" onclick="closeAllMenus(); downloadOntologyFile('rdfxml');" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
+              <span>Download .rdf File</span><span class="text-slate-400 font-mono text-[10px]">Save</span>
+            </button>
+            <div class="my-1 border-t border-slate-200 dark:border-slate-800"></div>
+            <button type="button" onclick="closeAllMenus(); exportDiagramSvg();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
+              <span>Export Diagram (.svg)</span><span class="text-slate-400 font-mono text-[10px]">SVG</span>
+            </button>
+            <button type="button" onclick="closeAllMenus(); exportDiagramPng();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
+              <span>Export Diagram (.png)</span><span class="text-slate-400 font-mono text-[10px]">PNG</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- VIEW MENU -->
+        <div class="studio-dropdown relative" data-menu="view">
+          <button type="button" onclick="toggleMenu('view')" class="px-2.5 py-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            View
+          </button>
+          <div class="studio-dropdown-panel bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+            <button type="button" onclick="closeAllMenus(); setViewMode('diagram');" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
+              <span>Diagram Mode</span><span id="view-check-diagram" class="text-sky-500 font-bold">✓</span>
+            </button>
+            <button type="button" onclick="closeAllMenus(); setViewMode('split');" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
+              <span>Split Mode (Diagram + XML)</span><span id="view-check-split" class="text-sky-500 font-bold hidden">✓</span>
+            </button>
+            <button type="button" onclick="closeAllMenus(); setViewMode('ontology');" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
+              <span>Ontology Knowledge Graph</span><span id="view-check-ontology" class="text-sky-500 font-bold hidden">✓</span>
+            </button>
+            <div class="my-1 border-t border-slate-200 dark:border-slate-800"></div>
+            <button type="button" onclick="closeAllMenus(); zoomCanvas(0.15);" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
+              <span>Zoom In</span><span class="text-slate-400 font-mono text-[10px]">+15%</span>
+            </button>
+            <button type="button" onclick="closeAllMenus(); zoomCanvas(-0.15);" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
+              <span>Zoom Out</span><span class="text-slate-400 font-mono text-[10px]">-15%</span>
+            </button>
+            <button type="button" onclick="closeAllMenus(); fitViewport();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
+              <span>Fit to Viewport</span><span class="text-slate-400 font-mono text-[10px]">Fit</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- HELP MENU -->
+        <div class="studio-dropdown relative" data-menu="help">
+          <button type="button" onclick="toggleMenu('help')" class="px-2.5 py-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            Help
+          </button>
+          <div class="studio-dropdown-panel bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+            <button type="button" onclick="closeAllMenus(); openHelpModal();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800">
+              v4.4 Guide, Shortcuts &amp; EKA/SKDL
+            </button>
+            <button type="button" onclick="closeAllMenus(); openLicensesModal();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
+              <span>Open Source Licenses &amp; Attributions</span><span class="text-emerald-500 font-mono text-[10px]">GPL-3.0</span>
+            </button>
+            <button type="button" onclick="closeAllMenus(); loadSampleProject();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800">
+              Load Multi-Process Demo
+            </button>
+          </div>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Right: Quick Actions, Classic Diagram | Split | Ontology Switcher & Theme -->
+    <div class="flex items-center gap-2">
+      <!-- Quick Insert SubProcess & CallActivity -->
+      <div class="hidden xl:flex items-center gap-1.5 mr-1">
+        <button
+          type="button"
+          onclick="addSubProcessToCanvas()"
+          title="Add Embedded SubProcess (bpmn:SubProcess) with + / - expand toggle"
+          class="px-2.5 py-1 text-xs font-medium rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-sky-500 hover:text-sky-500 transition flex items-center gap-1"
+        >
+          <span>⊞</span><span>+ SubProcess</span>
+        </button>
+        <button
+          type="button"
+          onclick="addCallActivityToCanvas()"
+          title="Add Call Activity (bpmn:CallActivity) to link another process"
+          class="px-2.5 py-1 text-xs font-medium rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-amber-500 hover:text-amber-500 transition flex items-center gap-1"
+        >
+          <span>⇄</span><span>+ Call Activity</span>
+        </button>
+      </div>
+
+      <!-- Inspect OWL / RDF Button -->
+      <button
+        type="button"
+        onclick="openRdfModal('turtle')"
+        class="px-2.5 py-1 text-xs font-medium rounded-md bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs transition flex items-center gap-1"
+      >
+        <span>OWL / RDF</span>
+      </button>
+
+      <!-- Classic Mode Switcher: Diagram | Split | Ontology -->
+      <div class="flex items-center rounded-lg bg-slate-200/80 dark:bg-slate-800 p-0.5 text-[11px] font-medium">
+        <button id="btn-mode-diagram" type="button" onclick="setViewMode('diagram')" class="px-2.5 py-1 rounded-md bg-white dark:bg-slate-700 shadow-2xs transition">Diagram</button>
+        <button id="btn-mode-split" type="button" onclick="setViewMode('split')" class="px-2.5 py-1 rounded-md transition" title="Split View: Diagram + BPMN 2.0 XML">Split</button>
+        <button id="btn-mode-ontology" type="button" onclick="setViewMode('ontology')" class="px-2.5 py-1 rounded-md transition" title="Visualized Ontology Knowledge Graph">Ontology</button>
+      </div>
+
+      <!-- Theme Toggle -->
+      <button
+        type="button"
+        onclick="toggleTheme()"
+        aria-label="Toggle Light/Dark Theme"
+        class="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs transition"
+      >
+        <span id="theme-icon">☀️</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hidden File Inputs -->
+  <input id="proj-file-input" type="file" accept=".json,.proj.json" class="hidden" onchange="handleProjectFileUpload(event)" />
+  <input id="bpmn-file-input" type="file" accept=".bpmn,.xml" class="hidden" onchange="handleBpmnFileUpload(event)" />
+
+  <!-- ===================================================================== -->
+  <!-- MAIN WORKSPACE                                                        -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 min-h-0 flex overflow-hidden">
+
+    <!-- LEFT SIDEBAR: PROJECT UMBRELLA, PROCESS HIERARCHY & ONTOLOGY TREE -->
+    <aside id="left-sidebar" class="w-72 lg:w-80 shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col min-h-0 overflow-y-auto">
+      <!-- 1. Project Umbrella (BPMN:PROJECT) -->
+      <section class="p-3 border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+            Project Umbrella (BPMN:PROJECT)
+          </span>
+          <span id="saved-filename-badge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 truncate max-w-[125px]" title="Current project filename">
+            GlobalOrderFulfillment.proj.json
+          </span>
+        </div>
+        <input
+          id="project-name-input"
+          type="text"
+          value="GlobalOrderFulfillment"
+          onchange="updateProjectMeta()"
+          class="w-full px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:border-sky-500"
+          placeholder="Project Name"
+        />
+        <div class="mt-2">
+          <label class="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">Base Ontology IRI</label>
+          <input
+            id="project-base-iri-input"
+            type="text"
+            value="http://example.org/eka/process#"
+            onchange="updateProjectMeta()"
+            class="w-full px-2 py-1 text-[11px] font-mono rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:border-sky-500"
+          />
+        </div>
+      </section>
+
+      <!-- 2. Process Hierarchy -->
+      <section class="p-3 border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Process Hierarchy
+          </span>
+          <button
+            type="button"
+            onclick="addNewProcessDiagram()"
+            class="px-2 py-0.5 text-[11px] font-medium rounded bg-sky-600 hover:bg-sky-500 text-white transition"
+          >
+            + Process
+          </button>
+        </div>
+        <div id="process-hierarchy-list" class="space-y-1.5"></div>
+        <p id="linked-target-hint" class="mt-2 text-[10px] text-amber-600 dark:text-amber-400 hidden">
+          Amber border marks processes linked by the active Call Activity.
+        </p>
+      </section>
+
+      <!-- 3. Active Diagram Elements -->
+      <section class="p-3 border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Active Diagram Elements
+          </span>
+          <span id="active-elements-count" class="text-[10px] font-mono text-slate-400">0</span>
+        </div>
+        <div id="active-elements-list" class="max-h-36 overflow-y-auto space-y-1 pr-0.5"></div>
+      </section>
+
+      <!-- 4. Domain Ontology Classes -->
+      <section class="p-3 border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Domain Ontology Classes
+          </span>
+          <button
+            type="button"
+            onclick="addDomainClass()"
+            class="text-[11px] text-sky-600 dark:text-sky-400 hover:underline font-medium"
+          >
+            + Class
+          </button>
+        </div>
+        <div id="domain-classes-list" class="flex flex-wrap gap-1"></div>
+      </section>
+
+      <!-- 5. Ontology Model Tree -->
+      <section class="p-3 flex-1">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            Ontology Model Tree
+          </span>
+          <span class="text-[10px] text-slate-400">Click / Drag</span>
+        </div>
+        <div id="ontology-model-tree" class="space-y-1.5 text-xs"></div>
+      </section>
+    </aside>
+
+    <!-- =================================================================== -->
+    <!-- CENTER WORKSPACE: SUPPORTS DIAGRAM, SPLIT (DIAGRAM+XML), & ONTOLOGY -->
+    <!-- =================================================================== -->
+    <div id="center-workspace" class="flex-1 min-w-0 flex overflow-hidden relative">
+
+      <!-- A. DIAGRAM & SPLIT-XML WORKSPACE -->
+      <section id="diagram-split-wrapper" class="flex-1 min-w-0 flex overflow-hidden">
+        <!-- BPMN 2.0 Canvas Pane -->
+        <div id="center-canvas-pane" class="flex-1 min-w-0 flex flex-col bg-slate-50 dark:bg-slate-950 relative">
+          <div class="h-10 shrink-0 px-3 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-semibold text-slate-700 dark:text-slate-200 truncate" id="active-diagram-title">
+                Order-to-Cash Orchestration
+              </span>
+              <span id="active-diagram-iri-badge" class="hidden md:inline-block font-mono text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 truncate max-w-xs">
+              </span>
+            </div>
+
+            <div class="flex items-center gap-1 overflow-x-auto">
+              <button type="button" onclick="quickCreateShape('bpmn:StartEvent', 'Start')" class="px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px]" title="Create Start Event">◯ Start</button>
+              <button type="button" onclick="quickCreateShape('bpmn:Task', 'Task')" class="px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px]" title="Create Task">▭ Task</button>
+              <button type="button" onclick="quickCreateShape('bpmn:ExclusiveGateway', 'Gateway')" class="px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px]" title="Create Exclusive Gateway">◇ XOR</button>
+              <button type="button" onclick="addSubProcessToCanvas()" class="px-2 py-1 rounded hover:bg-sky-500/15 text-sky-600 dark:text-sky-400 font-medium text-[11px]" title="Create Embedded SubProcess with + / - toggle">⊞ SubProcess</button>
+              <button type="button" onclick="addCallActivityToCanvas()" class="px-2 py-1 rounded hover:bg-amber-500/15 text-amber-600 dark:text-amber-400 font-medium text-[11px]" title="Create Call Activity & Link Process">⇄ CallActivity</button>
+              <button type="button" onclick="quickCreateShape('bpmn:EndEvent', 'End')" class="px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px]" title="Create End Event">◉ End</button>
+            </div>
+          </div>
+
+          <div
+            id="canvas-container"
+            ondragover="handleCanvasDragOver(event)"
+            ondrop="handleCanvasDrop(event)"
+          >
+            <div id="bpmn-canvas"></div>
+            <div id="subprocess-overlays" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+          </div>
+        </div>
+
+        <!-- Draggable Splitter Handle (Shown in Split Mode) -->
+        <div id="xml-splitter" class="hidden bg-slate-200 dark:bg-slate-800 shrink-0" title="Drag to resize Diagram / XML split"></div>
+
+        <!-- Live BPMN 2.0 XML Editor Pane (Shown in Split Mode) -->
+        <div id="xml-editor-pane" class="hidden w-[44%] min-w-[260px] flex flex-col bg-slate-900 border-l border-slate-200 dark:border-slate-800">
+          <div class="h-10 shrink-0 px-3 border-b border-slate-800 bg-slate-900 flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-sky-500/20 text-sky-400">BPMN 2.0 XML</span>
+              <span class="text-[11px] text-slate-400 hidden sm:inline">Live Two-Way Sync</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                onclick="formatXmlEditor()"
+                class="px-2 py-1 text-[11px] rounded bg-slate-800 hover:bg-slate-700 text-slate-200 transition"
+                title="Pretty-print XML"
+              >
+                Format XML
+              </button>
+              <button
+                type="button"
+                onclick="applyXmlEditorToCanvas()"
+                class="px-2.5 py-1 text-[11px] font-semibold rounded bg-sky-600 hover:bg-sky-500 text-white transition"
+                title="Apply XML edits to BPMN Canvas (Ctrl/Cmd+Enter)"
+              >
+                Apply to Canvas
+              </button>
+            </div>
+          </div>
+          <textarea
+            id="bpmn-xml-textarea"
+            spellcheck="false"
+            onkeydown="handleXmlEditorKeydown(event)"
+            class="flex-1 w-full p-3 bg-slate-950 text-sky-200 font-mono text-[11px] leading-relaxed focus:outline-none resize-none select-text"
+            placeholder="BPMN 2.0 XML definition..."
+          ></textarea>
+        </div>
+      </section>
+
+      <!-- B. INTERACTIVE VISUALIZED ONTOLOGY KNOWLEDGE GRAPH CANVAS -->
+      <section id="ontology-graph-pane" class="hidden flex-1 min-w-0 flex flex-col bg-slate-50 dark:bg-slate-950 relative">
+        <div class="min-h-10 shrink-0 px-3 py-1.5 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+              KNOWLEDGE GRAPH
+            </span>
+            <span class="font-semibold text-slate-700 dark:text-slate-200">OWL / RDF Semantic Graph</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button
+              id="kg-filter-scope"
+              type="button"
+              onclick="toggleKgFilter('activeProcessOnly')"
+              class="px-2 py-1 rounded-md text-[11px] font-medium border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 transition"
+            >
+              Scope: Entire Project
+            </button>
+            <button
+              id="kg-filter-classes"
+              type="button"
+              onclick="toggleKgFilter('showDomainClasses')"
+              class="px-2 py-1 rounded-md text-[11px] font-medium border border-purple-500/40 bg-purple-500/15 text-purple-700 dark:text-purple-300 transition"
+            >
+              ✓ Domain Classes
+            </button>
+            <button
+              id="kg-filter-subproc"
+              type="button"
+              onclick="toggleKgFilter('showSubProcesses')"
+              class="px-2 py-1 rounded-md text-[11px] font-medium border border-sky-500/40 bg-sky-500/15 text-sky-700 dark:text-sky-300 transition"
+            >
+              ✓ SubProcess / CallActivity
+            </button>
+            <button
+              id="kg-filter-flows"
+              type="button"
+              onclick="toggleKgFilter('showSequenceFlows')"
+              class="px-2 py-1 rounded-md text-[11px] font-medium border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 transition"
+            >
+              SequenceFlows
+            </button>
+
+            <input
+              id="kg-search-input"
+              type="text"
+              oninput="handleKgSearch(this.value)"
+              placeholder="Search node..."
+              class="w-28 sm:w-36 px-2 py-1 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-[11px] focus:outline-none focus:border-sky-500"
+            />
+            <button
+              type="button"
+              onclick="resetKgViewport()"
+              class="px-2 py-1 rounded-md border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px]"
+              title="Fit Knowledge Graph to Screen"
+            >
+              Fit Graph
+            </button>
+          </div>
+        </div>
+
+        <div id="kg-canvas-wrapper" class="flex-1 min-h-0 relative overflow-hidden">
+          <svg id="kg-svg" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrow-default" viewBox="0 0 10 10" refX="22" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+              </marker>
+              <marker id="arrow-call" viewBox="0 0 10 10" refX="22" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+              </marker>
+              <marker id="arrow-type" viewBox="0 0 10 10" refX="22" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7" />
+              </marker>
+            </defs>
+            <g id="kg-viewport-group">
+              <g id="kg-edges-layer"></g>
+              <g id="kg-nodes-layer"></g>
+            </g>
+          </svg>
+
+          <div class="absolute bottom-3 left-3 p-2.5 rounded-lg bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 backdrop-blur-xs text-[10px] space-y-1 shadow-md pointer-events-none">
+            <div class="font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider mb-1">OWL / RDF Graph Legend</div>
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block"></span><span>ex:Project (Root)</span></div>
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></span><span>ex:Process</span></div>
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span><span>ex:SubProcess</span></div>
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span><span>ex:CallActivity (ex:callsProcess)</span></div>
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span><span>Activity / Event / Gateway</span></div>
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-purple-500 inline-block"></span><span>Domain Ontology Class (rdf:type)</span></div>
+          </div>
+
+          <div id="kg-tooltip" class="hidden absolute z-30 pointer-events-none px-2.5 py-1.5 rounded-md bg-slate-900/95 text-slate-100 border border-slate-700 text-[11px] shadow-xl max-w-sm">
+          </div>
+        </div>
+      </section>
+
+      <!-- Shared Toast Notification -->
+      <div
+        id="studio-toast"
+        class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-40 px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-900 text-white dark:bg-sky-500 dark:text-slate-950 shadow-lg pointer-events-none"
+      ></div>
+    </div>
+
+    <!-- RIGHT SIDEBAR: ELEMENT & SEMANTICS INSPECTOR -->
+    <aside id="right-inspector" class="w-80 lg:w-96 shrink-0 border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col min-h-0 overflow-y-auto">
+      <div class="p-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+            Element &amp; Semantics Inspector
+          </h2>
+          <p id="inspector-element-type" class="text-[11px] font-mono text-sky-600 dark:text-sky-400">
+            No element selected
+          </p>
+        </div>
+        <span id="inspector-bpmn-id" class="text-[10px] font-mono text-slate-400"></span>
+      </div>
+
+      <div id="inspector-empty-state" class="p-6 text-center text-xs text-slate-500 dark:text-slate-400 space-y-2">
+        <p class="font-medium text-slate-700 dark:text-slate-300">Select a BPMN element or Knowledge Graph node</p>
+        <p>Inspect and edit its OWL/RDF IRI scope, labels, domain classes, <span class="font-mono">bpmn:SubProcess</span> expand/collapse state, or <span class="font-mono">bpmn:CallActivity</span> process link.</p>
+      </div>
+
+      <div id="inspector-form" class="p-3 space-y-3.5 text-xs hidden">
+        <div>
+          <label class="block text-[11px] font-semibold mb-1">
+            Label &amp; <span class="font-mono text-emerald-600 dark:text-emerald-400">rdfs:label</span>
+          </label>
+          <input
+            id="insp-label"
+            type="text"
+            oninput="handleInspectorLabelChange(this.value)"
+            class="w-full px-2.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:border-sky-500"
+          />
+        </div>
+
+        <div id="insp-scope-container">
+          <label class="block text-[11px] font-semibold mb-1">IRI Scope</label>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button
+              id="btn-scope-process"
+              type="button"
+              onclick="setElementScope('process')"
+              class="px-2 py-1.5 rounded-md border text-[11px] font-medium transition"
+            >
+              Process Specific
+            </button>
+            <button
+              id="btn-scope-global"
+              type="button"
+              onclick="setElementScope('global')"
+              class="px-2 py-1.5 rounded-md border text-[11px] font-medium transition"
+            >
+              Ontology Global
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold mb-1">Computed OWL/RDF IRI</label>
+          <div id="insp-computed-iri" class="p-2 rounded-md bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono text-[10px] break-all text-sky-700 dark:text-sky-300">
+          </div>
+        </div>
+
+        <div id="insp-subprocess-box" class="hidden p-2.5 rounded-lg border border-sky-500/40 bg-sky-500/10 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-sky-700 dark:text-sky-300">⊞ Embedded SubProcess (ex:SubProcess)</span>
+            <span id="insp-subprocess-state-badge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-600 text-white">
+              Collapsed
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-600 dark:text-slate-300">
+            SubClass of <span class="font-mono">ex:Activity</span> with scoped IRI <span class="font-mono">&lt;baseIri&gt;&lt;Scope&gt;_SubProcess_&lt;Name&gt;</span>.
+          </p>
+          <button
+            type="button"
+            onclick="toggleSelectedSubProcessExpanded()"
+            class="w-full py-1.5 rounded-md bg-sky-600 hover:bg-sky-500 text-white font-medium text-xs transition"
+          >
+            Toggle Expand / Collapse (+ / −)
+          </button>
+        </div>
+
+        <div id="insp-callactivity-box" class="hidden p-2.5 rounded-lg border border-amber-500/40 bg-amber-500/10 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-amber-700 dark:text-amber-300">⇄ Call Activity (ex:CallActivity)</span>
+            <span class="text-[10px] font-mono text-amber-600 dark:text-amber-400">ex:callsProcess</span>
+          </div>
+          <p class="text-[11px] text-slate-600 dark:text-slate-300">
+            Link this Call Activity to a target process (workflow concept leveraged from Camunda) to bind <span class="font-mono">calledElement</span> and emit <span class="font-mono">ex:callsProcess</span>.
+          </p>
+          <div id="insp-linked-process-info" class="p-2 rounded bg-white/80 dark:bg-slate-950/80 border border-amber-500/20 text-[11px]">
+            No target process linked yet.
+          </div>
+          <div class="flex gap-1.5">
+            <button
+              type="button"
+              onclick="openCallActivityLinkModal()"
+              class="flex-1 py-1.5 px-2 rounded-md bg-amber-600 hover:bg-amber-500 text-white font-medium text-xs transition"
+            >
+              🔗 Link Process
+            </button>
+            <button
+              id="btn-jump-called-process"
+              type="button"
+              onclick="jumpToCalledProcess()"
+              class="hidden py-1.5 px-2 rounded-md border border-amber-500/50 text-amber-700 dark:text-amber-300 hover:bg-amber-500/15 font-medium text-xs transition"
+            >
+              Open Target
+            </button>
+            <button
+              id="btn-unlink-called-process"
+              type="button"
+              onclick="unlinkSelectedCallActivity()"
+              class="hidden py-1.5 px-2 rounded-md border border-rose-500/40 text-rose-600 dark:text-rose-400 hover:bg-rose-500/15 font-medium text-xs transition"
+            >
+              Unlink
+            </button>
+          </div>
+        </div>
+
+        <div id="insp-domain-class-container">
+          <label class="block text-[11px] font-semibold mb-1">Domain Ontology Class</label>
+          <select
+            id="insp-domain-class"
+            onchange="handleInspectorDomainClassChange(this.value)"
+            class="w-full px-2.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:border-sky-500"
+          >
+            <option value="">-- None --</option>
+          </select>
+        </div>
+
+        <div id="insp-comment-container">
+          <label class="block text-[11px] font-semibold mb-1">
+            Semantic Note &amp; <span class="font-mono text-emerald-600 dark:text-emerald-400">rdfs:comment</span>
+          </label>
+          <textarea
+            id="insp-comment"
+            rows="2"
+            oninput="handleInspectorCommentChange(this.value)"
+            class="w-full px-2.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:border-sky-500"
+            placeholder="Describe semantic role, rule, or governance note..."
+          ></textarea>
+        </div>
+
+        <div id="insp-custom-props-container" class="pt-1 border-t border-slate-200 dark:border-slate-800">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-semibold">Custom Properties</span>
+            <button type="button" onclick="addCustomProperty()" class="text-[11px] text-sky-600 dark:text-sky-400 hover:underline">
+              + Add Property
+            </button>
+          </div>
+          <div id="insp-custom-props" class="space-y-1.5"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: SAVE PROJECT AS...                                             -->
+  <!-- ===================================================================== -->
+  <div id="save-as-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-sm font-bold">Save Project As...</h3>
+        <button type="button" onclick="closeSaveAsModal()" class="text-slate-400 hover:text-slate-200 text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <p class="text-slate-500 dark:text-slate-400">
+          Enter an alternative project file name to download your <span class="font-mono">.proj.json</span> workspace:
+        </p>
+        <div>
+          <label class="block font-semibold mb-1">Project File Name</label>
+          <input
+            id="save-as-filename-input"
+            type="text"
+            class="w-full px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-xs focus:outline-none focus:border-sky-500"
+          />
+        </div>
+      </div>
+      <div class="px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+        <button type="button" onclick="closeSaveAsModal()" class="px-3 py-1.5 text-xs rounded-md bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 font-medium">
+          Cancel
+        </button>
+        <button type="button" onclick="confirmSaveAsFallback()" class="px-3 py-1.5 text-xs rounded-md bg-sky-600 hover:bg-sky-500 text-white font-semibold">
+          Save File
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: RENAME PROCESS                                                 -->
+  <!-- ===================================================================== -->
+  <div id="rename-process-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-sm font-bold">Rename Process &amp; Cascade IRIs</h3>
+        <button type="button" onclick="closeRenameProcessModal()" class="text-slate-400 hover:text-slate-200 text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold mb-1">Process Name</label>
+          <input
+            id="rename-process-name-input"
+            type="text"
+            oninput="updateRenameIriPreview()"
+            class="w-full px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:border-sky-500"
+          />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Process Group / Category</label>
+          <input
+            id="rename-process-group-input"
+            type="text"
+            class="w-full px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:border-sky-500"
+          />
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1">
+          <div class="text-[10px] font-semibold uppercase text-slate-500">Updated Process OWL IRI Preview</div>
+          <div id="rename-process-iri-preview" class="font-mono text-[11px] text-sky-600 dark:text-sky-400 break-all"></div>
+          <p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">
+            All process-scoped element IRIs, BPMN XML <span class="font-mono">&lt;bpmn:process&gt;</span> name, and linked <span class="font-mono">CallActivity</span> references (<span class="font-mono">ex:callsProcess</span>) will update automatically.
+          </p>
+        </div>
+      </div>
+      <div class="px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+        <button type="button" onclick="closeRenameProcessModal()" class="px-3 py-1.5 text-xs rounded-md bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 font-medium">
+          Cancel
+        </button>
+        <button type="button" onclick="confirmRenameProcess()" class="px-3 py-1.5 text-xs rounded-md bg-sky-600 hover:bg-sky-500 text-white font-semibold">
+          Rename &amp; Update IRIs
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: DELETE PROCESS CONFIRMATION                                    -->
+  <!-- ===================================================================== -->
+  <div id="delete-process-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-rose-600 dark:text-rose-400">Delete Process &amp; Ontology Individuals</h3>
+        <button type="button" onclick="closeDeleteProcessModal()" class="text-slate-400 hover:text-slate-200 text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-2.5 text-xs">
+        <p id="delete-process-message" class="text-slate-700 dark:text-slate-200 font-medium"></p>
+        <ul class="list-disc pl-5 space-y-1 text-slate-500 dark:text-slate-400">
+          <li>Removes the process diagram and its <span class="font-mono">ex:Process</span> individual from the project.</li>
+          <li>Deletes all process-scoped ontology elements, annotations, and unreferenced global elements belonging to this process.</li>
+          <li>Unlinks any <span class="font-mono">bpmn:CallActivity</span> in other processes referencing this process and removes its <span class="font-mono">ex:callsProcess</span> triple.</li>
+        </ul>
+      </div>
+      <div class="px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+        <button type="button" onclick="closeDeleteProcessModal()" class="px-3 py-1.5 text-xs rounded-md bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 font-medium">
+          Cancel
+        </button>
+        <button type="button" onclick="confirmDeleteProcess()" class="px-3 py-1.5 text-xs rounded-md bg-rose-600 hover:bg-rose-500 text-white font-semibold">
+          Delete Process
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CALL ACTIVITY PROCESS LINKER                                   -->
+  <!-- ===================================================================== -->
+  <div id="call-link-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🔗</span>
+          <h3 class="text-sm font-bold">Link Call Activity to Target Process</h3>
+        </div>
+        <button type="button" onclick="closeCallActivityLinkModal()" class="text-slate-400 hover:text-slate-200 text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-2 max-h-80 overflow-y-auto" id="call-link-process-options"></div>
+      <div class="px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 flex justify-end">
+        <button type="button" onclick="closeCallActivityLinkModal()" class="px-3 py-1.5 text-xs rounded-md bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 font-medium">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: OWL / RDF INSPECTOR & EXPORTER                                 -->
+  <!-- ===================================================================== -->
+  <div id="rdf-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-4xl max-h-[85vh] rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 text-[11px] font-mono font-bold rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+            OWL / RDF
+          </span>
+          <h3 class="text-sm font-bold">Generated Ontology Graph</h3>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="rdf-tab-turtle" type="button" onclick="switchRdfFormat('turtle')" class="px-2.5 py-1 text-xs font-medium rounded-md bg-emerald-600 text-white">
+            Turtle (.ttl)
+          </button>
+          <button id="rdf-tab-rdfxml" type="button" onclick="switchRdfFormat('rdfxml')" class="px-2.5 py-1 text-xs font-medium rounded-md bg-slate-200 dark:bg-slate-800">
+            RDF/XML (.rdf)
+          </button>
+          <button type="button" onclick="copyRdfOutput()" class="px-2.5 py-1 text-xs font-medium rounded-md border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+            Copy
+          </button>
+          <button type="button" onclick="downloadOntologyFile(currentRdfFormat)" class="px-2.5 py-1 text-xs font-medium rounded-md bg-sky-600 hover:bg-sky-500 text-white">
+            Download
+          </button>
+          <button type="button" onclick="closeRdfModal()" class="ml-1 text-slate-400 hover:text-slate-200 text-lg leading-none">&times;</button>
+        </div>
+      </div>
+      <div class="flex-1 min-h-0 p-4 overflow-auto bg-slate-950 text-emerald-300 font-mono text-xs">
+        <pre id="rdf-output-code" class="whitespace-pre leading-relaxed select-text"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: OPEN SOURCE LICENSES & ATTRIBUTION NOTICES (v4.4)              -->
+  <!-- ===================================================================== -->
+  <div id="licenses-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl max-h-[85vh] rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+            GPL-3.0 + ATTRIBUTION
+          </span>
+          <h3 class="text-sm font-bold">Open Source Licenses &amp; Third-Party Notices</h3>
+        </div>
+        <button type="button" onclick="closeLicensesModal()" class="text-slate-400 hover:text-slate-200 text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+        <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+          <h4 class="font-bold text-slate-900 dark:text-white mb-1">Enterprise Process Ontology Studio v4.4</h4>
+          <p>Licensed under the <strong>GNU General Public License v3.0 (GPL-3.0-or-later)</strong>. User-created BPMN 2.0 diagrams (<span class="font-mono">.bpmn</span>), project files (<span class="font-mono">.proj.json</span>), exported graphics (<span class="font-mono">.svg</span>, <span class="font-mono">.png</span>), and generated OWL/RDF ontologies (<span class="font-mono">.ttl</span>, <span class="font-mono">.rdf</span>) are user-generated artifacts and are <strong>not</strong> restricted by GPL-3.0.</p>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-bold text-slate-900 dark:text-white">Third-Party Components</h4>
+          <div class="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800">
+            <div class="font-semibold text-slate-900 dark:text-white">bpmn-js v17.11.1 — bpmn.io License</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Copyright (c) 2014-present Camunda Services GmbH. Licensed under the bpmn.io License (MIT with visual <a href="https://bpmn.io" target="_blank" rel="noopener" class="underline text-sky-500">bpmn.io</a> canvas attribution preserved).</p>
+          </div>
+          <div class="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800">
+            <div class="font-semibold text-slate-900 dark:text-white">diagram-js, bpmn-moddle, moddle &amp; moddle-xml — MIT License</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Copyright (c) 2014-present Camunda Services GmbH. Licensed under the MIT License.</p>
+          </div>
+          <div class="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800">
+            <div class="font-semibold text-slate-900 dark:text-white">bpmn-font — SIL Open Font License 1.1 &amp; MIT License</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Copyright (c) 2014-present Camunda Services GmbH / bpmn.io. Webfonts licensed under SIL OFL 1.1; CSS mappings under MIT.</p>
+          </div>
+          <div class="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800">
+            <div class="font-semibold text-slate-900 dark:text-white">Tailwind CSS — MIT License</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Copyright (c) Tailwind Labs, Inc. Licensed under the MIT License.</p>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">
+          Complete license texts are distributed in <span class="font-mono">THIRD-PARTY-LICENSES.md</span> and <span class="font-mono">LICENSE</span> in the repository.
+        </p>
+      </div>
+      <div class="px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 flex justify-end">
+        <button type="button" onclick="closeLicensesModal()" class="px-3 py-1.5 text-xs rounded-md bg-sky-600 hover:bg-sky-500 text-white font-medium">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: v4.4 HELP & GUIDE                                              -->
+  <!-- ===================================================================== -->
+  <div id="help-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-xl rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-sm font-bold">Enterprise Process Ontology Studio v4.4 — Quick Guide</h3>
+        <button type="button" onclick="closeHelpModal()" class="text-slate-400 hover:text-slate-200 text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+        <div>
+          <h4 class="font-bold text-slate-900 dark:text-white">1. Classic Diagram | Split (Diagram + XML) | Ontology Modes</h4>
+          <p><strong>Diagram</strong> gives full-canvas BPMN 2.0 modeling; <strong>Split</strong> provides two-way side-by-side Diagram + live BPMN 2.0 XML editing (<span class="font-mono">Ctrl/Cmd+Enter</span> applies XML edits); <strong>Ontology</strong> renders an interactive Knowledge Graph of all <span class="font-mono">ex:Project</span>, <span class="font-mono">ex:Process</span>, <span class="font-mono">ex:SubProcess</span>, <span class="font-mono">ex:CallActivity</span> (<span class="font-mono">ex:callsProcess</span>), and Domain Ontology Class triples.</p>
+        </div>
+        <div>
+          <h4 class="font-bold text-slate-900 dark:text-white">2. Process Rename &amp; Delete with Full Ontology Synchronization</h4>
+          <p>Use <strong>✎</strong> and <strong>🗑</strong> on any process card in <strong>Process Hierarchy</strong>. Renaming cascades across all scoped element IRIs, XML process names, and linked Call Activities; deleting cleans up all owned ontology individuals and <span class="font-mono">ex:callsProcess</span> links.</p>
+        </div>
+        <div>
+          <h4 class="font-bold text-slate-900 dark:text-white">3. Open-Source License Compliance &amp; Output Freedom (v4.4)</h4>
+          <p>Licensed under <strong>GPL-3.0-or-later</strong> with full third-party attributions (<span class="font-mono">bpmn-js</span>, <span class="font-mono">diagram-js</span>, <span class="font-mono">bpmn-font</span>, Tailwind CSS) accessible under <strong>Help → Open Source Licenses &amp; Attributions</strong>. Exported <span class="font-mono">.bpmn</span>, <span class="font-mono">.proj.json</span>, <span class="font-mono">.ttl</span>, and <span class="font-mono">.rdf</span> artifacts belong to you with zero copyleft encumbrance.</p>
+        </div>
+      </div>
+      <div class="px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center">
+        <button type="button" onclick="closeHelpModal(); openLicensesModal();" class="text-xs text-sky-600 dark:text-sky-400 hover:underline font-medium">
+          View Third-Party Licenses →
+        </button>
+        <button type="button" onclick="closeHelpModal()" class="px-3 py-1.5 text-xs rounded-md bg-sky-600 hover:bg-sky-500 text-white font-medium">
+          Got it
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC                                                     -->
+  <!-- ===================================================================== -->
+  <script>
+    let toastTimer = null;
+    function showToast(message) {
+      const el = document.getElementById('studio-toast');
+      if (!el) return;
+      el.textContent = message;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2700);
+    }
+
+    function toIriToken(raw, fallback = 'Element') {
+      const cleaned = String(raw || '')
+        .replace(/[^a-zA-Z0-9]+/g, ' ')
+        .trim()
+        .split(/\s+/)
+        .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+        .join('');
+      return cleaned || fallback;
+    }
+
+    function escapeXml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    function escapeTurtle(str) {
+      return String(str ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/"/g, '\\"')
+        .replace(/\n/g, '\\n');
+    }
+
+    function ensureBaseIri(rawBase) {
+      const trimmed = (rawBase || 'http://example.org/eka/process#').trim();
+      return trimmed.endsWith('#') || trimmed.endsWith('/') ? trimmed : trimmed + '#';
+    }
+
+    const DEFAULT_XML_MAIN = `<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_O2C"
+                  targetNamespace="http://example.org/eka/bpmn">
+  <bpmn:collaboration id="Collab_O2C">
+    <bpmn:participant id="Participant_Commerce" name="Commerce Division" processRef="Process_OrderToCash" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_OrderToCash" name="Order-to-Cash Orchestration" isExecutable="true">
+    <bpmn:laneSet id="LaneSet_Commerce">
+      <bpmn:lane id="Lane_OrderOps" name="Order Operations">
+        <bpmn:flowNodeRef>StartEvent_OrderReceived</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ValidateCredit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SubProcess_FulfillmentPackaging</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>CallActivity_TaxCalculation</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_OrderCompleted</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_OrderReceived" name="Order Received">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_ValidateCredit" name="Validate Customer Credit">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:subProcess id="SubProcess_FulfillmentPackaging" name="Fulfillment &amp; Packaging">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:subProcess>
+    <bpmn:callActivity id="CallActivity_TaxCalculation" name="Call: Regional Tax &amp; Invoicing">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:endEvent id="EndEvent_OrderCompleted" name="Order Completed">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_OrderReceived" targetRef="Task_ValidateCredit" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_ValidateCredit" targetRef="SubProcess_FulfillmentPackaging" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="SubProcess_FulfillmentPackaging" targetRef="CallActivity_TaxCalculation" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="CallActivity_TaxCalculation" targetRef="EndEvent_OrderCompleted" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_O2C">
+    <bpmndi:BPMNPlane id="BPMNPlane_O2C" bpmnElement="Collab_O2C">
+      <bpmndi:BPMNShape id="Participant_Commerce_di" bpmnElement="Participant_Commerce" isHorizontal="true">
+        <dc:Bounds x="130" y="70" width="940" height="260" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_OrderOps_di" bpmnElement="Lane_OrderOps" isHorizontal="true">
+        <dc:Bounds x="160" y="70" width="910" height="260" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_OrderReceived_di" bpmnElement="StartEvent_OrderReceived">
+        <dc:Bounds x="200" y="182" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="182" y="225" width="73" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ValidateCredit_di" bpmnElement="Task_ValidateCredit">
+        <dc:Bounds x="280" y="160" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubProcess_FulfillmentPackaging_di" bpmnElement="SubProcess_FulfillmentPackaging" isExpanded="false">
+        <dc:Bounds x="445" y="155" width="140" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CallActivity_TaxCalculation_di" bpmnElement="CallActivity_TaxCalculation">
+        <dc:Bounds x="635" y="160" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_OrderCompleted_di" bpmnElement="EndEvent_OrderCompleted">
+        <dc:Bounds x="830" y="182" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="810" y="225" width="78" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="236" y="200" />
+        <di:waypoint x="280" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="400" y="200" />
+        <di:waypoint x="445" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="585" y="200" />
+        <di:waypoint x="635" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <di:waypoint x="775" y="200" />
+        <di:waypoint x="830" y="200" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>`;
+
+    const DEFAULT_XML_TAX = `<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_Tax"
+                  targetNamespace="http://example.org/eka/bpmn">
+  <bpmn:process id="Process_RegionalTaxInvoicing" name="Regional Tax &amp; Invoicing" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_TaxReq" name="Tax Calculation Requested">
+      <bpmn:outgoing>Flow_T1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_ApplyJurisdictionRule" name="Apply Jurisdiction Tax Rule">
+      <bpmn:incoming>Flow_T1</bpmn:incoming>
+      <bpmn:outgoing>Flow_T2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_InvoiceIssued" name="Tax Invoice Issued">
+      <bpmn:incoming>Flow_T2</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_T1" sourceRef="StartEvent_TaxReq" targetRef="Task_ApplyJurisdictionRule" />
+    <bpmn:sequenceFlow id="Flow_T2" sourceRef="Task_ApplyJurisdictionRule" targetRef="EndEvent_InvoiceIssued" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Tax">
+    <bpmndi:BPMNPlane id="BPMNPlane_Tax" bpmnElement="Process_RegionalTaxInvoicing">
+      <bpmndi:BPMNShape id="StartEvent_TaxReq_di" bpmnElement="StartEvent_TaxReq">
+        <dc:Bounds x="180" y="160" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ApplyJurisdictionRule_di" bpmnElement="Task_ApplyJurisdictionRule">
+        <dc:Bounds x="270" y="138" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_InvoiceIssued_di" bpmnElement="EndEvent_InvoiceIssued">
+        <dc:Bounds x="465" y="160" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_T1_di" bpmnElement="Flow_T1">
+        <di:waypoint x="216" y="178" />
+        <di:waypoint x="270" y="178" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_T2_di" bpmnElement="Flow_T2">
+        <di:waypoint x="410" y="178" />
+        <di:waypoint x="465" y="178" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>`;
+
+    function buildInitialState() {
+      return {
+        projectName: 'GlobalOrderFulfillment',
+        savedFileName: 'GlobalOrderFulfillment.proj.json',
+        baseIri: 'http://example.org/eka/process#',
+        activeDiagramId: 'diag-o2c',
+        selectedElementId: 'CallActivity_TaxCalculation',
+        selectedGraphNodeId: null,
+        viewMode: 'diagram',
+        domainClasses: ['OrderEntity', 'FulfillmentStage', 'RegionalTaxRule', 'CreditAssessment'],
+        diagrams: [
+          {
+            id: 'diag-o2c',
+            group: 'Core Value Streams',
+            name: 'Order-to-Cash Orchestration',
+            processIri: 'http://example.org/eka/process#OrderToCashOrchestration_Process',
+            xml: DEFAULT_XML_MAIN,
+            annotations: {
+              'Task_ValidateCredit': {
+                scope: 'global',
+                domainClass: 'CreditAssessment',
+                comment: 'Shared credit risk assessment step.',
+                customProps: []
+              },
+              'SubProcess_FulfillmentPackaging': {
+                scope: 'process',
+                isExpanded: false,
+                domainClass: 'FulfillmentStage',
+                comment: 'Embedded subprocess grouping picking, packing, and labeling.',
+                customProps: []
+              },
+              'CallActivity_TaxCalculation': {
+                scope: 'process',
+                domainClass: 'RegionalTaxRule',
+                comment: 'Invokes reusable Regional Tax & Invoicing process via ex:callsProcess.',
+                calledDiagramId: 'diag-tax',
+                calledProcessId: 'diag-tax',
+                calledProcessIri: 'http://example.org/eka/process#RegionalTaxInvoicing_Process',
+                customProps: [{ key: 'invocationMode', value: 'synchronous' }]
+              }
+            }
+          },
+          {
+            id: 'diag-tax',
+            group: 'Shared Services',
+            name: 'Regional Tax & Invoicing',
+            processIri: 'http://example.org/eka/process#RegionalTaxInvoicing_Process',
+            xml: DEFAULT_XML_TAX,
+            annotations: {
+              'Task_ApplyJurisdictionRule': {
+                scope: 'global',
+                domainClass: 'RegionalTaxRule',
+                comment: 'Evaluates regional VAT/GST rules and generates compliant tax invoice.',
+                customProps: []
+              }
+            }
+          }
+        ],
+        undoStack: [],
+        redoStack: [],
+        clipboard: null
+      };
+    }
+
+    let state = buildInitialState();
+    let bpmnModeler = null;
+    let currentRdfFormat = 'turtle';
+    let isLoadingDiagram = false;
+    let savedFileHandle = null;
+    let pendingRenameDiagramId = null;
+    let pendingDeleteDiagramId = null;
+
+    let kgState = {
+      activeProcessOnly: false,
+      showDomainClasses: true,
+      showSubProcesses: true,
+      showSequenceFlows: false,
+      searchQuery: '',
+      nodes: [],
+      edges: [],
+      panX: 0,
+      panY: 0,
+      zoom: 1,
+      draggingNodeId: null,
+      panning: false,
+      panStartX: 0,
+      panStartY: 0
+    };
+
+    function getActiveDiagram() {
+      return state.diagrams.find(d => d.id === state.activeDiagramId) || state.diagrams[0];
+    }
+
+    function getElementAnnotation(diagram, elementId, createIfMissing = false) {
+      if (!diagram.annotations) diagram.annotations = {};
+      if (!diagram.annotations[elementId] && createIfMissing) {
+        diagram.annotations[elementId] = {
+          scope: 'process',
+          domainClass: '',
+          comment: '',
+          customProps: []
+        };
+      }
+      return diagram.annotations[elementId] || null;
+    }
+
+    function computeProcessIri(processName) {
+      const base = ensureBaseIri(state.baseIri);
+      return `${base}${toIriToken(processName, 'Process')}_Process`;
+    }
+
+    function computeElementIri(diagram, bo) {
+      const base = ensureBaseIri(state.baseIri);
+      const ann = getElementAnnotation(diagram, bo.id, false) || {};
+      if (ann.customIri) return ann.customIri;
+
+      const scopePrefix = ann.scope === 'global'
+        ? toIriToken(state.projectName, 'Project')
+        : toIriToken(diagram.name, 'Process');
+      const localName = toIriToken(bo.name || bo.id, bo.id);
+
+      if (bo.$type === 'bpmn:SubProcess') {
+        return `${base}${scopePrefix}_SubProcess_${localName}`;
+      }
+      if (bo.$type === 'bpmn:CallActivity' && ann.calledProcessIri) {
+        return `${base}${scopePrefix}_Call_${localName}`;
+      }
+      return `${base}${scopePrefix}_${localName}`;
+    }
+
+    function pushUndoSnapshot() {
+      if (isLoadingDiagram) return;
+      try {
+        const snapshot = JSON.stringify({
+          projectName: state.projectName,
+          savedFileName: state.savedFileName,
+          baseIri: state.baseIri,
+          activeDiagramId: state.activeDiagramId,
+          selectedElementId: state.selectedElementId,
+          domainClasses: state.domainClasses,
+          diagrams: state.diagrams
+        });
+        state.undoStack.push(snapshot);
+        if (state.undoStack.length > 40) state.undoStack.shift();
+        state.redoStack = [];
+      } catch (err) {
+        console.warn('Undo snapshot warning:', err);
+      }
+    }
+
+    async function performUndo() {
+      if (!state.undoStack.length) {
+        showToast('Nothing to undo');
+        return;
+      }
+      const currentSnap = JSON.stringify({
+        projectName: state.projectName,
+        savedFileName: state.savedFileName,
+        baseIri: state.baseIri,
+        activeDiagramId: state.activeDiagramId,
+        selectedElementId: state.selectedElementId,
+        domainClasses: state.domainClasses,
+        diagrams: state.diagrams
+      });
+      state.redoStack.push(currentSnap);
+
+      const prevSnap = JSON.parse(state.undoStack.pop());
+      Object.assign(state, prevSnap);
+      syncProjectInputsFromState();
+      await loadDiagramIntoCanvas(getActiveDiagram().id, false);
+      showToast('Undid last action');
+    }
+
+    async function performRedo() {
+      if (!state.redoStack.length) {
+        showToast('Nothing to redo');
+        return;
+      }
+      const currentSnap = JSON.stringify({
+        projectName: state.projectName,
+        savedFileName: state.savedFileName,
+        baseIri: state.baseIri,
+        activeDiagramId: state.activeDiagramId,
+        selectedElementId: state.selectedElementId,
+        domainClasses: state.domainClasses,
+        diagrams: state.diagrams
+      });
+      state.undoStack.push(currentSnap);
+
+      const nextSnap = JSON.parse(state.redoStack.pop());
+      Object.assign(state, nextSnap);
+      syncProjectInputsFromState();
+      await loadDiagramIntoCanvas(getActiveDiagram().id, false);
+      showToast('Redid action');
+    }
+
+    function buildProjectJsonString() {
+      return JSON.stringify({
+        version: '4.4',
+        license: 'GPL-3.0-or-later (User-generated project data is not restricted by GPL-3.0)',
+        projectName: state.projectName,
+        baseIri: state.baseIri,
+        domainClasses: state.domainClasses,
+        diagrams: state.diagrams
+      }, null, 2);
+    }
+
+    async function saveProjectJson() {
+      await captureCurrentDiagramXml();
+      const jsonStr = buildProjectJsonString();
+
+      if (savedFileHandle && typeof savedFileHandle.createWritable === 'function') {
+        try {
+          const writable = await savedFileHandle.createWritable();
+          await writable.write(jsonStr);
+          await writable.close();
+          showToast(`Saved directly to ${state.savedFileName}`);
+          return;
+        } catch (err) {
+          console.warn('Direct handle save fell back to download:', err);
+          savedFileHandle = null;
+        }
+      }
+
+      const fileName = state.savedFileName || `${toIriToken(state.projectName, 'Project')}.proj.json`;
+      downloadBlob(jsonStr, fileName, 'application/json');
+      showToast(`Saved ${fileName}`);
+    }
+
+    async function saveProjectAs() {
+      await captureCurrentDiagramXml();
+      const defaultName = state.savedFileName || `${toIriToken(state.projectName, 'Project')}.proj.json`;
+
+      if (typeof window.showSaveFilePicker === 'function') {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: defaultName,
+            types: [
+              {
+                description: 'Enterprise Process Ontology Project (.proj.json)',
+                accept: { 'application/json': ['.proj.json', '.json'] }
+              }
+            ]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(buildProjectJsonString());
+          await writable.close();
+
+          savedFileHandle = handle;
+          state.savedFileName = handle.name || defaultName;
+          updateSavedFilenameBadge();
+          showToast(`Saved project as "${state.savedFileName}"`);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          console.warn('showSaveFilePicker unavailable/restricted, opening Save As dialog:', err);
+        }
+      }
+
+      const input = document.getElementById('save-as-filename-input');
+      if (input) input.value = defaultName;
+      document.getElementById('save-as-modal').classList.remove('hidden');
+    }
+
+    function closeSaveAsModal() {
+      document.getElementById('save-as-modal').classList.add('hidden');
+    }
+
+    async function confirmSaveAsFallback() {
+      const input = document.getElementById('save-as-filename-input');
+      let rawName = (input && input.value.trim()) || `${toIriToken(state.projectName, 'Project')}.proj.json`;
+      if (!rawName.endsWith('.json')) rawName += '.proj.json';
+      state.savedFileName = rawName;
+      savedFileHandle = null;
+      updateSavedFilenameBadge();
+      closeSaveAsModal();
+
+      await captureCurrentDiagramXml();
+      downloadBlob(buildProjectJsonString(), rawName, 'application/json');
+      showToast(`Saved project as "${rawName}"`);
+    }
+
+    function updateSavedFilenameBadge() {
+      const badge = document.getElementById('saved-filename-badge');
+      if (badge) badge.textContent = state.savedFileName || `${toIriToken(state.projectName)}.proj.json`;
+    }
+
+    function openRenameProcessModal(diagramId, event) {
+      if (event) event.stopPropagation();
+      const diag = state.diagrams.find(d => d.id === diagramId);
+      if (!diag) return;
+      pendingRenameDiagramId = diagramId;
+      document.getElementById('rename-process-name-input').value = diag.name;
+      document.getElementById('rename-process-group-input').value = diag.group || 'Core Value Streams';
+      updateRenameIriPreview();
+      document.getElementById('rename-process-modal').classList.remove('hidden');
+    }
+
+    function closeRenameProcessModal() {
+      pendingRenameDiagramId = null;
+      document.getElementById('rename-process-modal').classList.add('hidden');
+    }
+
+    function updateRenameIriPreview() {
+      const rawName = document.getElementById('rename-process-name-input').value.trim() || 'Process';
+      document.getElementById('rename-process-iri-preview').textContent = computeProcessIri(rawName);
+    }
+
+    async function confirmRenameProcess() {
+      if (!pendingRenameDiagramId) return;
+      const diag = state.diagrams.find(d => d.id === pendingRenameDiagramId);
+      if (!diag) return;
+
+      const newName = document.getElementById('rename-process-name-input').value.trim();
+      const newGroup = document.getElementById('rename-process-group-input').value.trim() || diag.group;
+      if (!newName) {
+        showToast('Process name cannot be empty');
+        return;
+      }
+
+      if (diag.id === state.activeDiagramId) await captureCurrentDiagramXml();
+
+      pushUndoSnapshot();
+      const oldName = diag.name;
+      const oldPrefix = toIriToken(oldName, 'Process');
+      const newPrefix = toIriToken(newName, 'Process');
+      const base = ensureBaseIri(state.baseIri);
+      const oldProcessIri = diag.processIri;
+      const newProcessIri = computeProcessIri(newName);
+
+      diag.name = newName;
+      diag.group = newGroup;
+      diag.processIri = newProcessIri;
+
+      try {
+        const xmlDoc = new DOMParser().parseFromString(diag.xml, 'text/xml');
+        const procNodes = xmlDoc.getElementsByTagNameNS('*', 'process');
+        if (procNodes.length > 0) procNodes[0].setAttribute('name', newName);
+        diag.xml = new XMLSerializer().serializeToString(xmlDoc);
+      } catch (err) {
+        console.warn('XML process name sync warning:', err);
+      }
+
+      Object.entries(diag.annotations || {}).forEach(([elId, ann]) => {
+        if (ann.customIri && ann.customIri.startsWith(`${base}${oldPrefix}_`)) {
+          ann.customIri = ann.customIri.replace(`${base}${oldPrefix}_`, `${base}${newPrefix}_`);
+        }
+      });
+
+      state.diagrams.forEach(otherDiag => {
+        let xmlChanged = false;
+        let otherXmlDoc = null;
+        Object.entries(otherDiag.annotations || {}).forEach(([elId, ann]) => {
+          if (ann.calledDiagramId === diag.id || ann.calledProcessId === diag.id || ann.calledProcessIri === oldProcessIri) {
+            ann.calledDiagramId = diag.id;
+            ann.calledProcessId = diag.id;
+            ann.calledProcessIri = newProcessIri;
+
+            if (!otherXmlDoc) otherXmlDoc = new DOMParser().parseFromString(otherDiag.xml, 'text/xml');
+            const allElems = Array.from(otherXmlDoc.getElementsByTagName('*'));
+            const callNode = allElems.find(n => n.getAttribute('id') === elId);
+            if (callNode) {
+              const curLabel = callNode.getAttribute('name') || '';
+              if (!curLabel || curLabel === `Call: ${oldName}` || curLabel === oldName) {
+                callNode.setAttribute('name', `Call: ${newName}`);
+                xmlChanged = true;
+              }
+            }
+          }
+        });
+        if (xmlChanged && otherXmlDoc) {
+          otherDiag.xml = new XMLSerializer().serializeToString(otherXmlDoc);
+        }
+      });
+
+      closeRenameProcessModal();
+      await loadDiagramIntoCanvas(state.activeDiagramId, false);
+      showToast(`Renamed to "${newName}" & updated all IRIs`);
+    }
+
+    function openDeleteProcessModal(diagramId, event) {
+      if (event) event.stopPropagation();
+      const diag = state.diagrams.find(d => d.id === diagramId);
+      if (!diag) return;
+
+      if (state.diagrams.length <= 1) {
+        showToast('Cannot delete the only remaining process in the project');
+        return;
+      }
+
+      pendingDeleteDiagramId = diagramId;
+      document.getElementById('delete-process-message').textContent =
+        `Are you sure you want to delete "${diag.name}" (${diag.processIri})?`;
+      document.getElementById('delete-process-modal').classList.remove('hidden');
+    }
+
+    function closeDeleteProcessModal() {
+      pendingDeleteDiagramId = null;
+      document.getElementById('delete-process-modal').classList.add('hidden');
+    }
+
+    async function confirmDeleteProcess() {
+      if (!pendingDeleteDiagramId) return;
+      const targetId = pendingDeleteDiagramId;
+      const targetDiag = state.diagrams.find(d => d.id === targetId);
+      if (!targetDiag) return;
+
+      pushUndoSnapshot();
+      const deletedProcessIri = targetDiag.processIri;
+      state.diagrams = state.diagrams.filter(d => d.id !== targetId);
+
+      state.diagrams.forEach(remDiag => {
+        Object.entries(remDiag.annotations || {}).forEach(([elId, ann]) => {
+          if (ann.calledDiagramId === targetId || ann.calledProcessId === targetId || ann.calledProcessIri === deletedProcessIri) {
+            ann.calledDiagramId = '';
+            ann.calledProcessId = '';
+            ann.calledProcessIri = '';
+          }
+        });
+      });
+
+      closeDeleteProcessModal();
+      if (state.activeDiagramId === targetId) {
+        state.activeDiagramId = state.diagrams[0].id;
+        state.selectedElementId = null;
+      }
+      await loadDiagramIntoCanvas(state.activeDiagramId, false);
+      showToast(`Deleted "${targetDiag.name}" & cleaned ontology links`);
+    }
+
+    async function setViewMode(mode) {
+      state.viewMode = mode;
+      const diagramSplitWrapper = document.getElementById('diagram-split-wrapper');
+      const centerCanvasPane = document.getElementById('center-canvas-pane');
+      const xmlSplitter = document.getElementById('xml-splitter');
+      const xmlEditorPane = document.getElementById('xml-editor-pane');
+      const ontologyGraphPane = document.getElementById('ontology-graph-pane');
+
+      if (mode === 'diagram') {
+        diagramSplitWrapper.classList.remove('hidden');
+        centerCanvasPane.classList.remove('hidden');
+        xmlSplitter.classList.add('hidden');
+        xmlEditorPane.classList.add('hidden');
+        ontologyGraphPane.classList.add('hidden');
+      } else if (mode === 'split') {
+        await captureCurrentDiagramXml();
+        diagramSplitWrapper.classList.remove('hidden');
+        centerCanvasPane.classList.remove('hidden');
+        xmlSplitter.classList.remove('hidden');
+        xmlEditorPane.classList.remove('hidden');
+        ontologyGraphPane.classList.add('hidden');
+        syncXmlTextareaFromActiveDiagram();
+      } else if (mode === 'ontology') {
+        await captureCurrentDiagramXml();
+        diagramSplitWrapper.classList.add('hidden');
+        ontologyGraphPane.classList.remove('hidden');
+        renderOntologyKnowledgeGraph(true);
+      }
+
+      document.getElementById('view-check-diagram').classList.toggle('hidden', mode !== 'diagram');
+      document.getElementById('view-check-split').classList.toggle('hidden', mode !== 'split');
+      document.getElementById('view-check-ontology').classList.toggle('hidden', mode !== 'ontology');
+
+      ['diagram', 'split', 'ontology'].forEach(m => {
+        const btn = document.getElementById(`btn-mode-${m}`);
+        if (btn) {
+          btn.className = `px-2.5 py-1 rounded-md transition ${
+            m === mode ? 'bg-white dark:bg-slate-700 shadow-2xs font-semibold' : ''
+          }`;
+        }
+      });
+
+      setTimeout(() => {
+        if (bpmnModeler && (mode === 'diagram' || mode === 'split')) {
+          bpmnModeler.get('canvas').resized();
+          fitViewport();
+        }
+      }, 60);
+    }
+
+    function syncXmlTextareaFromActiveDiagram() {
+      const ta = document.getElementById('bpmn-xml-textarea');
+      const diag = getActiveDiagram();
+      if (ta && diag) ta.value = diag.xml;
+    }
+
+    async function applyXmlEditorToCanvas() {
+      const ta = document.getElementById('bpmn-xml-textarea');
+      if (!ta || !ta.value.trim()) return;
+      const diag = getActiveDiagram();
+      pushUndoSnapshot();
+      diag.xml = ta.value;
+
+      try {
+        const doc = new DOMParser().parseFromString(diag.xml, 'text/xml');
+        if (doc.getElementsByTagName('parsererror').length > 0) {
+          showToast('Invalid XML syntax — please check tags');
+          return;
+        }
+        const procNode = doc.getElementsByTagNameNS('*', 'process')[0];
+        if (procNode && procNode.getAttribute('name')) {
+          diag.name = procNode.getAttribute('name');
+          diag.processIri = computeProcessIri(diag.name);
+        }
+      } catch (err) {
+        showToast('Failed to parse XML');
+        return;
+      }
+
+      await loadDiagramIntoCanvas(diag.id, false);
+      showToast('Applied XML changes to BPMN Canvas');
+    }
+
+    function formatXmlEditor() {
+      const ta = document.getElementById('bpmn-xml-textarea');
+      if (!ta) return;
+      try {
+        const xmlDoc = new DOMParser().parseFromString(ta.value, 'text/xml');
+        if (xmlDoc.getElementsByTagName('parsererror').length) {
+          showToast('Cannot format invalid XML');
+          return;
+        }
+        const raw = new XMLSerializer().serializeToString(xmlDoc);
+        let formatted = '';
+        let indent = 0;
+        raw.replace(/(>)(<)(\/*)/g, '$1\n$2$3').split('\n').forEach(node => {
+          if (node.match(/^<\/\w/)) indent = Math.max(0, indent - 1);
+          formatted += '  '.repeat(indent) + node + '\n';
+          if (node.match(/^<\w[^>]*[^\/]>.*$/) && !node.includes('</')) indent++;
+        });
+        ta.value = formatted.trim();
+        showToast('Formatted BPMN XML');
+      } catch (err) {
+        showToast('Format failed');
+      }
+    }
+
+    function handleXmlEditorKeydown(ev) {
+      if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') {
+        ev.preventDefault();
+        applyXmlEditorToCanvas();
+      }
+    }
+
+    function initSplitResizer() {
+      const splitter = document.getElementById('xml-splitter');
+      const xmlPane = document.getElementById('xml-editor-pane');
+      const wrapper = document.getElementById('diagram-split-wrapper');
+      if (!splitter || !xmlPane || !wrapper) return;
+
+      let isDragging = false;
+      splitter.addEventListener('mousedown', () => {
+        isDragging = true;
+        splitter.classList.add('dragging');
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const rect = wrapper.getBoundingClientRect();
+        const rightWidth = Math.max(240, Math.min(rect.width - 280, rect.right - e.clientX));
+        xmlPane.style.width = `${rightWidth}px`;
+        if (bpmnModeler) {
+          bpmnModeler.get('canvas').resized();
+          renderSubProcessOverlays();
+        }
+      });
+      window.addEventListener('mouseup', () => {
+        if (isDragging) {
+          isDragging = false;
+          splitter.classList.remove('dragging');
+        }
+      });
+    }
+
+    function toggleKgFilter(key) {
+      kgState[key] = !kgState[key];
+      updateKgFilterButtons();
+      renderOntologyKnowledgeGraph(true);
+    }
+
+    function updateKgFilterButtons() {
+      const scopeBtn = document.getElementById('kg-filter-scope');
+      const clsBtn = document.getElementById('kg-filter-classes');
+      const spBtn = document.getElementById('kg-filter-subproc');
+      const flowBtn = document.getElementById('kg-filter-flows');
+
+      if (scopeBtn) scopeBtn.textContent = kgState.activeProcessOnly ? 'Scope: Active Process' : 'Scope: Entire Project';
+      if (clsBtn) {
+        clsBtn.textContent = `${kgState.showDomainClasses ? '✓ ' : ''}Domain Classes`;
+        clsBtn.className = `px-2 py-1 rounded-md text-[11px] font-medium border transition ${
+          kgState.showDomainClasses
+            ? 'border-purple-500/40 bg-purple-500/15 text-purple-700 dark:text-purple-300'
+            : 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-500'
+        }`;
+      }
+      if (spBtn) {
+        spBtn.textContent = `${kgState.showSubProcesses ? '✓ ' : ''}SubProcess / CallActivity`;
+        spBtn.className = `px-2 py-1 rounded-md text-[11px] font-medium border transition ${
+          kgState.showSubProcesses
+            ? 'border-sky-500/40 bg-sky-500/15 text-sky-700 dark:text-sky-300'
+            : 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-500'
+        }`;
+      }
+      if (flowBtn) {
+        flowBtn.textContent = `${kgState.showSequenceFlows ? '✓ ' : ''}SequenceFlows`;
+        flowBtn.className = `px-2 py-1 rounded-md text-[11px] font-medium border transition ${
+          kgState.showSequenceFlows
+            ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+            : 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-500'
+        }`;
+      }
+    }
+
+    function handleKgSearch(query) {
+      kgState.searchQuery = (query || '').trim().toLowerCase();
+      drawKgSvg();
+    }
+
+    function resetKgViewport() {
+      kgState.panX = 0;
+      kgState.panY = 0;
+      kgState.zoom = 1;
+      applyKgTransform();
+    }
+
+    function applyKgTransform() {
+      const g = document.getElementById('kg-viewport-group');
+      if (g) g.setAttribute('transform', `translate(${kgState.panX}, ${kgState.panY}) scale(${kgState.zoom})`);
+    }
+
+    function buildKnowledgeGraphData() {
+      const base = ensureBaseIri(state.baseIri);
+      const projIri = `${base}${toIriToken(state.projectName, 'Project')}`;
+      const nodesMap = new Map();
+      const edges = [];
+
+      const addNode = (node) => {
+        if (!nodesMap.has(node.id)) nodesMap.set(node.id, node);
+        return nodesMap.get(node.id);
+      };
+
+      addNode({
+        id: 'kg-project',
+        label: state.projectName,
+        iri: projIri,
+        kind: 'Project',
+        color: '#6366f1',
+        radius: 26,
+        diagramId: null,
+        bpmnElementId: null
+      });
+
+      if (kgState.showDomainClasses) {
+        state.domainClasses.forEach(cls => {
+          const token = toIriToken(cls);
+          addNode({
+            id: `kg-class-${token}`,
+            label: cls,
+            iri: `${base}${token}`,
+            kind: 'DomainClass',
+            color: '#a855f7',
+            radius: 20,
+            diagramId: null,
+            bpmnElementId: null
+          });
+        });
+      }
+
+      const diagramsToRender = kgState.activeProcessOnly ? [getActiveDiagram()] : state.diagrams;
+      const parser = new DOMParser();
+
+      diagramsToRender.forEach(diag => {
+        const procNodeId = `kg-proc-${diag.id}`;
+        addNode({
+          id: procNodeId,
+          label: diag.name,
+          iri: diag.processIri,
+          kind: 'Process',
+          color: '#0ea5e9',
+          radius: 22,
+          diagramId: diag.id,
+          bpmnElementId: null
+        });
+        edges.push({ source: 'kg-project', target: procNodeId, label: 'ex:hasProcess', style: 'default' });
+
+        const xmlDoc = parser.parseFromString(diag.xml, 'text/xml');
+        const allNodes = Array.from(xmlDoc.getElementsByTagName('*'));
+        const elemNodes = allNodes.filter(n => n.localName && [
+          'participant', 'lane', 'subProcess', 'callActivity',
+          'startEvent', 'intermediateCatchEvent', 'intermediateThrowEvent', 'boundaryEvent', 'endEvent',
+          'task', 'userTask', 'serviceTask', 'businessRuleTask', 'scriptTask', 'sendTask', 'receiveTask', 'manualTask',
+          'exclusiveGateway', 'parallelGateway', 'inclusiveGateway', 'eventBasedGateway', 'complexGateway',
+          'sequenceFlow'
+        ].includes(n.localName));
+
+        elemNodes.forEach(node => {
+          const localName = node.localName;
+          const bpmnId = node.getAttribute('id');
+          const label = node.getAttribute('name') || bpmnId;
+          const ann = getElementAnnotation(diag, bpmnId, false) || {};
+
+          if (localName === 'sequenceFlow' && !kgState.showSequenceFlows) return;
+          if ((localName === 'subProcess' || localName === 'callActivity') && !kgState.showSubProcesses) return;
+
+          const boLike = {
+            $type: `bpmn:${localName.charAt(0).toUpperCase() + localName.slice(1)}`,
+            id: bpmnId,
+            name: label
+          };
+          const elemIri = computeElementIri(diag, boLike);
+          const nodeKey = ann.scope === 'global' ? `kg-global-${elemIri}` : `kg-elem-${diag.id}-${bpmnId}`;
+
+          let kind = 'Activity';
+          let color = '#10b981';
+          if (localName === 'subProcess') { kind = 'SubProcess'; color = '#22d3ee'; }
+          else if (localName === 'callActivity') { kind = 'CallActivity'; color = '#f59e0b'; }
+          else if (localName === 'participant' || localName === 'lane') { kind = 'Participant'; color = '#64748b'; }
+          else if (localName.endsWith('Event')) { kind = 'Event'; color = '#34d399'; }
+          else if (localName.endsWith('Gateway')) { kind = 'Gateway'; color = '#fb7185'; }
+          else if (localName === 'sequenceFlow') { kind = 'SequenceFlow'; color = '#94a3b8'; }
+
+          addNode({
+            id: nodeKey,
+            label,
+            iri: elemIri,
+            kind,
+            color,
+            radius: kind === 'SubProcess' || kind === 'CallActivity' ? 18 : 15,
+            diagramId: diag.id,
+            bpmnElementId: bpmnId
+          });
+
+          edges.push({ source: procNodeId, target: nodeKey, label: 'ex:hasElement', style: 'default' });
+
+          if (localName === 'callActivity' && ann.calledDiagramId) {
+            const targetProcNodeId = `kg-proc-${ann.calledDiagramId}`;
+            if (nodesMap.has(targetProcNodeId)) {
+              edges.push({ source: nodeKey, target: targetProcNodeId, label: 'ex:callsProcess', style: 'call' });
+            }
+          }
+
+          if (kgState.showDomainClasses && ann.domainClass) {
+            const clsNodeId = `kg-class-${toIriToken(ann.domainClass)}`;
+            if (nodesMap.has(clsNodeId)) {
+              edges.push({ source: nodeKey, target: clsNodeId, label: 'rdf:type', style: 'type' });
+            }
+          }
+
+          if (localName === 'sequenceFlow' && kgState.showSequenceFlows) {
+            const srcRef = node.getAttribute('sourceRef');
+            const tgtRef = node.getAttribute('targetRef');
+            if (srcRef && tgtRef) {
+              edges.push({
+                source: `kg-elem-${diag.id}-${srcRef}`,
+                target: `kg-elem-${diag.id}-${tgtRef}`,
+                label: 'ex:next',
+                style: 'default'
+              });
+            }
+          }
+        });
+      });
+
+      return {
+        nodes: Array.from(nodesMap.values()),
+        edges: edges.filter(e => nodesMap.has(e.source) && nodesMap.has(e.target))
+      };
+    }
+
+    function renderOntologyKnowledgeGraph(relayout = false) {
+      const wrapper = document.getElementById('kg-canvas-wrapper');
+      if (!wrapper) return;
+      const width = wrapper.clientWidth || 820;
+      const height = wrapper.clientHeight || 540;
+
+      const prevPositions = new Map(kgState.nodes.map(n => [n.id, { x: n.x, y: n.y }]));
+      const { nodes, edges } = buildKnowledgeGraphData();
+
+      const cx = width / 2;
+      const cy = height / 2;
+      const procNodes = nodes.filter(n => n.kind === 'Process');
+      const classNodes = nodes.filter(n => n.kind === 'DomainClass');
+      const elemNodes = nodes.filter(n => !['Project', 'Process', 'DomainClass'].includes(n.kind));
+
+      nodes.forEach((n) => {
+        if (!relayout && prevPositions.has(n.id)) {
+          Object.assign(n, prevPositions.get(n.id));
+          return;
+        }
+        if (n.kind === 'Project') {
+          n.x = cx;
+          n.y = cy * 0.42;
+        } else if (n.kind === 'Process') {
+          const pIdx = procNodes.indexOf(n);
+          const span = Math.min(width * 0.58, 360);
+          n.x = cx + (procNodes.length === 1 ? 0 : ((pIdx / (procNodes.length - 1)) - 0.5) * span);
+          n.y = cy * 0.85;
+        } else if (n.kind === 'DomainClass') {
+          const cIdx = classNodes.indexOf(n);
+          const span = Math.min(width * 0.72, 540);
+          n.x = cx + (classNodes.length === 1 ? 0 : ((cIdx / (classNodes.length - 1)) - 0.5) * span);
+          n.y = height - 85;
+        } else {
+          const eIdx = elemNodes.indexOf(n);
+          const angle = (eIdx / Math.max(1, elemNodes.length)) * Math.PI * 2;
+          const rx = Math.min(width * 0.36, 270);
+          const ry = Math.min(height * 0.24, 150);
+          n.x = cx + Math.cos(angle) * rx;
+          n.y = cy * 1.25 + Math.sin(angle) * ry;
+        }
+      });
+
+      if (relayout && nodes.length > 1) {
+        for (let iter = 0; iter < 55; iter++) {
+          for (let i = 0; i < nodes.length; i++) {
+            for (let j = i + 1; j < nodes.length; j++) {
+              const a = nodes[i];
+              const b = nodes[j];
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const dist = Math.max(1, Math.hypot(dx, dy));
+              const minDist = 92;
+              if (dist < minDist) {
+                const push = ((minDist - dist) / dist) * 0.35;
+                if (a.kind !== 'Project') { a.x -= dx * push; a.y -= dy * push; }
+                if (b.kind !== 'Project') { b.x += dx * push; b.y += dy * push; }
+              }
+            }
+          }
+        }
+      }
+
+      kgState.nodes = nodes;
+      kgState.edges = edges;
+      drawKgSvg();
+    }
+
+    function drawKgSvg() {
+      const edgesLayer = document.getElementById('kg-edges-layer');
+      const nodesLayer = document.getElementById('kg-nodes-layer');
+      if (!edgesLayer || !nodesLayer) return;
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const nodeMap = new Map(kgState.nodes.map(n => [n.id, n]));
+
+      edgesLayer.innerHTML = '';
+      nodesLayer.innerHTML = '';
+
+      kgState.edges.forEach(edge => {
+        const src = nodeMap.get(edge.source);
+        const tgt = nodeMap.get(edge.target);
+        if (!src || !tgt) return;
+
+        const isCall = edge.style === 'call';
+        const isType = edge.style === 'type';
+        const strokeColor = isCall ? '#f59e0b' : isType ? '#a855f7' : (isDark ? '#475569' : '#94a3b8');
+        const markerEnd = isCall ? 'url(#arrow-call)' : isType ? 'url(#arrow-type)' : 'url(#arrow-default)';
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', src.x);
+        line.setAttribute('y1', src.y);
+        line.setAttribute('x2', tgt.x);
+        line.setAttribute('y2', tgt.y);
+        line.setAttribute('stroke', strokeColor);
+        line.setAttribute('stroke-width', isCall ? '2.4' : '1.4');
+        if (isType) line.setAttribute('stroke-dasharray', '4 3');
+        line.setAttribute('marker-end', markerEnd);
+        edgesLayer.appendChild(line);
+
+        const midX = (src.x + tgt.x) / 2;
+        const midY = (src.y + tgt.y) / 2;
+        const lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        lbl.setAttribute('x', midX);
+        lbl.setAttribute('y', midY - 4);
+        lbl.setAttribute('text-anchor', 'middle');
+        lbl.setAttribute('font-size', '9');
+        lbl.setAttribute('font-family', 'JetBrains Mono, monospace');
+        lbl.setAttribute('fill', isCall ? '#fbbf24' : isType ? '#c084fc' : (isDark ? '#94a3b8' : '#475569'));
+        lbl.textContent = edge.label;
+        edgesLayer.appendChild(lbl);
+      });
+
+      kgState.nodes.forEach(node => {
+        const matchesSearch = !kgState.searchQuery ||
+          node.label.toLowerCase().includes(kgState.searchQuery) ||
+          node.iri.toLowerCase().includes(kgState.searchQuery);
+
+        const isSelected = (node.bpmnElementId && node.bpmnElementId === state.selectedElementId && node.diagramId === state.activeDiagramId) ||
+          node.id === state.selectedGraphNodeId;
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', `kg-node ${isSelected ? 'selected' : ''}`);
+        g.setAttribute('transform', `translate(${node.x}, ${node.y})`);
+        g.style.opacity = matchesSearch ? '1' : '0.22';
+
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('r', node.radius);
+        circle.setAttribute('fill', node.color);
+        circle.setAttribute('stroke', isDark ? '#0f172a' : '#ffffff');
+        circle.setAttribute('stroke-width', '2');
+        g.appendChild(circle);
+
+        const typeBadge = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        typeBadge.setAttribute('y', 3);
+        typeBadge.setAttribute('text-anchor', 'middle');
+        typeBadge.setAttribute('font-size', '8');
+        typeBadge.setAttribute('font-weight', '700');
+        typeBadge.setAttribute('fill', '#ffffff');
+        typeBadge.textContent = node.kind.slice(0, 4).toUpperCase();
+        g.appendChild(typeBadge);
+
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('y', node.radius + 13);
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('font-size', '10.5');
+        text.setAttribute('font-weight', isSelected ? '700' : '500');
+        text.setAttribute('fill', isDark ? '#f1f5f9' : '#0f172a');
+        text.textContent = node.label.length > 26 ? node.label.slice(0, 24) + '…' : node.label;
+        g.appendChild(text);
+
+        g.addEventListener('mouseenter', () => {
+          const tip = document.getElementById('kg-tooltip');
+          if (!tip) return;
+          tip.innerHTML = `<div class="font-bold text-sky-400">${escapeXml(node.kind)}: ${escapeXml(node.label)}</div><div class="font-mono text-[10px] text-slate-300 break-all">${escapeXml(node.iri)}</div>`;
+          tip.classList.remove('hidden');
+        });
+        g.addEventListener('mousemove', (ev) => {
+          const tip = document.getElementById('kg-tooltip');
+          const wrap = document.getElementById('kg-canvas-wrapper');
+          if (!tip || !wrap) return;
+          const rect = wrap.getBoundingClientRect();
+          tip.style.left = `${Math.min(rect.width - 240, ev.clientX - rect.left + 12)}px`;
+          tip.style.top = `${Math.max(8, ev.clientY - rect.top - 12)}px`;
+        });
+        g.addEventListener('mouseleave', () => {
+          const tip = document.getElementById('kg-tooltip');
+          if (tip) tip.classList.add('hidden');
+        });
+
+        g.addEventListener('mousedown', (ev) => {
+          ev.stopPropagation();
+          kgState.draggingNodeId = node.id;
+          handleKnowledgeGraphNodeSelect(node);
+        });
+
+        nodesLayer.appendChild(g);
+      });
+
+      applyKgTransform();
+    }
+
+    async function handleKnowledgeGraphNodeSelect(node) {
+      state.selectedGraphNodeId = node.id;
+      if (node.diagramId && node.diagramId !== state.activeDiagramId) {
+        state.activeDiagramId = node.diagramId;
+        await loadDiagramIntoCanvas(node.diagramId, false);
+      }
+      if (node.bpmnElementId) {
+        state.selectedElementId = node.bpmnElementId;
+        if (bpmnModeler) {
+          const el = bpmnModeler.get('elementRegistry').get(node.bpmnElementId);
+          if (el) bpmnModeler.get('selection').select(el);
+        }
+      } else {
+        state.selectedElementId = null;
+      }
+      refreshAllStudioPanels();
+      if (!node.bpmnElementId) renderGraphOnlyInspector(node);
+    }
+
+    function renderGraphOnlyInspector(node) {
+      document.getElementById('inspector-empty-state').classList.add('hidden');
+      document.getElementById('inspector-form').classList.remove('hidden');
+      document.getElementById('inspector-element-type').textContent = `OWL ${node.kind}`;
+      document.getElementById('inspector-bpmn-id').textContent = node.id;
+      document.getElementById('insp-label').value = node.label;
+      document.getElementById('insp-computed-iri').textContent = node.iri;
+      document.getElementById('insp-subprocess-box').classList.add('hidden');
+      document.getElementById('insp-callactivity-box').classList.add('hidden');
+    }
+
+    function initKnowledgeGraphInteractions() {
+      const svg = document.getElementById('kg-svg');
+      if (!svg) return;
+
+      svg.addEventListener('mousedown', (ev) => {
+        if (ev.target === svg || ev.target.id === 'kg-viewport-group') {
+          kgState.panning = true;
+          kgState.panStartX = ev.clientX - kgState.panX;
+          kgState.panStartY = ev.clientY - kgState.panY;
+        }
+      });
+
+      window.addEventListener('mousemove', (ev) => {
+        if (kgState.draggingNodeId) {
+          const node = kgState.nodes.find(n => n.id === kgState.draggingNodeId);
+          if (node) {
+            node.x += ev.movementX / kgState.zoom;
+            node.y += ev.movementY / kgState.zoom;
+            drawKgSvg();
+          }
+        } else if (kgState.panning) {
+          kgState.panX = ev.clientX - kgState.panStartX;
+          kgState.panY = ev.clientY - kgState.panStartY;
+          applyKgTransform();
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        kgState.draggingNodeId = null;
+        kgState.panning = false;
+      });
+
+      svg.addEventListener('wheel', (ev) => {
+        ev.preventDefault();
+        const factor = ev.deltaY < 0 ? 1.1 : 0.9;
+        kgState.zoom = Math.max(0.35, Math.min(2.5, kgState.zoom * factor));
+        applyKgTransform();
+      }, { passive: false });
+    }
+
+    function performCopy() {
+      if (!bpmnModeler || !state.selectedElementId) return;
+      const el = bpmnModeler.get('elementRegistry').get(state.selectedElementId);
+      if (!el || !el.businessObject || ['bpmn:Process', 'bpmn:Collaboration'].includes(el.businessObject.$type)) {
+        showToast('Select a flow element to copy');
+        return;
+      }
+      const ann = getElementAnnotation(getActiveDiagram(), el.id, false);
+      state.clipboard = {
+        type: el.businessObject.$type,
+        name: el.businessObject.name || '',
+        width: el.width || 110,
+        height: el.height || 80,
+        annotation: ann ? JSON.parse(JSON.stringify(ann)) : null
+      };
+      showToast(`Copied "${el.businessObject.name || el.id}"`);
+    }
+
+    function performCut() {
+      performCopy();
+      deleteSelectedElement();
+    }
+
+    function performPaste() {
+      if (!bpmnModeler || !state.clipboard) {
+        showToast('Clipboard is empty');
+        return;
+      }
+      pushUndoSnapshot();
+      const modeling = bpmnModeler.get('modeling');
+      const registry = bpmnModeler.get('elementRegistry');
+      const root = bpmnModeler.get('canvas').getRootElement();
+      const parent = root.businessObject.$type === 'bpmn:Collaboration'
+        ? (registry.filter(e => e.type === 'bpmn:Lane')[0] || root)
+        : root;
+
+      const newShape = modeling.createShape(
+        { type: state.clipboard.type, width: state.clipboard.width, height: state.clipboard.height },
+        { x: 320, y: 260 },
+        parent
+      );
+      if (newShape) {
+        modeling.updateProperties(newShape, {
+          name: state.clipboard.name ? `${state.clipboard.name} (Copy)` : ''
+        });
+        if (state.clipboard.annotation) {
+          getActiveDiagram().annotations[newShape.id] = JSON.parse(JSON.stringify(state.clipboard.annotation));
+        }
+        state.selectedElementId = newShape.id;
+      }
+      refreshAllStudioPanels();
+      showToast('Pasted element');
+    }
+
+    function deleteSelectedElement() {
+      if (!bpmnModeler || !state.selectedElementId) return;
+      const el = bpmnModeler.get('elementRegistry').get(state.selectedElementId);
+      if (!el || el.id === bpmnModeler.get('canvas').getRootElement().id) return;
+      pushUndoSnapshot();
+      bpmnModeler.get('modeling').removeElements([el]);
+      delete getActiveDiagram().annotations[el.id];
+      state.selectedElementId = null;
+      refreshAllStudioPanels();
+      showToast('Deleted element');
+    }
+
+    function addSubProcessToCanvas() {
+      if (!bpmnModeler) return;
+      pushUndoSnapshot();
+      const modeling = bpmnModeler.get('modeling');
+      const registry = bpmnModeler.get('elementRegistry');
+      const root = bpmnModeler.get('canvas').getRootElement();
+      const parent = root.businessObject.$type === 'bpmn:Collaboration'
+        ? (registry.filter(e => e.type === 'bpmn:Lane')[0] || root)
+        : root;
+
+      const shape = modeling.createShape({ type: 'bpmn:SubProcess', width: 140, height: 90 }, { x: 520, y: 220 }, parent);
+      if (shape) {
+        modeling.updateProperties(shape, { name: 'SubProcess Step' });
+        getActiveDiagram().annotations[shape.id] = {
+          scope: 'process',
+          isExpanded: false,
+          domainClass: '',
+          comment: 'Embedded subprocess with + / - expand/collapse toggle.',
+          customProps: []
+        };
+        state.selectedElementId = shape.id;
+      }
+      refreshAllStudioPanels();
+      showToast('Added Embedded SubProcess (use + / − to toggle)');
+    }
+
+    function toggleSubProcessExpanded(shapeId) {
+      if (!bpmnModeler) return;
+      const shape = bpmnModeler.get('elementRegistry').get(shapeId);
+      if (!shape || shape.businessObject.$type !== 'bpmn:SubProcess') return;
+
+      pushUndoSnapshot();
+      const ann = getElementAnnotation(getActiveDiagram(), shapeId, true);
+      const nextExpanded = !Boolean(ann.isExpanded);
+      ann.isExpanded = nextExpanded;
+      shape.businessObject.isExpanded = nextExpanded;
+
+      const targetW = nextExpanded ? 380 : 140;
+      const targetH = nextExpanded ? 220 : 90;
+      bpmnModeler.get('modeling').resizeShape(shape, { x: shape.x, y: shape.y, width: targetW, height: targetH });
+
+      state.selectedElementId = shapeId;
+      refreshAllStudioPanels();
+      showToast(nextExpanded ? 'Expanded SubProcess (380×220)' : 'Collapsed SubProcess (140×90)');
+    }
+
+    function toggleSelectedSubProcessExpanded() {
+      if (state.selectedElementId) toggleSubProcessExpanded(state.selectedElementId);
+    }
+
+    function addCallActivityToCanvas() {
+      if (!bpmnModeler) return;
+      pushUndoSnapshot();
+      const modeling = bpmnModeler.get('modeling');
+      const registry = bpmnModeler.get('elementRegistry');
+      const root = bpmnModeler.get('canvas').getRootElement();
+      const parent = root.businessObject.$type === 'bpmn:Collaboration'
+        ? (registry.filter(e => e.type === 'bpmn:Lane')[0] || root)
+        : root;
+
+      const shape = modeling.createShape({ type: 'bpmn:CallActivity', width: 140, height: 80 }, { x: 640, y: 220 }, parent);
+      if (shape) {
+        modeling.updateProperties(shape, { name: 'Call Activity' });
+        getActiveDiagram().annotations[shape.id] = {
+          scope: 'process',
+          domainClass: '',
+          comment: '',
+          calledDiagramId: '',
+          calledProcessId: '',
+          calledProcessIri: '',
+          customProps: []
+        };
+        state.selectedElementId = shape.id;
+      }
+      refreshAllStudioPanels();
+      openCallActivityLinkModal();
+    }
+
+    function openCallActivityLinkModal() {
+      const container = document.getElementById('call-link-process-options');
+      if (!container) return;
+      container.innerHTML = '';
+
+      state.diagrams.forEach(d => {
+        const isCurrent = d.id === state.activeDiagramId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full text-left p-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-amber-500 hover:bg-amber-500/10 transition flex items-center justify-between';
+        btn.innerHTML = `
+          <div>
+            <div class="font-semibold text-xs">${escapeXml(d.name)}</div>
+            <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400">${escapeXml(d.processIri)}</div>
+          </div>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">${isCurrent ? 'Current' : escapeXml(d.group)}</span>
+        `;
+        btn.onclick = () => linkSelectedCallActivityToDiagram(d.id);
+        container.appendChild(btn);
+      });
+
+      document.getElementById('call-link-modal').classList.remove('hidden');
+    }
+
+    function closeCallActivityLinkModal() {
+      document.getElementById('call-link-modal').classList.add('hidden');
+    }
+
+    function linkSelectedCallActivityToDiagram(targetDiagramId) {
+      closeCallActivityLinkModal();
+      if (!bpmnModeler || !state.selectedElementId) return;
+      const targetDiag = state.diagrams.find(d => d.id === targetDiagramId);
+      if (!targetDiag) return;
+
+      const shape = bpmnModeler.get('elementRegistry').get(state.selectedElementId);
+      if (!shape || shape.businessObject.$type !== 'bpmn:CallActivity') return;
+
+      pushUndoSnapshot();
+      const ann = getElementAnnotation(getActiveDiagram(), shape.id, true);
+      ann.calledDiagramId = targetDiag.id;
+      ann.calledProcessId = targetDiag.id;
+      ann.calledProcessIri = targetDiag.processIri;
+
+      shape.businessObject.calledElement = targetDiag.processIri;
+      const currentName = (shape.businessObject.name || '').trim();
+      if (!currentName || currentName === 'Call Activity') {
+        bpmnModeler.get('modeling').updateProperties(shape, { name: `Call: ${targetDiag.name}` });
+      }
+
+      refreshAllStudioPanels();
+      showToast(`Linked Call Activity → ${targetDiag.name}`);
+    }
+
+    function unlinkSelectedCallActivity() {
+      if (!state.selectedElementId) return;
+      const ann = getElementAnnotation(getActiveDiagram(), state.selectedElementId, false);
+      if (!ann) return;
+      pushUndoSnapshot();
+      ann.calledDiagramId = '';
+      ann.calledProcessId = '';
+      ann.calledProcessIri = '';
+      if (bpmnModeler) {
+        const shape = bpmnModeler.get('elementRegistry').get(state.selectedElementId);
+        if (shape && shape.businessObject) delete shape.businessObject.calledElement;
+      }
+      refreshAllStudioPanels();
+      showToast('Unlinked Call Activity');
+    }
+
+    async function jumpToCalledProcess() {
+      if (!state.selectedElementId) return;
+      const ann = getElementAnnotation(getActiveDiagram(), state.selectedElementId, false);
+      if (!ann || !ann.calledDiagramId) return;
+      await switchActiveDiagram(ann.calledDiagramId);
+    }
+
+    function generateOntologyGraphs() {
+      const base = ensureBaseIri(state.baseIri);
+      const projIri = `${base}${toIriToken(state.projectName, 'Project')}`;
+
+      const ttlLines = [
+        `@prefix ex: <${base}> .`,
+        `@prefix owl: <http://www.w3.org/2002/07/owl#> .`,
+        `@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .`,
+        `@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .`,
+        ``,
+        `<${base.slice(0, -1)}> a owl:Ontology ;`,
+        `  rdfs:label "${escapeTurtle(state.projectName)} Ontology" .`,
+        ``,
+        `ex:Project a owl:Class .`,
+        `ex:Process a owl:Class .`,
+        `ex:Activity a owl:Class .`,
+        `ex:SubProcess a owl:Class ; rdfs:subClassOf ex:Activity .`,
+        `ex:CallActivity a owl:Class ; rdfs:subClassOf ex:Activity .`,
+        `ex:Participant a owl:Class .`,
+        `ex:Lane a owl:Class .`,
+        `ex:Event a owl:Class .`,
+        `ex:Gateway a owl:Class .`,
+        `ex:FlowNode a owl:Class .`,
+        `ex:SequenceFlow a owl:Class .`,
+        ``,
+        `ex:hasProcess a owl:ObjectProperty ; rdfs:domain ex:Project ; rdfs:range ex:Process .`,
+        `ex:hasElement a owl:ObjectProperty ; rdfs:domain ex:Process ; rdfs:range owl:Thing .`,
+        `ex:callsProcess a owl:ObjectProperty ; rdfs:domain ex:CallActivity ; rdfs:range ex:Process .`,
+        `ex:includesLane a owl:ObjectProperty ; rdfs:domain ex:Participant ; rdfs:range ex:Lane .`,
+        `ex:isAssignedTo a owl:ObjectProperty ; rdfs:domain ex:Activity ; rdfs:range ex:Lane .`,
+        ``
+      ];
+
+      state.domainClasses.forEach(cls => {
+        const clsToken = toIriToken(cls);
+        if (clsToken) {
+          ttlLines.push(`ex:${clsToken} a owl:Class ; rdfs:label "${escapeTurtle(cls)}" .`);
+        }
+      });
+      ttlLines.push('');
+
+      ttlLines.push(`<${projIri}> a ex:Project ;`);
+      ttlLines.push(`  rdfs:label "${escapeTurtle(state.projectName)}"`);
+      const diagIris = state.diagrams.map(d => `<${d.processIri}>`);
+      if (diagIris.length) {
+        ttlLines[ttlLines.length - 1] += ` ;`;
+        ttlLines.push(`  ex:hasProcess ${diagIris.join(', ')}`);
+      }
+      ttlLines.push(`  .\n`);
+
+      const rdfXmlIndividuals = [
+        `  <owl:NamedIndividual rdf:about="${escapeXml(projIri)}">`,
+        `    <rdf:type rdf:resource="${escapeXml(base)}Project"/>`,
+        `    <rdfs:label>${escapeXml(state.projectName)}</rdfs:label>`,
+        ...state.diagrams.map(d => `    <ex:hasProcess rdf:resource="${escapeXml(d.processIri)}"/>`),
+        `  </owl:NamedIndividual>`
+      ];
+
+      const parser = new DOMParser();
+      state.diagrams.forEach(diag => {
+        const xmlDoc = parser.parseFromString(diag.xml, 'text/xml');
+        const allNodes = Array.from(xmlDoc.getElementsByTagName('*'));
+        const bpmnElements = allNodes.filter(n => n.localName && [
+          'process', 'participant', 'lane', 'subProcess', 'callActivity',
+          'startEvent', 'intermediateCatchEvent', 'intermediateThrowEvent', 'boundaryEvent', 'endEvent',
+          'task', 'userTask', 'serviceTask', 'businessRuleTask', 'scriptTask', 'sendTask', 'receiveTask', 'manualTask',
+          'exclusiveGateway', 'parallelGateway', 'inclusiveGateway', 'eventBasedGateway', 'complexGateway',
+          'sequenceFlow', 'dataObjectReference', 'dataStoreReference'
+        ].includes(n.localName));
+
+        const elementIris = [];
+        const laneIris = [];
+
+        bpmnElements.forEach(node => {
+          const localName = node.localName;
+          const id = node.getAttribute('id') || 'Elem';
+          const name = node.getAttribute('name') || id;
+          const ann = getElementAnnotation(diag, id, false) || {};
+
+          if (localName === 'process') {
+            ttlLines.push(`<${diag.processIri}> a ex:Process ;`);
+            ttlLines.push(`  rdfs:label "${escapeTurtle(diag.name)}" .\n`);
+            rdfXmlIndividuals.push(
+              `  <owl:NamedIndividual rdf:about="${escapeXml(diag.processIri)}">`,
+              `    <rdf:type rdf:resource="${escapeXml(base)}Process"/>`,
+              `    <rdfs:label>${escapeXml(diag.name)}</rdfs:label>`,
+              `  </owl:NamedIndividual>`
+            );
+            return;
+          }
+
+          let owlClass = 'ex:FlowNode';
+          if (localName === 'subProcess') owlClass = 'ex:SubProcess';
+          else if (localName === 'callActivity') owlClass = 'ex:CallActivity';
+          else if (localName === 'participant') owlClass = 'ex:Participant';
+          else if (localName === 'lane') owlClass = 'ex:Lane';
+          else if (localName.endsWith('Event')) owlClass = 'ex:Event';
+          else if (localName.endsWith('Gateway')) owlClass = 'ex:Gateway';
+          else if (localName === 'sequenceFlow') owlClass = 'ex:SequenceFlow';
+          else if (localName.endsWith('Task')) owlClass = 'ex:Activity';
+
+          const boLike = { $type: `bpmn:${localName.charAt(0).toUpperCase() + localName.slice(1)}`, id, name };
+          const elemIri = computeElementIri(diag, boLike);
+          elementIris.push(`<${elemIri}>`);
+          if (localName === 'lane') laneIris.push(`<${elemIri}>`);
+
+          const types = [owlClass];
+          if (ann.domainClass) types.push(`ex:${toIriToken(ann.domainClass)}`);
+
+          const extraPredicates = [];
+          if (ann.comment) extraPredicates.push(`rdfs:comment "${escapeTurtle(ann.comment)}"`);
+          if (localName === 'callActivity' && ann.calledProcessIri) {
+            extraPredicates.push(`ex:callsProcess <${ann.calledProcessIri}>`);
+          }
+          if (localName === 'participant' && laneIris.length) {
+            extraPredicates.push(`ex:includesLane ${laneIris.join(', ')}`);
+          }
+          if (Array.isArray(ann.customProps)) {
+            ann.customProps.forEach(cp => {
+              if (cp.key && cp.value) {
+                extraPredicates.push(`ex:${toIriToken(cp.key, 'prop')} "${escapeTurtle(cp.value)}"`);
+              }
+            });
+          }
+
+          ttlLines.push(`<${elemIri}> a ${types.join(', ')} ;`);
+          ttlLines.push(`  rdfs:label "${escapeTurtle(name)}"${extraPredicates.length ? ' ;' : ' .'}`);
+          extraPredicates.forEach((pred, idx) => {
+            ttlLines.push(`  ${pred}${idx === extraPredicates.length - 1 ? ' .' : ' ;'}`);
+          });
+          ttlLines.push('');
+
+          rdfXmlIndividuals.push(
+            `  <owl:NamedIndividual rdf:about="${escapeXml(elemIri)}">`,
+            `    <rdf:type rdf:resource="${escapeXml(base + owlClass.replace('ex:', ''))}"/>`,
+            ...(ann.domainClass ? [`    <rdf:type rdf:resource="${escapeXml(base + toIriToken(ann.domainClass))}"/>`] : []),
+            `    <rdfs:label>${escapeXml(name)}</rdfs:label>`,
+            ...(ann.comment ? [`    <rdfs:comment>${escapeXml(ann.comment)}</rdfs:comment>`] : []),
+            ...(localName === 'callActivity' && ann.calledProcessIri
+              ? [`    <ex:callsProcess rdf:resource="${escapeXml(ann.calledProcessIri)}"/>`]
+              : []),
+            `  </owl:NamedIndividual>`
+          );
+        });
+
+        if (elementIris.length) {
+          ttlLines.push(`<${diag.processIri}> ex:hasElement ${elementIris.join(', ')} .\n`);
+        }
+      });
+
+      const rdfXml = [
+        `<?xml version="1.0" encoding="UTF-8"?>`,
+        `<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"`,
+        `         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"`,
+        `         xmlns:owl="http://www.w3.org/2002/07/owl#"`,
+        `         xmlns:ex="${escapeXml(base)}">`,
+        `  <owl:Ontology rdf:about="${escapeXml(base.slice(0, -1))}">`,
+        `    <rdfs:label>${escapeXml(state.projectName)} Ontology</rdfs:label>`,
+        `  </owl:Ontology>`,
+        ...rdfXmlIndividuals,
+        `</rdf:RDF>`
+      ].join('\n');
+
+      return { turtle: ttlLines.join('\n'), rdfxml: rdfXml };
+    }
+
+    function refreshAllStudioPanels() {
+      renderProcessHierarchy();
+      renderActiveElementsList();
+      renderDomainClasses();
+      renderOntologyModelTree();
+      renderInspector();
+      renderSubProcessOverlays();
+      updateActiveDiagramHeader();
+      if (state.viewMode === 'split') syncXmlTextareaFromActiveDiagram();
+      else if (state.viewMode === 'ontology') renderOntologyKnowledgeGraph(false);
+    }
+
+    function updateActiveDiagramHeader() {
+      const diag = getActiveDiagram();
+      document.getElementById('active-diagram-title').textContent = diag.name;
+      document.getElementById('active-diagram-iri-badge').textContent = diag.processIri;
+    }
+
+    function renderProcessHierarchy() {
+      const container = document.getElementById('process-hierarchy-list');
+      const hintEl = document.getElementById('linked-target-hint');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const activeDiag = getActiveDiagram();
+      const selAnn = state.selectedElementId ? getElementAnnotation(activeDiag, state.selectedElementId, false) : null;
+      const highlightedTargetId = selAnn && selAnn.calledDiagramId ? selAnn.calledDiagramId : null;
+      if (hintEl) hintEl.classList.toggle('hidden', !highlightedTargetId);
+
+      state.diagrams.forEach(d => {
+        const isActive = d.id === state.activeDiagramId;
+        const isLinkedTarget = d.id === highlightedTargetId;
+
+        const card = document.createElement('div');
+        card.onclick = () => switchActiveDiagram(d.id);
+        card.className = [
+          'group cursor-pointer w-full text-left px-2.5 py-2 rounded-lg border transition flex items-center justify-between gap-1.5',
+          isActive
+            ? 'bg-sky-500/15 border-sky-500 text-sky-700 dark:text-sky-300 font-semibold'
+            : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/70',
+          isLinkedTarget ? 'ring-2 ring-amber-400 border-amber-500 bg-amber-500/10' : ''
+        ].join(' ');
+
+        card.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="text-xs truncate">${escapeXml(d.name)}</div>
+            <div class="text-[10px] text-slate-400 truncate">${escapeXml(d.group)}</div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            ${isLinkedTarget ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500 text-slate-950">LINKED</span>' : ''}
+            <button
+              type="button"
+              onclick="openRenameProcessModal('${d.id}', event)"
+              title="Rename Process & Update All IRIs"
+              class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 hover:text-sky-500 transition text-xs"
+            >✎</button>
+            <button
+              type="button"
+              onclick="openDeleteProcessModal('${d.id}', event)"
+              title="Delete Process & Ontology Elements"
+              class="p-1 rounded hover:bg-rose-500/20 text-slate-500 dark:text-slate-400 hover:text-rose-500 transition text-xs"
+            >🗑</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderActiveElementsList() {
+      const listEl = document.getElementById('active-elements-list');
+      const countEl = document.getElementById('active-elements-count');
+      if (!listEl || !bpmnModeler) return;
+
+      const registry = bpmnModeler.get('elementRegistry');
+      const elements = registry.filter(el => {
+        const t = el.businessObject && el.businessObject.$type;
+        return t && !['bpmn:Process', 'bpmn:Collaboration', 'label'].includes(t) && el.type !== 'label';
+      });
+
+      if (countEl) countEl.textContent = String(elements.length);
+      listEl.innerHTML = '';
+
+      elements.forEach(el => {
+        const bo = el.businessObject;
+        const isSelected = el.id === state.selectedElementId;
+        const icon = bo.$type === 'bpmn:SubProcess' ? '⊞' : bo.$type === 'bpmn:CallActivity' ? '⇄' : '•';
+
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.onclick = () => selectElementById(el.id);
+        row.className = `w-full text-left px-2 py-1 rounded text-[11px] flex items-center justify-between gap-1.5 transition ${
+          isSelected
+            ? 'bg-sky-500/20 text-sky-700 dark:text-sky-300 font-semibold'
+            : 'hover:bg-slate-100 dark:hover:bg-slate-800/70'
+        }`;
+        row.innerHTML = `
+          <span class="truncate"><span class="mr-1">${icon}</span>${escapeXml(bo.name || el.id)}</span>
+          <span class="text-[9px] font-mono text-slate-400 shrink-0">${escapeXml(bo.$type.replace('bpmn:', ''))}</span>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    function renderDomainClasses() {
+      const listEl = document.getElementById('domain-classes-list');
+      const selectEl = document.getElementById('insp-domain-class');
+      if (!listEl) return;
+
+      listEl.innerHTML = '';
+      state.domainClasses.forEach(cls => {
+        const chip = document.createElement('span');
+        chip.className = 'px-2 py-0.5 text-[10px] font-mono rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300';
+        chip.textContent = cls;
+        listEl.appendChild(chip);
+      });
+
+      if (selectEl) {
+        const currentVal = selectEl.value;
+        selectEl.innerHTML = '<option value="">-- None --</option>';
+        state.domainClasses.forEach(cls => {
+          const opt = document.createElement('option');
+          opt.value = cls;
+          opt.textContent = cls;
+          selectEl.appendChild(opt);
+        });
+        selectEl.value = currentVal;
+      }
+    }
+
+    function renderOntologyModelTree() {
+      const treeEl = document.getElementById('ontology-model-tree');
+      if (!treeEl || !bpmnModeler) return;
+
+      const registry = bpmnModeler.get('elementRegistry');
+      const groups = {
+        SubProcess: [],
+        CallActivity: [],
+        Participant: [],
+        Event: [],
+        Gateway: [],
+        FlowNode: [],
+        SequenceFlow: []
+      };
+
+      registry.forEach(el => {
+        const bo = el.businessObject;
+        if (!bo || !bo.$type || el.type === 'label') return;
+        const t = bo.$type;
+        if (t === 'bpmn:SubProcess') groups.SubProcess.push(el);
+        else if (t === 'bpmn:CallActivity') groups.CallActivity.push(el);
+        else if (t === 'bpmn:Participant' || t === 'bpmn:Lane') groups.Participant.push(el);
+        else if (t.endsWith('Event')) groups.Event.push(el);
+        else if (t.endsWith('Gateway')) groups.Gateway.push(el);
+        else if (t === 'bpmn:SequenceFlow') groups.SequenceFlow.push(el);
+        else if (t.endsWith('Task') || t.startsWith('bpmn:Data')) groups.FlowNode.push(el);
+      });
+
+      const groupIcons = {
+        SubProcess: '⊞',
+        CallActivity: '⇄',
+        Participant: '▤',
+        Event: '◯',
+        Gateway: '◇',
+        FlowNode: '▭',
+        SequenceFlow: '→'
+      };
+
+      treeEl.innerHTML = '';
+      Object.entries(groups).forEach(([groupName, items]) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'rounded-md border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-1.5';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-300 px-1 pb-1';
+        header.innerHTML = `<span>${groupIcons[groupName] || '•'} ${groupName}</span><span class="font-mono text-[10px] text-slate-400">${items.length}</span>`;
+        wrapper.appendChild(header);
+
+        items.forEach(el => {
+          const itemBtn = document.createElement('button');
+          itemBtn.type = 'button';
+          itemBtn.draggable = true;
+          itemBtn.onclick = () => selectElementById(el.id);
+          itemBtn.ondragstart = (ev) => {
+            ev.dataTransfer.setData('text/plain', JSON.stringify({
+              type: el.businessObject.$type,
+              name: el.businessObject.name || el.id,
+              sourceElementId: el.id
+            }));
+          };
+          const isSel = el.id === state.selectedElementId;
+          itemBtn.className = `w-full text-left px-1.5 py-0.5 rounded text-[11px] truncate flex items-center justify-between ${
+            isSel ? 'bg-sky-500/20 text-sky-700 dark:text-sky-300 font-medium' : 'hover:bg-slate-200/60 dark:hover:bg-slate-800'
+          }`;
+          itemBtn.innerHTML = `<span class="truncate">${escapeXml(el.businessObject.name || el.id)}</span><span class="text-[9px] px-1 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ml-1">IN PROCESS</span>`;
+          wrapper.appendChild(itemBtn);
+        });
+
+        treeEl.appendChild(wrapper);
+      });
+    }
+
+    function renderInspector() {
+      const emptyEl = document.getElementById('inspector-empty-state');
+      const formEl = document.getElementById('inspector-form');
+      if (!emptyEl || !formEl || !bpmnModeler) return;
+
+      const element = state.selectedElementId
+        ? bpmnModeler.get('elementRegistry').get(state.selectedElementId)
+        : null;
+
+      if (!element || !element.businessObject || element.type === 'label') {
+        emptyEl.classList.remove('hidden');
+        formEl.classList.add('hidden');
+        document.getElementById('inspector-element-type').textContent = 'No element selected';
+        document.getElementById('inspector-bpmn-id').textContent = '';
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      formEl.classList.remove('hidden');
+
+      const bo = element.businessObject;
+      const diag = getActiveDiagram();
+      const ann = getElementAnnotation(diag, element.id, true);
+
+      document.getElementById('inspector-element-type').textContent = bo.$type;
+      document.getElementById('inspector-bpmn-id').textContent = element.id;
+      document.getElementById('insp-label').value = bo.name || '';
+      document.getElementById('insp-comment').value = ann.comment || '';
+      document.getElementById('insp-domain-class').value = ann.domainClass || '';
+
+      const procBtn = document.getElementById('btn-scope-process');
+      const globBtn = document.getElementById('btn-scope-global');
+      const isGlobal = ann.scope === 'global';
+      procBtn.className = `px-2 py-1.5 rounded-md border text-[11px] font-medium transition ${
+        !isGlobal ? 'border-sky-500 bg-sky-500/15 text-sky-700 dark:text-sky-300' : 'border-slate-300 dark:border-slate-700'
+      }`;
+      globBtn.className = `px-2 py-1.5 rounded-md border text-[11px] font-medium transition ${
+        isGlobal ? 'border-sky-500 bg-sky-500/15 text-sky-700 dark:text-sky-300' : 'border-slate-300 dark:border-slate-700'
+      }`;
+
+      document.getElementById('insp-computed-iri').textContent = computeElementIri(diag, bo);
+
+      const spBox = document.getElementById('insp-subprocess-box');
+      if (bo.$type === 'bpmn:SubProcess') {
+        spBox.classList.remove('hidden');
+        document.getElementById('insp-subprocess-state-badge').textContent = ann.isExpanded ? 'Expanded (380×220)' : 'Collapsed (140×90)';
+      } else {
+        spBox.classList.add('hidden');
+      }
+
+      const caBox = document.getElementById('insp-callactivity-box');
+      if (bo.$type === 'bpmn:CallActivity') {
+        caBox.classList.remove('hidden');
+        const infoEl = document.getElementById('insp-linked-process-info');
+        const jumpBtn = document.getElementById('btn-jump-called-process');
+        const unlinkBtn = document.getElementById('btn-unlink-called-process');
+        const linkedDiag = ann.calledDiagramId ? state.diagrams.find(d => d.id === ann.calledDiagramId) : null;
+
+        if (linkedDiag) {
+          infoEl.innerHTML = `<div class="font-semibold text-amber-700 dark:text-amber-300">Linked: ${escapeXml(linkedDiag.name)}</div><div class="font-mono text-[10px] text-slate-500 break-all">${escapeXml(linkedDiag.processIri)}</div>`;
+          jumpBtn.classList.remove('hidden');
+          unlinkBtn.classList.remove('hidden');
+        } else {
+          infoEl.textContent = 'No target process linked yet. Click "🔗 Link Process".';
+          jumpBtn.classList.add('hidden');
+          unlinkBtn.classList.add('hidden');
+        }
+      } else {
+        caBox.classList.add('hidden');
+      }
+
+      const propsContainer = document.getElementById('insp-custom-props');
+      propsContainer.innerHTML = '';
+      (ann.customProps || []).forEach((cp, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-1';
+        row.innerHTML = `
+          <input type="text" value="${escapeXml(cp.key)}" placeholder="property" oninput="updateCustomProp(${idx}, 'key', this.value)" class="w-1/2 px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-[11px] font-mono" />
+          <input type="text" value="${escapeXml(cp.value)}" placeholder="value" oninput="updateCustomProp(${idx}, 'value', this.value)" class="w-1/2 px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-[11px]" />
+          <button type="button" onclick="removeCustomProp(${idx})" class="px-1.5 text-rose-500 hover:text-rose-400">×</button>
+        `;
+        propsContainer.appendChild(row);
+      });
+    }
+
+    function renderSubProcessOverlays() {
+      const overlayLayer = document.getElementById('subprocess-overlays');
+      if (!overlayLayer || !bpmnModeler) return;
+      overlayLayer.innerHTML = '';
+
+      const registry = bpmnModeler.get('elementRegistry');
+      const canvas = bpmnModeler.get('canvas');
+      const viewbox = canvas.viewbox();
+      const scale = viewbox.scale || 1;
+
+      registry.forEach(el => {
+        if (!el.businessObject || el.businessObject.$type !== 'bpmn:SubProcess' || el.type === 'label') return;
+        const ann = getElementAnnotation(getActiveDiagram(), el.id, false) || {};
+        const isExpanded = Boolean(ann.isExpanded);
+
+        const screenX = (el.x - viewbox.x) * scale;
+        const screenY = (el.y - viewbox.y) * scale;
+        const screenW = (el.width || 140) * scale;
+        const screenH = (el.height || 90) * scale;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'subprocess-toggle-btn pointer-events-auto';
+        btn.title = isExpanded ? 'Collapse SubProcess (−)' : 'Expand SubProcess (+)';
+        btn.textContent = isExpanded ? '−' : '+';
+        btn.style.left = `${Math.round(screenX + screenW / 2 - 10)}px`;
+        btn.style.top = `${Math.round(screenY + screenH - 12)}px`;
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          toggleSubProcessExpanded(el.id);
+        };
+        overlayLayer.appendChild(btn);
+      });
+    }
+
+    function handleInspectorLabelChange(val) {
+      if (!bpmnModeler || !state.selectedElementId) return;
+      const shape = bpmnModeler.get('elementRegistry').get(state.selectedElementId);
+      if (!shape) return;
+      bpmnModeler.get('modeling').updateProperties(shape, { name: val });
+      renderActiveElementsList();
+      renderOntologyModelTree();
+      renderInspector();
+      if (state.viewMode === 'ontology') renderOntologyKnowledgeGraph(false);
+    }
+
+    function setElementScope(scope) {
+      if (!state.selectedElementId) return;
+      pushUndoSnapshot();
+      const ann = getElementAnnotation(getActiveDiagram(), state.selectedElementId, true);
+      ann.scope = scope;
+      refreshAllStudioPanels();
+    }
+
+    function handleInspectorDomainClassChange(clsVal) {
+      if (!state.selectedElementId) return;
+      pushUndoSnapshot();
+      const ann = getElementAnnotation(getActiveDiagram(), state.selectedElementId, true);
+      ann.domainClass = clsVal;
+      if (state.viewMode === 'ontology') renderOntologyKnowledgeGraph(false);
+    }
+
+    function handleInspectorCommentChange(commentVal) {
+      if (!state.selectedElementId) return;
+      const ann = getElementAnnotation(getActiveDiagram(), state.selectedElementId, true);
+      ann.comment = commentVal;
+    }
+
+    function addCustomProperty() {
+      if (!state.selectedElementId) return;
+      pushUndoSnapshot();
+      const ann = getElementAnnotation(getActiveDiagram(), state.selectedElementId, true);
+      if (!Array.isArray(ann.customProps)) ann.customProps = [];
+      ann.customProps.push({ key: '', value: '' });
+      renderInspector();
+    }
+
+    function updateCustomProp(idx, field, val) {
+      if (!state.selectedElementId) return;
+      const ann = getElementAnnotation(getActiveDiagram(), state.selectedElementId, true);
+      if (ann.customProps && ann.customProps[idx]) ann.customProps[idx][field] = val;
+    }
+
+    function removeCustomProp(idx) {
+      if (!state.selectedElementId) return;
+      pushUndoSnapshot();
+      const ann = getElementAnnotation(getActiveDiagram(), state.selectedElementId, true);
+      if (ann.customProps) {
+        ann.customProps.splice(idx, 1);
+        renderInspector();
+      }
+    }
+
+    function updateProjectMeta() {
+      pushUndoSnapshot();
+      const nameInput = document.getElementById('project-name-input');
+      const iriInput = document.getElementById('project-base-iri-input');
+      if (nameInput) state.projectName = nameInput.value.trim() || 'EnterpriseProject';
+      if (iriInput) state.baseIri = ensureBaseIri(iriInput.value);
+      state.diagrams.forEach(d => { d.processIri = computeProcessIri(d.name); });
+      refreshAllStudioPanels();
+    }
+
+    function syncProjectInputsFromState() {
+      document.getElementById('project-name-input').value = state.projectName;
+      document.getElementById('project-base-iri-input').value = state.baseIri;
+      updateSavedFilenameBadge();
+    }
+
+    function addDomainClass() {
+      const idx = state.domainClasses.length + 1;
+      const newClass = `DomainConcept${idx}`;
+      pushUndoSnapshot();
+      state.domainClasses.push(newClass);
+      renderDomainClasses();
+      if (state.viewMode === 'ontology') renderOntologyKnowledgeGraph(true);
+      showToast(`Added domain class ${newClass}`);
+    }
+
+    async function addNewProcessDiagram() {
+      await captureCurrentDiagramXml();
+      pushUndoSnapshot();
+      const idx = state.diagrams.length + 1;
+      const name = `SubProcess Workflow ${idx}`;
+      const procId = `Process_${Date.now()}`;
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  id="Defs_${Date.now()}"
+                  targetNamespace="http://example.org/eka/bpmn">
+  <bpmn:process id="${procId}" name="${escapeXml(name)}" isExecutable="true">
+    <bpmn:startEvent id="Start_${Date.now()}" name="Start" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diag_${Date.now()}">
+    <bpmndi:BPMNPlane id="Plane_${Date.now()}" bpmnElement="${procId}">
+      <bpmndi:BPMNShape id="StartShape_${Date.now()}" bpmnElement="Start_${Date.now()}">
+        <dc:Bounds x="200" y="160" width="36" height="36" />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>`;
+
+      const newDiag = {
+        id: `diag-${Date.now()}`,
+        group: 'Process Modules',
+        name,
+        processIri: computeProcessIri(name),
+        xml,
+        annotations: {}
+      };
+      state.diagrams.push(newDiag);
+      await switchActiveDiagram(newDiag.id);
+      showToast(`Created "${name}"`);
+    }
+
+    async function switchActiveDiagram(diagramId) {
+      if (diagramId === state.activeDiagramId) return;
+      await captureCurrentDiagramXml();
+      state.activeDiagramId = diagramId;
+      state.selectedElementId = null;
+      await loadDiagramIntoCanvas(diagramId, false);
+    }
+
+    function quickCreateShape(bpmnType, defaultName) {
+      if (!bpmnModeler) return;
+      pushUndoSnapshot();
+      const modeling = bpmnModeler.get('modeling');
+      const registry = bpmnModeler.get('elementRegistry');
+      const root = bpmnModeler.get('canvas').getRootElement();
+      const parent = root.businessObject.$type === 'bpmn:Collaboration'
+        ? (registry.filter(e => e.type === 'bpmn:Lane')[0] || root)
+        : root;
+
+      const isEvent = bpmnType.endsWith('Event');
+      const isGateway = bpmnType.endsWith('Gateway');
+      const w = isEvent ? 36 : isGateway ? 50 : 120;
+      const h = isEvent ? 36 : isGateway ? 50 : 80;
+
+      const shape = modeling.createShape({ type: bpmnType, width: w, height: h }, { x: 380, y: 200 }, parent);
+      if (shape) {
+        modeling.updateProperties(shape, { name: defaultName });
+        state.selectedElementId = shape.id;
+      }
+      refreshAllStudioPanels();
+    }
+
+    function selectElementById(elementId) {
+      if (!bpmnModeler) return;
+      state.selectedElementId = elementId;
+      const el = bpmnModeler.get('elementRegistry').get(elementId);
+      if (el) bpmnModeler.get('selection').select(el);
+      refreshAllStudioPanels();
+    }
+
+    function handleCanvasDragOver(ev) {
+      ev.preventDefault();
+    }
+
+    function handleCanvasDrop(ev) {
+      ev.preventDefault();
+      if (!bpmnModeler) return;
+      const raw = ev.dataTransfer.getData('text/plain');
+      if (!raw) return;
+      try {
+        const payload = JSON.parse(raw);
+        if (!payload.type) return;
+        pushUndoSnapshot();
+        const modeling = bpmnModeler.get('modeling');
+        const registry = bpmnModeler.get('elementRegistry');
+        const root = bpmnModeler.get('canvas').getRootElement();
+        const parent = root.businessObject.$type === 'bpmn:Collaboration'
+          ? (registry.filter(e => e.type === 'bpmn:Lane')[0] || root)
+          : root;
+
+        const rect = document.getElementById('bpmn-canvas').getBoundingClientRect();
+        const created = modeling.createShape(
+          { type: payload.type, width: 120, height: 80 },
+          { x: ev.clientX - rect.left, y: ev.clientY - rect.top },
+          parent
+        );
+        if (created) {
+          modeling.updateProperties(created, { name: payload.name || 'Reused Element' });
+          state.selectedElementId = created.id;
+        }
+        refreshAllStudioPanels();
+        showToast(`Reused "${payload.name || payload.type}" on canvas`);
+      } catch (err) {
+        console.warn('Drop parse error:', err);
+      }
+    }
+
+    async function captureCurrentDiagramXml() {
+      if (!bpmnModeler) return;
+      try {
+        const { xml } = await bpmnModeler.saveXML({ format: true });
+        const diag = getActiveDiagram();
+        if (diag && xml) diag.xml = xml;
+      } catch (err) {
+        console.warn('Could not save XML:', err);
+      }
+    }
+
+    function triggerFileInput(inputId) {
+      const inp = document.getElementById(inputId);
+      if (inp) inp.click();
+    }
+
+    function handleProjectFileUpload(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.diagrams) || !parsed.diagrams.length) {
+            showToast('Invalid project file');
+            return;
+          }
+          pushUndoSnapshot();
+          state.projectName = parsed.projectName || 'ImportedProject';
+          state.savedFileName = file.name;
+          savedFileHandle = null;
+          state.baseIri = ensureBaseIri(parsed.baseIri);
+          state.domainClasses = parsed.domainClasses || state.domainClasses;
+          state.diagrams = parsed.diagrams;
+          state.activeDiagramId = state.diagrams[0].id;
+          state.selectedElementId = null;
+          syncProjectInputsFromState();
+          await loadDiagramIntoCanvas(state.activeDiagramId, false);
+          showToast(`Loaded "${file.name}"`);
+        } catch (err) {
+          showToast('Error parsing project JSON');
+        }
+      };
+      reader.readAsText(file);
+      ev.target.value = '';
+    }
+
+    function handleBpmnFileUpload(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const xmlText = e.target.result;
+        if (!xmlText || !bpmnModeler) return;
+        pushUndoSnapshot();
+        const diag = getActiveDiagram();
+        diag.xml = xmlText;
+        await loadDiagramIntoCanvas(diag.id, false);
+        showToast(`Imported ${file.name}`);
+      };
+      reader.readAsText(file);
+      ev.target.value = '';
+    }
+
+    async function exportBpmnXml() {
+      await captureCurrentDiagramXml();
+      const diag = getActiveDiagram();
+      downloadBlob(diag.xml, `${toIriToken(diag.name, 'Process')}.bpmn`, 'application/xml');
+      showToast('Exported BPMN XML');
+    }
+
+    async function exportDiagramSvg() {
+      if (!bpmnModeler) return;
+      try {
+        const { svg } = await bpmnModeler.saveSVG();
+        downloadBlob(svg, `${toIriToken(getActiveDiagram().name, 'Diagram')}.svg`, 'image/svg+xml');
+        showToast('Exported SVG');
+      } catch (err) {
+        showToast('SVG export failed');
+      }
+    }
+
+    async function exportDiagramPng() {
+      if (!bpmnModeler) return;
+      try {
+        const { svg } = await bpmnModeler.saveSVG();
+        const img = new Image();
+        const svgBlob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.width || 1200;
+          canvas.height = img.height || 700;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = document.documentElement.classList.contains('dark') ? '#020617' : '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0);
+          canvas.toBlob(blob => {
+            if (blob) {
+              const pngUrl = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = pngUrl;
+              a.download = `${toIriToken(getActiveDiagram().name, 'Diagram')}.png`;
+              a.click();
+              URL.revokeObjectURL(pngUrl);
+            }
+            URL.revokeObjectURL(url);
+          }, 'image/png');
+        };
+        img.src = url;
+        showToast('Exported PNG');
+      } catch (err) {
+        showToast('PNG export failed');
+      }
+    }
+
+    function downloadOntologyFile(format) {
+      const graphs = generateOntologyGraphs();
+      if (format === 'rdfxml') {
+        downloadBlob(graphs.rdfxml, `${toIriToken(state.projectName, 'Ontology')}.rdf`, 'application/rdf+xml');
+      } else {
+        downloadBlob(graphs.turtle, `${toIriToken(state.projectName, 'Ontology')}.ttl`, 'text/turtle');
+      }
+      showToast(`Exported ${format === 'rdfxml' ? '.rdf' : '.ttl'}`);
+    }
+
+    function downloadBlob(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function createNewProject() {
+      pushUndoSnapshot();
+      const blankXml = `<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  id="Defs_Blank"
+                  targetNamespace="http://example.org/eka/bpmn">
+  <bpmn:process id="Process_New" name="New Process" isExecutable="true">
+    <bpmn:startEvent id="Start_1" name="Start" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diag_Blank">
+    <bpmndi:BPMNPlane id="Plane_Blank" bpmnElement="Process_New">
+      <bpmndi:BPMNShape id="StartShape_1" bpmnElement="Start_1">
+        <dc:Bounds x="200" y="160" width="36" height="36" />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>`;
+
+      state.projectName = 'NewEnterpriseProject';
+      state.savedFileName = 'NewEnterpriseProject.proj.json';
+      savedFileHandle = null;
+      state.diagrams = [{
+        id: 'diag-new',
+        group: 'Main',
+        name: 'New Process',
+        processIri: computeProcessIri('New Process'),
+        xml: blankXml,
+        annotations: {}
+      }];
+      state.activeDiagramId = 'diag-new';
+      state.selectedElementId = null;
+      syncProjectInputsFromState();
+      await loadDiagramIntoCanvas('diag-new', false);
+      showToast('Created new project');
+    }
+
+    async function loadSampleProject() {
+      pushUndoSnapshot();
+      const currentMode = state.viewMode;
+      state = buildInitialState();
+      state.viewMode = currentMode;
+      savedFileHandle = null;
+      syncProjectInputsFromState();
+      await loadDiagramIntoCanvas(state.activeDiagramId, false);
+      showToast('Loaded v4.4 Multi-Process Sample');
+    }
+
+    function toggleMenu(menuKey) {
+      document.querySelectorAll('.studio-dropdown').forEach(dd => {
+        if (dd.dataset.menu === menuKey) dd.classList.toggle('open');
+        else dd.classList.remove('open');
+      });
+    }
+
+    function closeAllMenus() {
+      document.querySelectorAll('.studio-dropdown').forEach(dd => dd.classList.remove('open'));
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.studio-dropdown')) closeAllMenus();
+    });
+
+    function openRdfModal(format = 'turtle') {
+      currentRdfFormat = format;
+      switchRdfFormat(format);
+      document.getElementById('rdf-modal').classList.remove('hidden');
+    }
+
+    function closeRdfModal() {
+      document.getElementById('rdf-modal').classList.add('hidden');
+    }
+
+    function switchRdfFormat(format) {
+      currentRdfFormat = format;
+      const graphs = generateOntologyGraphs();
+      const codeEl = document.getElementById('rdf-output-code');
+      const ttlTab = document.getElementById('rdf-tab-turtle');
+      const xmlTab = document.getElementById('rdf-tab-rdfxml');
+
+      if (format === 'rdfxml') {
+        codeEl.textContent = graphs.rdfxml;
+        xmlTab.className = 'px-2.5 py-1 text-xs font-medium rounded-md bg-emerald-600 text-white';
+        ttlTab.className = 'px-2.5 py-1 text-xs font-medium rounded-md bg-slate-200 dark:bg-slate-800';
+      } else {
+        codeEl.textContent = graphs.turtle;
+        ttlTab.className = 'px-2.5 py-1 text-xs font-medium rounded-md bg-emerald-600 text-white';
+        xmlTab.className = 'px-2.5 py-1 text-xs font-medium rounded-md bg-slate-200 dark:bg-slate-800';
+      }
+    }
+
+    function copyRdfOutput() {
+      const text = document.getElementById('rdf-output-code').textContent || '';
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied ontology to clipboard');
+      } catch (err) {
+        showToast('Copy failed');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function openLicensesModal() {
+      document.getElementById('licenses-modal').classList.remove('hidden');
+    }
+
+    function closeLicensesModal() {
+      document.getElementById('licenses-modal').classList.add('hidden');
+    }
+
+    function openHelpModal() {
+      document.getElementById('help-modal').classList.remove('hidden');
+    }
+
+    function closeHelpModal() {
+      document.getElementById('help-modal').classList.add('hidden');
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      const isDark = html.classList.contains('dark');
+      document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+      if (state.viewMode === 'ontology') drawKgSvg();
+    }
+
+    function zoomCanvas(delta) {
+      if (!bpmnModeler) return;
+      const canvas = bpmnModeler.get('canvas');
+      canvas.zoom(Math.max(0.25, Math.min(2.5, canvas.zoom() + delta)));
+      renderSubProcessOverlays();
+    }
+
+    function fitViewport() {
+      if (!bpmnModeler) return;
+      const container = document.getElementById('bpmn-canvas');
+      if (!container || container.clientWidth === 0 || container.clientHeight === 0) return;
+      try {
+        bpmnModeler.get('canvas').zoom('fit-viewport', 'auto');
+      } catch (err) {
+        console.warn('Skipped fit-viewport while canvas is hidden:', err);
+      }
+      renderSubProcessOverlays();
+    }
+
+    async function loadDiagramIntoCanvas(diagramId, recordUndo = false) {
+      if (!bpmnModeler) return;
+      const diag = state.diagrams.find(d => d.id === diagramId) || state.diagrams[0];
+      if (!diag) return;
+
+      if (recordUndo) pushUndoSnapshot();
+      isLoadingDiagram = true;
+      try {
+        await bpmnModeler.importXML(diag.xml);
+        fitViewport();
+
+        const registry = bpmnModeler.get('elementRegistry');
+        const modeling = bpmnModeler.get('modeling');
+        Object.entries(diag.annotations || {}).forEach(([elId, ann]) => {
+          const shape = registry.get(elId);
+          if (!shape || !shape.businessObject) return;
+          if (shape.businessObject.$type === 'bpmn:CallActivity' && ann.calledProcessIri) {
+            shape.businessObject.calledElement = ann.calledProcessIri;
+          }
+          if (shape.businessObject.$type === 'bpmn:SubProcess' && typeof ann.isExpanded === 'boolean') {
+            shape.businessObject.isExpanded = ann.isExpanded;
+            const targetW = ann.isExpanded ? 380 : 140;
+            const targetH = ann.isExpanded ? 220 : 90;
+            if (shape.width !== targetW || shape.height !== targetH) {
+              modeling.resizeShape(shape, { x: shape.x, y: shape.y, width: targetW, height: targetH });
+            }
+          }
+        });
+      } catch (err) {
+        console.error('Error importing BPMN XML:', err);
+        showToast('Error rendering BPMN diagram');
+      } finally {
+        isLoadingDiagram = false;
+      }
+
+      refreshAllStudioPanels();
+    }
+
+    function initBpmnModeler() {
+      const container = document.getElementById('bpmn-canvas');
+      if (!window.BpmnJS || !container) {
+        container.innerHTML = `<div class="h-full flex items-center justify-center p-6 text-center text-xs text-slate-500">
+          <div>
+            <p class="font-semibold text-slate-700 dark:text-slate-300 mb-1">bpmn-js Toolkit Unavailable Offline</p>
+            <p>Connect to the internet to load the interactive BPMN 2.0 canvas.</p>
+          </div>
+        </div>`;
+        refreshAllStudioPanels();
+        return;
+      }
+
+      bpmnModeler = new window.BpmnJS({ container: '#bpmn-canvas' });
+      const eventBus = bpmnModeler.get('eventBus');
+
+      eventBus.on('selection.changed', (e) => {
+        const first = e.newSelection && e.newSelection[0];
+        state.selectedElementId = first ? first.id : null;
+        renderActiveElementsList();
+        renderOntologyModelTree();
+        renderProcessHierarchy();
+        renderInspector();
+      });
+
+      eventBus.on('commandStack.changed', async () => {
+        if (isLoadingDiagram) return;
+        await captureCurrentDiagramXml();
+        renderActiveElementsList();
+        renderOntologyModelTree();
+        renderSubProcessOverlays();
+        if (state.viewMode === 'split') syncXmlTextareaFromActiveDiagram();
+      });
+
+      eventBus.on('canvas.viewbox.changed', () => {
+        renderSubProcessOverlays();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) || '';
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          if (e.shiftKey) saveProjectAs();
+          else saveProjectJson();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          if (e.shiftKey) performRedo();
+          else performUndo();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+          e.preventDefault();
+          performRedo();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
+          e.preventDefault();
+          performCopy();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'x') {
+          e.preventDefault();
+          performCut();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') {
+          e.preventDefault();
+          performPaste();
+        } else if (e.key === 'Delete' || e.key === 'Backspace') {
+          e.preventDefault();
+          deleteSelectedElement();
+        }
+      });
+
+      loadDiagramIntoCanvas(state.activeDiagramId, false);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      syncProjectInputsFromState();
+      initSplitResizer();
+      initKnowledgeGraphInteractions();
+      initBpmnModeler();
+    });
+  </script>
+</body>
+</html>
