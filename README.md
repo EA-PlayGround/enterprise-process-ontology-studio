@@ -7,47 +7,52 @@
 Mission: To make semantic process engineering accessible, open, extensible, and interoperable.
 
 [![BPMN 2.0 Compliant](https://img.shields.io/badge/Standard-OMG%20BPMN%202.0-blue.svg)](https://www.omg.org/spec/BPMN/2.0/)
-[![Latest Version](https://img.shields.io/badge/Version-v4.4-emerald.svg)](https://github.com/EA-PlayGround/process_modeling/releases)
+[![Current Baseline](https://img.shields.io/badge/Baseline-v4.4%20%7C%20Next%3A%20v5.0-emerald.svg)](https://github.com/EA-PlayGround/enterprise-process-ontology-studio/releases)
 [![Powered by bpmn-js](https://img.shields.io/badge/Powered%20by-bpmn--js-orange.svg)](https://bpmn.io/toolkit/bpmn-js/)
-[![Download Enterprise Process Ontology Studio](https://img.shields.io/sourceforge/dt/bpmn-modeling-playground.svg?label=SourceForge%20Downloads&color=blue)](https://sourceforge.net/projects/bpmn-modeling-playground/files/)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-brightgreen.svg)](./LICENSE)
+[![Download on SourceForge](https://img.shields.io/sourceforge/dt/bpmn-modeling-playground.svg?label=SourceForge%20Downloads&color=blue)](https://sourceforge.net/projects/bpmn-modeling-playground/files/)
 
-**Enterprise Process Ontology Studio** (`v4.4`) is a browser-based, single-file modeling and semantic architecture workbench for designing, inspecting, mapping, visualizing, and exporting **OMG BPMN 2.0** process diagrams alongside a live **OWL / RDF Ontology Knowledge Graph**. Built on [`bpmn-js`](https://github.com/bpmn-io/bpmn-js), it connects visual process modeling with **Executable Knowledge Architecture ($EKA$)**, the **Semantic Knowledge Development Lifecycle (SKDL)**, **DMN** decision logic, and **RDF / OWL** semantic standards.
+> **Repository & Product Milestone Notice (`v4.4` Baseline → `v5.0` Independent Product):**  
+> Starting after **`v4.4`**, **Enterprise Process Ontology Studio (`EPOS`)** has moved into this dedicated repository (`EA-PlayGround/enterprise-process-ontology-studio`) as its **primary development, release, and open-source product repository**—with **`v5.0.0`** as the first official release milestone from the standalone repository.  
+> Broader BPMN, DMN, MES, and process ontology learning/research notes remain in [`EA-PlayGround/process_modeling`](https://github.com/EA-PlayGround/process_modeling).
 
-In **`v4.4`**, the studio establishes full open-source license compliance (`GPL-3.0-or-later`), explicit user-output and ontology data freedom, comprehensive third-party attributions, and a production `bpmn-js` runtime bundle optimization alongside the `v4.3` multi-process, interactive Knowledge Graph, and `Split` editing capabilities:
+**Enterprise Process Ontology Studio** (`v4.4` current baseline; `v5.0` in active development here) is a browser-based modeling and semantic architecture workbench for designing, inspecting, mapping, visualizing, and exporting **OMG BPMN 2.0** process diagrams alongside a live **OWL / RDF Ontology Knowledge Graph**. Built on [`bpmn-js`](https://github.com/bpmn-io/bpmn-js), it connects visual process modeling with **Executable Knowledge Architecture ($EKA$)**, the **Semantic Knowledge Development Lifecycle (SKDL)**, **DMN** decision logic, and **RDF / OWL** semantic standards.
 
-- **Full Open-Source License Compliance & Attributions:** Adds an SPDX (`GPL-3.0-or-later`) and attribution header block in `enterprise-process-ontology-studio-v4.4.html`, a root `THIRD-PARTY-LICENSES.md` file with full license texts and Camunda Academy reference isolation, and an in-app **Help → Open Source Licenses & Attributions** viewer.
+In **`v4.4`**, the studio established full open-source license compliance (`GPL-3.0-or-later`), explicit user-output and ontology data freedom, comprehensive third-party attributions, and a production `bpmn-js` runtime bundle optimization alongside the `v4.3` multi-process, interactive Knowledge Graph, and `Split` editing capabilities:
+
+- **Full Open-Source License Compliance & Attributions:** Includes an SPDX (`GPL-3.0-or-later`) and attribution header block in `enterprise-process-ontology-studio-v4.4.html`, a root `THIRD-PARTY-LICENSES.md` file with full license texts and Camunda Academy reference isolation, and an in-app **Help → Open Source Licenses & Attributions** viewer.
 - **Explicit User Output & Ontology Data Clarification:** Confirms that user-created BPMN diagrams (`.bpmn`, `.xml`), project workspaces (`.proj.json`), exported graphics (`.svg`, `.png`), and generated OWL/RDF ontologies (`.ttl`, `.rdf`) are user-generated artifacts not bound by GPL-3.0 copyleft restrictions.
-- **Production `bpmn-js` Bundle Optimization (~61% Smaller):** Upgrades `bpmn-js@17.11.1` from `bpmn-modeler.development.js` (`~1.71 MB`) to `bpmn-modeler.production.min.js` (`~665 KB`) for faster cold-start loading while preserving the `bpmn.io` canvas attribution watermark.
+- **Production `bpmn-js` Bundle Optimization (~61% Smaller):** Upgraded `bpmn-js@17.11.1` from `bpmn-modeler.development.js` (`~1.71 MB`) to `bpmn-modeler.production.min.js` (`~665 KB`) for faster cold-start loading while preserving the `bpmn.io` canvas attribution watermark.
 - **Interactive Ontology Knowledge Graph, `Split` Mode & Process Lifecycle Cascade:** Retains `v4.3`'s filterable SVG **OWL / RDF Knowledge Graph** (`Ontology` mode), `Diagram | Split (Diagram + XML) | Ontology` views, **Process Rename (`✎`) & Delete (`🗑`)** with IRI/ontology cascade, and **`Save Project As...` (`Ctrl+Shift+S`)**.
 
 ---
 
-## 🌐 Quick Access & Downloads
+## 🌐 Quick Access, Downloads & Distribution Channels
 
-| Channel | Description | Link |
+| Channel | Role & Description | Link |
 | :--- | :--- | :--- |
-| **Latest Release (`v4.4`)** | Enterprise Process Ontology Studio (`enterprise-process-ontology-studio-v4.4.html`) with GPL-3.0 compliance, `THIRD-PARTY-LICENSES.md`, in-app license viewer, and ~61% smaller `bpmn-js` bundle | [**GitHub Release (`v4.4`)**](https://github.com/EA-PlayGround/process_modeling/releases/tag/Enterprise-Process-Ontology-Studio-v4.4) |
-| **Offline Download** | Self-contained HTML builds (`enterprise-process-ontology-studio-v4.4.html`) and release files on SourceForge | [**Download on SourceForge**](https://sourceforge.net/projects/bpmn-modeling-playground/files/) |
-| **License & Third-Party Notices** | Repository `LICENSE` (`GPL-3.0-or-later`) and `THIRD-PARTY-LICENSES.md` | [**`LICENSE`**](https://github.com/EA-PlayGround/process_modeling/blob/main/LICENSE) · [**`THIRD-PARTY-LICENSES.md`**](https://github.com/EA-PlayGround/process_modeling/blob/main/THIRD-PARTY-LICENSES.md) |
-| **GitHub Repository & Archive** | Active repository and archived prior versions in the `archive` subfolder | [**Repository Archive Folder**](https://github.com/EA-PlayGround/process_modeling/tree/main/BPMN/BPMN_Modeling_Tool/archive) |
-| **GitHub Releases** | Official release tags, release notes, and source history | [**GitHub Releases**](https://github.com/EA-PlayGround/process_modeling/releases) |
-| **Archived Versions** | Historical builds in the repository `archive` subfolder and SourceForge file downloads | - [**Archive Subfolder on GitHub**](https://github.com/EA-PlayGround/process_modeling/tree/main/BPMN/BPMN_Modeling_Tool/archive)<br/>- [**SourceForge Files (`v4.3`, `v4.2`, `v4.1`, `v4.0`, `v3.0`, `v2.0`, `v1.x`)**](https://sourceforge.net/projects/bpmn-modeling-playground/files/) |
+| **Standalone Product Repo (`v5.0+`)** | Active source code, issues, roadmap, and upcoming `v5.0.0` release for **Enterprise Process Ontology Studio** | [**`EA-PlayGround/enterprise-process-ontology-studio`**](https://github.com/EA-PlayGround/enterprise-process-ontology-studio) |
+| **Baseline Release (`v4.4`)** | Latest stable `v4.4` release (`enterprise-process-ontology-studio-v4.4.html`) migrated as the starting baseline for `v5.0` | [**GitHub Release (`v4.4`)**](https://github.com/EA-PlayGround/process_modeling/releases/tag/Enterprise-Process-Ontology-Studio-v4.4) |
+| **SourceForge Downloads & Sync** | Release file distribution and discovery channel (connected to GitHub Releases; GitHub remains the single primary source repository) | [**Download on SourceForge**](https://sourceforge.net/projects/bpmn-modeling-playground/files/) |
+| **License & Third-Party Notices** | Repository `LICENSE` (`GPL-3.0-or-later`) and `THIRD-PARTY-LICENSES.md` | [**`LICENSE`**](./LICENSE) · [**`THIRD-PARTY-LICENSES.md`**](./THIRD-PARTY-LICENSES.md) |
+| **Research & Learning Hub** | Original umbrella repository for BPMN, DMN, MES, Process Ontology, and EKA learning/research | [**`EA-PlayGround/process_modeling`**](https://github.com/EA-PlayGround/process_modeling) |
+| **Historical Archive (`v1.0`–`v4.3`)** | Prior builds and historical versions in the research repository archive and SourceForge | **GitHub Archive Folder:**[`v1.0-v2.0`](https://github.com/EA-PlayGround/process_modeling/tree/main/BPMN/BPMN_Modeling_Tool/archive), [`v3.0-v4.3`](https://github.com/EA-PlayGround/process_modeling/tree/main/Enterprise_Process_Ontology_Studio/archive) · [**SourceForge Files**](https://sourceforge.net/projects/bpmn-modeling-playground/files/) |
 
 ---
 
 ## ✨ What's New in `v4.4` & Core Capabilities
 
-### 1. Open-Source License Compliance & Third-Party Attributions (*New in v4.4*)
+### 1. Open-Source License Compliance & Third-Party Attributions (*`v4.4`*)
 
 - **SPDX & Attribution Header Block:** `enterprise-process-ontology-studio-v4.4.html` includes a standardized header declaring `SPDX-License-Identifier: GPL-3.0-or-later`, copyright ownership, and explicit attribution notices for direct and transitive runtime dependencies (`bpmn-js`, `diagram-js`, `bpmn-moddle`, `bpmn-font`, and Tailwind CSS).
-- **Dedicated `THIRD-PARTY-LICENSES.md`:** Provides complete license texts at the repository root for the **bpmn.io License**, **MIT License**, and **SIL Open Font License 1.1**, along with a copyright isolation notice for Camunda Academy educational reference materials in `BPMN/Camunda_BPMN_*`.
+- **Dedicated `THIRD-PARTY-LICENSES.md`:** Provides complete license texts at the repository root for the **bpmn.io License**, **MIT License**, and **SIL Open Font License 1.1**, along with a copyright isolation notice for Camunda Academy educational reference materials.
 - **In-App License & Attribution Viewer (`Help → Open Source Licenses & Attributions`):** Lets users running the standalone single-file HTML offline review GPL-3.0 terms, user-output freedoms, and all third-party attributions directly inside the UI.
 
-### 2. Explicit User Output & Ontology Data Clarification (*New in v4.4*)
+### 2. Explicit User Output & Ontology Data Clarification (*`v4.4`*)
 
 - **Copyleft-Free User Artifacts:** Documented in the HTML header, `.proj.json` project exports, `THIRD-PARTY-LICENSES.md`, and the in-app license dialog that user-created BPMN 2.0 diagrams (`.bpmn`, `.xml`), multi-process project workspaces (`.proj.json`), exported graphics (`.svg`, `.png`), and generated OWL/RDF ontologies (`.ttl`, `.rdf`) are user-generated artifacts not bound by GPL-3.0 copyleft restrictions.
 
-### 3. Production `bpmn-js` Bundle Optimization (*New in v4.4*)
+### 3. Production `bpmn-js` Bundle Optimization (*`v4.4`*)
 
 - **~61% Smaller Runtime Payload:** Upgraded `bpmn-js@17.11.1` from `bpmn-modeler.development.js` (`~1.71 MB`) to `bpmn-modeler.production.min.js` (`~665 KB`) in `v4.4`, improving cold-start load speed while keeping the `bpmn.io` canvas attribution watermark intact.
 
@@ -100,11 +105,11 @@ Reaching **`v4.4`** followed a deliberate progression from a lightweight visual 
 
 ## 🔗 Full Mapping to EKA & SKDL
 
-**Enterprise Process Ontology Studio** (`v4.4`) operationalizes [**Executable Knowledge Architecture ($EKA = (K, R, \Theta, \Phi, \Gamma)$)**](https://xiaoqi.com) and the **Semantic Knowledge Development Lifecycle (SKDL)** by treating BPMN models, XML serializations, hierarchical subprocesses, and visual ontology graphs as synchronized projections of a single semantic architecture.
+**Enterprise Process Ontology Studio** (`v4.4` baseline; `v5.0+` standalone product) operationalizes [**Executable Knowledge Architecture ($EKA = (K, R, \Theta, \Phi, \Gamma)$)**](https://xiaoqi.com) and the **Semantic Knowledge Development Lifecycle (SKDL)** by treating BPMN models, XML serializations, hierarchical subprocesses, and visual ontology graphs as synchronized projections of a single semantic architecture.
 
 ### Mapping to the EKA Tuple: $EKA = (K, R, \Theta, \Phi, \Gamma)$
 
-| EKA Component | Role in EKA | How `v4.4` Maps to It |
+| EKA Component | Role in EKA | How EPOS Maps to It |
 | :--- | :--- | :--- |
 | **$K$ — Knowledge** | Structured domain concepts, entities, axioms, and semantic definitions | **Project Umbrella (`BPMN:PROJECT`)**, **Domain Ontology Classes**, `ex:SubProcess` / `ex:CallActivity` class axioms, `RDFS:LABEL`, `RDFS:COMMENT`, custom properties, OWL/RDF named individuals, and explicit user-output ownership. |
 | **$R$ — Relationships & Reasoning** | Explicit structural/semantic relations, shared references, and inference readiness | Interactive **Ontology Knowledge Graph** edges (`ex:hasProcess`, `ex:hasElement`, `ex:callsProcess`, `rdf:type`, `ex:next`, `ex:includesLane`, `ex:isAssignedTo`), **Process vs. Global** IRI scope transitions (`ProcessName_Element` $\leftrightarrow$ `ProjectName_Element`), cross-process reuse, and exported Turtle/RDF triples. |
@@ -126,16 +131,35 @@ Reaching **`v4.4`** followed a deliberate progression from a lightweight visual 
 
 ## 🏗️ Positioning Across BPMN, DMN, and MES
 
-| Layer / Standard | Primary Concern | How `v4.4` Connects & Enables It |
+| Layer / Standard | Primary Concern | How EPOS Connects & Enables It |
 | :--- | :--- | :--- |
 | **BPMN 2.0** *(Orchestration & Flow)* | End-to-end activity sequencing, pools/lanes, hierarchical subprocesses, reusable call activities, events, gateways, and XML serialization | Provides the visual canvas (with a ~61% smaller `bpmn-js@17.11.1` production bundle), two-way **Split (Diagram + XML)** editor, `+` / `−` subprocess toggle, `🔗 Link` process binder, and BPMN 2.0 XML serialization. |
 | **OWL / RDF** *(Semantic Knowledge Layer)* | Formal classes, named individuals, visual knowledge graphs, and triple-store interoperability | Renders an interactive **Ontology Knowledge Graph**, maps BPMN elements to ontology classes and scoped IRIs (`ex:callsProcess`, `ex:includesLane`), and exports Turtle/RDF graphs as non-copyleft user artifacts. |
-| **DMN** *(Decision Logic & Rules)* | Declarative rules, decision tables, and decision evaluation | Grounds gateways and business rule tasks in domain ontology classes and semantic notes for downstream rule modeling. |
+| **DMN** *(Decision Logic & Rules)* | Declarative rules, decision tables, and decision evaluation | Grounds gateways and business rule tasks in domain ontology classes and semantic notes for downstream rule modeling and `v5.0` DMN integration. |
 | **MES** *(Operational & Shop-Floor Execution)* | Work execution, resource/event tracking, and operational handoffs | Connects high-level enterprise and regional processes to reusable subprocesses, called processes, semantic entities, and structured execution flows. |
 
 ---
 
-## 🔮 Forecast & Next Releases (`v5.0` & Learning BPMN)
+## 🔀 Repository Split, Migration Roadmap & Dual-Channel Governance
+
+### 1. Why Split at `v5.0`?
+- **`v1.0`–`v4.4` (Foundation & Productization Readiness):** Established BPMN 2.0 modeling, XML synchronization, multi-process hierarchies, RDF/OWL export, subprocess/call-activity semantics, interactive Knowledge Graph visualization, and full `GPL-3.0-or-later` license compliance.
+- **`v5.0`+ (Independent Open-Source Product):** Separates product engineering, releases, issue tracking, and community contributions from the broader BPMN / DMN / MES / EKA research repository (`EA-PlayGround/process_modeling`), while keeping a tight feedback loop between research findings and product capabilities.
+
+### 2. Migration & Repository Governance Roadmap
+- **Completed / In Progress:**
+  - Created standalone repository `EA-PlayGround/enterprise-process-ontology-studio` and migrated the `v4.4` baseline and license artifacts (`LICENSE`, `THIRD-PARTY-LICENSES.md`).
+  - Connecting SourceForge release distribution (`bpmn-modeling-playground`) to GitHub Releases while keeping GitHub as the single primary development source.
+  - Cross-linking with `EA-PlayGround/process_modeling` so learners and researchers find study materials there while Studio users and contributors come here.
+- **Next Open-Source Project Steps (`v5.0.0` Rollout):**
+  1. **Project Structure & Docs:** Establish clear repository layout (`src/`, `docs/`, `examples/`, `.github/`), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, and `CHANGELOG.md`.
+  2. **Community & Issue Workflows:** Enable GitHub Issues / Discussions templates and label taxonomy (`bug`, `enhancement`, `ontology`, `bpmn`, `dmn`, `good-first-issue`).
+  3. **SourceForge Sync Check:** Verify GitHub Release integration on SourceForge so new GitHub releases sync cleanly without creating a competing Git source branch.
+  4. **Release `v5.0.0`:** Publish `v5.0.0` as the first official release from the standalone repository.
+
+---
+
+## 🔮 Forecast & Next Releases (`v5.0` & Beyond)
 
 ### `v5.0` Forecast — Finalized Ontology Knowledge Graph, Nested Subprocess Contents & DMN Logic Integration
 Building directly on `v4.3`–`v4.4`'s hierarchical `bpmn:SubProcess`, `bpmn:CallActivity`, interactive Knowledge Graph preview, and production runtime foundation, **`v5.0`** focuses on finalizing the graph visualization alongside deeper hierarchical authoring and decision integration:
@@ -170,10 +194,17 @@ As we continue learning BPMN 2.0 deeply and evolving the studio beyond `v5.0`, p
 
 ## 🚀 Offline & Local Usage
 
-**Enterprise Process Ontology Studio** (`v4.4`) runs as a self-contained HTML application (`enterprise-process-ontology-studio-v4.4.html`) with an embedded inline vector brand mark, `GPL-3.0-or-later` header/attribution metadata, and a ~61% smaller `bpmn-js@17.11.1` production bundle (`~665 KB`):
+**Enterprise Process Ontology Studio** (`v4.4` baseline) runs as a self-contained HTML application (`enterprise-process-ontology-studio-v4.4.html`) with an embedded inline vector brand mark, `GPL-3.0-or-later` header/attribution metadata, and a ~61% smaller `bpmn-js@17.11.1` production bundle (`~665 KB`):
 
-1. Download `enterprise-process-ontology-studio-v4.4.html` from the [**GitHub Release (`v4.4`)**](https://github.com/EA-PlayGround/process_modeling/releases/tag/Enterprise-Process-Ontology-Studio-v4.4), [**SourceForge Files**](https://sourceforge.net/projects/bpmn-modeling-playground/files/), or inspect archived builds in the [**GitHub Archive Folder**](https://github.com/EA-PlayGround/process_modeling/tree/main/BPMN/BPMN_Modeling_Tool/archive).
+1. Download `enterprise-process-ontology-studio-v4.4.html` from the [**GitHub Release (`v4.4`)**](https://github.com/EA-PlayGround/process_modeling/releases/tag/Enterprise-Process-Ontology-Studio-v4.4), [**SourceForge Files**](https://sourceforge.net/projects/bpmn-modeling-playground/files/), or inspect archived builds in the [**GitHub Archive Folder**](https://github.com/EA-PlayGround/process_modeling/tree/main/BPMN/BPMN_Modeling_Tool/archive) (with `v5.0.0+` releases published here).
 2. Open the `.html` file in a modern browser (Chrome, Edge, Firefox, Safari) to model processes, switch between **Diagram**, **Split (Diagram + XML)**, and **Ontology Knowledge Graph** modes, inspect **Help → Open Source Licenses & Attributions**, rename/delete processes with automatic IRI updates, and save `.proj.json`, `.rdf`, `.ttl`, `.svg`, or `.png` files.
+
+---
+
+## 📄 Licensing & User Output Freedom
+
+- **Application License:** Distributed under the **GNU General Public License v3.0 or later (`GPL-3.0-or-later`)** — see [`LICENSE`](./LICENSE) and [`THIRD-PARTY-LICENSES.md`](./THIRD-PARTY-LICENSES.md).
+- **User-Created Models & Ontologies:** User-authored BPMN diagrams (`.bpmn`, `.xml`), project files (`.proj.json`), exported visuals (`.svg`, `.png`), and generated OWL/RDF ontologies (`.ttl`, `.rdf`) are user-generated artifacts and are not bound by GPL-3.0 copyleft restrictions solely due to creation in EPOS.
 
 ---
 
@@ -186,7 +217,9 @@ As we continue learning BPMN 2.0 deeply and evolving the studio beyond `v5.0`, p
 
 ## 🤝 Contributing & Resources
 
-- **Repository & License Docs:** [EA-PlayGround / Process Modeling](https://github.com/EA-PlayGround/process_modeling), [`LICENSE`](https://github.com/EA-PlayGround/process_modeling/blob/main/LICENSE), [`THIRD-PARTY-LICENSES.md`](https://github.com/EA-PlayGround/process_modeling/blob/main/THIRD-PARTY-LICENSES.md), and [BPMN Modeling Tool Archive](https://github.com/EA-PlayGround/process_modeling/tree/main/BPMN/BPMN_Modeling_Tool/archive)
+- **Standalone Studio Repository:** [EA-PlayGround / Enterprise Process Ontology Studio](https://github.com/EA-PlayGround/enterprise-process-ontology-studio)
+- **Process Modeling Research & Learning Hub:** [EA-PlayGround / Process Modeling](https://github.com/EA-PlayGround/process_modeling) & [BPMN Modeling Tool Archive](https://github.com/EA-PlayGround/process_modeling/tree/main/BPMN/BPMN_Modeling_Tool/archive)
+- **License & Attribution Docs:** [`LICENSE`](./LICENSE) · [`THIRD-PARTY-LICENSES.md`](./THIRD-PARTY-LICENSES.md)
 - **SourceForge Downloads:** [BPMN Modeling Playground on SourceForge](https://sourceforge.net/projects/bpmn-modeling-playground/files/)
 - **EKA & Ontology Resources:** [xiaoqi.com](https://xiaoqi.com) and [Mastering Ontology Engineering with Protégé and Pizza.owl](https://github.com/yasenstar/protege_pizza)
 

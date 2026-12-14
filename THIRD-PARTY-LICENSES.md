@@ -1,10 +1,10 @@
 # Third-Party Licenses & Attribution Notices
 
-**Enterprise Process Ontology Studio** (part of the [EA-PlayGround / Process Modeling](https://github.com/EA-PlayGround/process_modeling) project) is licensed under the **GNU General Public License v3.0 (GPL-3.0)** — see the root [`LICENSE`](./LICENSE) file for complete terms.
+**Enterprise Process Ontology Studio** (part of the [EA-PlayGround / Enterprise Process Ontology Studio -- EPOS (by Yasen)](https://github.com/EA-PlayGround/enterprise-process-ontology-studio) project) is licensed under the **GNU General Public License v3.0 or later (GPL-3.0-or-later)** — see the root [`LICENSE`](./LICENSE) file for complete terms.
 
 ## Output & User-Generated Data Clarification
 
-> **Data & Ontology Output Freedom:** BPMN 2.0 diagrams (`.bpmn`, `.xml`), multi-process project workspaces (`.proj.json`), exported vector/raster graphics (`.svg`, `.png`), and generated OWL/RDF ontologies (`.ttl`, `.rdf`) created using **Enterprise Process Ontology Studio** are user-generated artifacts and are **not** bound by GPL-3.0 copyleft restrictions.
+> **Data & Ontology Output Freedom:** BPMN 2.0 diagrams (`.bpmn`, `.xml`), multi-process project workspaces (`.proj.json`), exported vector/raster graphics (`.svg`, `.png`), and generated OWL/RDF ontologies (`.ttl`, `.rdf`) created using **Enterprise Process Ontology Studio** are user-generated artifacts and are **not** bound by GPL-3.0-or-later copyleft restrictions.
 
 ---
 
@@ -210,10 +210,4 @@ FONT SOFTWARE.
 
 ---
 
-## Repository Educational Reference Materials Notice
-
-Educational BPMN 2.0 reference posters and exercise diagrams located under `BPMN/Camunda_BPMN_*` (such as `Camunda_2025-BPMN-Poster_EN_dark_24x18in.pdf`) are third-party training materials copyrighted by **Camunda Services GmbH** and are provided solely for educational reference; they are not licensed under GNU GPL-3.0.
-
----
-
-Last updated at 2026-12-11
+Last updated at 2026-12-13
