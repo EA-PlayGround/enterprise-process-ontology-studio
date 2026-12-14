@@ -32,11 +32,34 @@ In **`v4.4`**, the studio established full open-source license compliance (`GPL-
 | Channel | Role & Description | Link |
 | :--- | :--- | :--- |
 | **Standalone Product Repo (`v5.0+`)** | Active source code, issues, roadmap, and upcoming `v5.0.0` release for **Enterprise Process Ontology Studio** | [**`EA-PlayGround/enterprise-process-ontology-studio`**](https://github.com/EA-PlayGround/enterprise-process-ontology-studio) |
-| **Baseline Release (`v4.4`)** | Latest stable `v4.4` release (`enterprise-process-ontology-studio-v4.4.html`) migrated as the starting baseline for `v5.0` | [**GitHub Release (`v4.4`)**](https://github.com/EA-PlayGround/process_modeling/releases/tag/Enterprise-Process-Ontology-Studio-v4.4) |
+| **Current Tool File (Unversioned)** | Latest runnable single-file HTML build at the repository root (currently `v4.4`) | [**`enterprise_process_ontology_studio.html`**](./enterprise_process_ontology_studio.html) |
+| **Baseline Release (`v4.4`)** | Latest stable `v4.4` release migrated as the starting baseline for `v5.0` | [**GitHub Release (`v4.4`)**](https://github.com/EA-PlayGround/process_modeling/releases/tag/Enterprise-Process-Ontology-Studio-v4.4) · [**Archived `v4.4` Build**](./archive/tool_file/enterprise_process_ontology_studio_v4-4.html) |
+| **Versioned Documentation (`v4.4`)** | User guide and semantic mapping specification for the `v4.4` baseline | [**User Guide (`v4.4`)**](./enterprise_process_ontology_studio_v4_4_user_guide.md) · [**Semantic Mapping (`v4.4`)**](./semantic_mapping_epos_v4_4.md) |
 | **SourceForge Downloads & Sync** | Release file distribution and discovery channel (connected to GitHub Releases; GitHub remains the single primary source repository) | [**Download on SourceForge**](https://sourceforge.net/projects/bpmn-modeling-playground/files/) |
 | **License & Third-Party Notices** | Repository `LICENSE` (`GPL-3.0-or-later`) and `THIRD-PARTY-LICENSES.md` | [**`LICENSE`**](./LICENSE) · [**`THIRD-PARTY-LICENSES.md`**](./THIRD-PARTY-LICENSES.md) |
 | **Research & Learning Hub** | Original umbrella repository for BPMN, DMN, MES, Process Ontology, and EKA learning/research | [**`EA-PlayGround/process_modeling`**](https://github.com/EA-PlayGround/process_modeling) |
-| **Historical Archive (`v1.0`–`v4.3`)** | Prior builds and historical versions in the research repository archive and SourceForge | **GitHub Archive Folder:**[`v1.0-v2.0`](https://github.com/EA-PlayGround/process_modeling/tree/main/BPMN/BPMN_Modeling_Tool/archive), [`v3.0-v4.3`](https://github.com/EA-PlayGround/process_modeling/tree/main/Enterprise_Process_Ontology_Studio/archive) · [**SourceForge Files**](https://sourceforge.net/projects/bpmn-modeling-playground/files/) |
+| **Historical Archive (`v1.0`–`v4.3`)** | Prior builds and historical versions in the research repository archive and SourceForge | **GitHub Archive Folder:** [`v1.0-v2.0`](https://github.com/EA-PlayGround/process_modeling/tree/main/BPMN/BPMN_Modeling_Tool/archive), [`v3.0-v4.3`](https://github.com/EA-PlayGround/process_modeling/tree/main/Enterprise_Process_Ontology_Studio/archive) · [**SourceForge Files**](https://sourceforge.net/projects/bpmn-modeling-playground/files/) |
+
+---
+
+## 📁 Repository Structure
+
+```text
+enterprise-process-ontology-studio/
+├── enterprise_process_ontology_studio.html        # Current unversioned runnable HTML build
+├── enterprise_process_ontology_studio_v4_4_user_guide.md
+├── semantic_mapping_epos_v4_4.md
+├── README.md
+├── LICENSE
+├── THIRD-PARTY-LICENSES.md
+├── archive/
+│   └── tool_file/
+│       └── enterprise_process_ontology_studio_v4-4.html
+└── .github/
+    └── FUNDING.yml
+```
+
+- Keeping `enterprise_process_ontology_studio.html` unversioned at the root provides a stable path for current usage and links, while pinned versioned builds live under [`archive/tool_file/`](archive/tool_file/) and user guides keep explicit version numbers for clarity.
 
 ---
 
@@ -204,7 +227,7 @@ As we continue learning BPMN 2.0 deeply and evolving the studio beyond `v5.0`, p
 ## 📄 Licensing & User Output Freedom
 
 - **Application License:** Distributed under the **GNU General Public License v3.0 or later (`GPL-3.0-or-later`)** — see [`LICENSE`](./LICENSE) and [`THIRD-PARTY-LICENSES.md`](./THIRD-PARTY-LICENSES.md).
-- **User-Created Models & Ontologies:** User-authored BPMN diagrams (`.bpmn`, `.xml`), project files (`.proj.json`), exported visuals (`.svg`, `.png`), and generated OWL/RDF ontologies (`.ttl`, `.rdf`) are user-generated artifacts and are not bound by GPL-3.0 copyleft restrictions solely due to creation in EPOS.
+- **User-Created Models & Ontologies:** User-authored BPMN diagrams (`.bpmn`, `.xml`), project files (`.proj.json`), exported visuals (`.svg`, `.png`), and generated OWL/RDF ontologies (`.ttl`, `.rdf`) are user-generated artifacts and are not bound by `GPL-3.0-or-later` copyleft restrictions solely due to creation in EPOS.
 
 ---
 
