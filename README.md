@@ -1,6 +1,6 @@
 # Enterprise Process Ontology Studio (by Yasen)
 
-![Version](https://img.shields.io/badge/version-v4.6-0284c7)
+![Version](https://img.shields.io/badge/version-v4.6.1-5a728ae)
 ![License](https://img.shields.io/badge/license-GPL--3.0--or--later-10b981)
 ![BPMN](https://img.shields.io/badge/BPMN-2.0-f59e0b)
 ![Semantic Web](https://img.shields.io/badge/OWL%2FRDF-Turtle%20%7C%20RDF%2FXML-8b5cf6)
@@ -58,4 +58,4 @@ The studio application is licensed under the **GNU General Public License v3.0 o
 
 ---
 
-Last updated as 2026-12-17
+Last updated as 2026-12-18
