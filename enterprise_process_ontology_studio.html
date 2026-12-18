@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Enterprise Process Ontology Studio (by Yasen) - v4.5</title>
+  <title>Enterprise Process Ontology Studio (by Yasen) - v4.6</title>
 
   <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -280,7 +280,7 @@
           Enterprise Process Ontology Studio <span class="text-xs font-normal text-slate-500 dark:text-slate-400">(by Yasen)</span>
         </span>
         <span class="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30">
-          v4.5
+          v4.6
         </span>
       </div>
 
@@ -295,7 +295,7 @@
               <span>New Project</span><span class="text-[10px] text-slate-400">Blank</span>
             </button>
             <button type="button" onclick="closeAllMenus(); loadSampleProject();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between cursor-pointer">
-              <span>Load Sample Project</span><span class="text-[10px] text-sky-500 font-mono">v4.5</span>
+              <span>Load Sample Project</span><span class="text-[10px] text-sky-500 font-mono">v4.6</span>
             </button>
             <div class="my-1 border-t border-slate-200 dark:border-slate-800"></div>
             <button type="button" onclick="closeAllMenus(); triggerFileInput('project-file-input');" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between cursor-pointer">
@@ -1205,6 +1205,28 @@
     </div>
   </div>
 
+  <div id="iri-conflict-modal" class="hidden fixed inset-0 z-[70] bg-slate-950/65 backdrop-blur-2xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-xl bg-white dark:bg-slate-900 border border-rose-500/50 shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-rose-500/10">
+        <h3 class="text-sm font-bold text-rose-600 dark:text-rose-400">⚠ Duplicate IRI Conflict (Blocked)</h3>
+        <button type="button" onclick="closeIriConflictModal()" class="text-slate-400 hover:text-slate-200 text-lg leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <p id="iri-conflict-message" class="text-slate-700 dark:text-slate-200 leading-relaxed"></p>
+        <div>
+          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Conflicting OWL/RDF IRI</label>
+          <div id="iri-conflict-iri-box" class="p-2 rounded bg-rose-500/10 border border-rose-500/30 font-mono text-[10px] break-all text-rose-700 dark:text-rose-300"></div>
+        </div>
+        <p class="text-slate-500 dark:text-slate-400">
+          Every element IRI must be unique. This change has been blocked and reverted to the previous valid value.
+        </p>
+        <div class="flex justify-end pt-1">
+          <button type="button" onclick="closeIriConflictModal()" class="px-4 py-1.5 rounded-md bg-rose-600 hover:bg-rose-500 text-white font-semibold cursor-pointer">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="rdf-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-2xs flex items-center justify-center p-4">
     <div class="w-full max-w-3xl rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
       <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
@@ -1228,7 +1250,7 @@
   <div id="help-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-2xs flex items-center justify-center p-4">
     <div class="w-full max-w-lg rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
       <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <h3 class="text-sm font-bold">Enterprise Process Ontology Studio v4.5 Guide</h3>
+        <h3 class="text-sm font-bold">Enterprise Process Ontology Studio v4.6 Guide</h3>
         <button type="button" onclick="closeHelpModal()" class="text-slate-400 hover:text-slate-200 text-lg leading-none cursor-pointer">&times;</button>
       </div>
       <div class="p-4 space-y-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
@@ -1449,14 +1471,117 @@
       return `${ensureBaseIri(typeof state !== 'undefined' && state ? state.baseIri : 'http://example.org/eka/process#')}Group_${toIriToken(groupName, 'Group')}${suffix}`;
     }
 
-    function computeElementIri(diag, bo) {
+    function isTextAnnotationType(typeStr) {
+      return String(typeStr || '').toLowerCase() === 'bpmn:textannotation' || String(typeStr || '').toLowerCase() === 'textannotation';
+    }
+
+    function getElementDisplayLabel(bo, fallback = '') {
+      if (!bo) return fallback;
+      if (isTextAnnotationType(bo.$type)) {
+        return bo.text || bo.name || fallback;
+      }
+      return bo.name || fallback;
+    }
+
+    function getXmlElementLabel(node, fallbackId = '') {
+      if (!node) return fallbackId;
+      if (node.localName === 'textAnnotation') {
+        const textNode = Array.from(node.children || []).find(c => c.localName === 'text');
+        const textVal = textNode ? (textNode.textContent || '').trim() : '';
+        return textVal || node.getAttribute('name') || fallbackId;
+      }
+      return node.getAttribute('name') || fallbackId;
+    }
+
+    function computeElementIri(diag, bo, scopeOverride = null) {
       const base = ensureBaseIri(state.baseIri);
       const ann = getElementAnnotation(diag, bo.id, false) || {};
       if (ann.customIri) return ann.customIri;
-      const scopeToken = ann.scope === 'global' ? 'Global' : toIriToken(diag ? diag.name : 'Process', 'Process');
+      const effectiveScope = scopeOverride || ann.scope || 'process';
+      const scopeToken = effectiveScope === 'global' ? 'Global' : toIriToken(diag ? diag.name : 'Process', 'Process');
       const kindToken = toIriToken((bo.$type || 'Element').replace('bpmn:', ''), 'Element');
-      const nameToken = toIriToken(bo.name || bo.id || 'Node', bo.id || 'Node');
+      // TextAnnotation always uses its random generated ID to form the IRI (content is stored in Label & rdfs:label)
+      const nameToken = isTextAnnotationType(bo.$type)
+        ? toIriToken(bo.id || 'TextAnnotation', 'TextAnnotation')
+        : toIriToken(bo.name || bo.id || 'Node', bo.id || 'Node');
       return `${base}${scopeToken}_${kindToken}_${nameToken}`;
+    }
+
+    function findIriConflict(diag, elementId, candidateBo, candidateScope = null) {
+      if (!diag || !candidateBo) return null;
+      const candidateIri = computeElementIri(diag, candidateBo, candidateScope);
+      const ann = getElementAnnotation(diag, elementId, false) || {};
+      const effectiveScope = candidateScope || ann.scope || 'process';
+
+      // Check all elements in the active diagram via elementRegistry
+      if (bpmnModeler) {
+        const registry = bpmnModeler.get('elementRegistry');
+        const allEls = registry.filter(el => {
+          const t = el.businessObject && el.businessObject.$type;
+          return t && !['bpmn:Process', 'bpmn:Collaboration', 'label'].includes(t) && el.type !== 'label' && el.id !== elementId;
+        });
+        for (const other of allEls) {
+          const otherIri = computeElementIri(diag, other.businessObject);
+          if (otherIri === candidateIri) {
+            return {
+              conflictingIri: candidateIri,
+              conflictElementId: other.id,
+              conflictElementType: other.businessObject.$type,
+              conflictElementLabel: getElementDisplayLabel(other.businessObject, other.id),
+              conflictDiagramName: diag.name
+            };
+          }
+        }
+      }
+
+      // If scope is global, also check elements across other diagrams
+      if (effectiveScope === 'global') {
+        const parser = new DOMParser();
+        for (const otherDiag of state.diagrams) {
+          if (otherDiag.id === diag.id) continue;
+          const xmlDoc = parser.parseFromString(otherDiag.xml, 'text/xml');
+          const allNodes = Array.from(xmlDoc.getElementsByTagName('*'));
+          for (const node of allNodes) {
+            const localName = node.localName;
+            const otherId = node.getAttribute('id');
+            if (!localName || !otherId || ['process', 'definitions', 'collaboration', 'BPMNDiagram', 'BPMNPlane', 'BPMNShape', 'BPMNEdge', 'Bounds', 'waypoint'].includes(localName)) continue;
+            const otherBo = {
+              $type: `bpmn:${localName.charAt(0).toUpperCase() + localName.slice(1)}`,
+              id: otherId,
+              name: getXmlElementLabel(node, otherId)
+            };
+            const otherIri = computeElementIri(otherDiag, otherBo);
+            if (otherIri === candidateIri) {
+              return {
+                conflictingIri: candidateIri,
+                conflictElementId: otherId,
+                conflictElementType: otherBo.$type,
+                conflictElementLabel: otherBo.name,
+                conflictDiagramName: otherDiag.name
+              };
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    function showIriConflictModal(proposedLabel, conflictInfo) {
+      const modal = document.getElementById('iri-conflict-modal');
+      const msgEl = document.getElementById('iri-conflict-message');
+      const iriEl = document.getElementById('iri-conflict-iri-box');
+      if (!modal || !msgEl || !iriEl) {
+        showToast(`Blocked duplicate IRI: "${proposedLabel}" conflicts with ${conflictInfo.conflictElementId}`);
+        return;
+      }
+      msgEl.innerHTML = `Cannot change to <strong>"${escapeXml(proposedLabel)}"</strong> because it produces the same IRI as existing element <strong>${escapeXml(conflictInfo.conflictElementLabel)}</strong> (<span class="font-mono">${escapeXml(conflictInfo.conflictElementId)}</span>, ${escapeXml(conflictInfo.conflictElementType)}) in <em>${escapeXml(conflictInfo.conflictDiagramName)}</em>.`;
+      iriEl.textContent = conflictInfo.conflictingIri;
+      modal.classList.remove('hidden');
+    }
+
+    function closeIriConflictModal() {
+      const modal = document.getElementById('iri-conflict-modal');
+      if (modal) modal.classList.add('hidden');
     }
 
     function getElementAnnotation(diag, elementId, createIfMissing = false) {
@@ -2355,7 +2480,7 @@
     // -----------------------------------------------------------------------
     function buildProjectJsonString() {
       return JSON.stringify({
-        version: '4.5',
+        version: '4.6',
         license: 'GPL-3.0-or-later (User-generated project data is not restricted by GPL-3.0)',
         projectName: state.projectName,
         baseIri: state.baseIri,
@@ -3079,13 +3204,13 @@
           'startEvent', 'intermediateCatchEvent', 'intermediateThrowEvent', 'boundaryEvent', 'endEvent',
           'task', 'userTask', 'serviceTask', 'businessRuleTask', 'scriptTask', 'sendTask', 'receiveTask', 'manualTask',
           'exclusiveGateway', 'parallelGateway', 'inclusiveGateway', 'eventBasedGateway', 'complexGateway',
-          'sequenceFlow'
+          'sequenceFlow', 'textAnnotation'
         ].includes(n.localName));
 
         elemNodes.forEach(node => {
           const localName = node.localName;
           const bpmnId = node.getAttribute('id');
-          const label = node.getAttribute('name') || bpmnId;
+          const label = getXmlElementLabel(node, bpmnId);
           const ann = getElementAnnotation(diag, bpmnId, false) || {};
 
           if (localName === 'sequenceFlow' && !kgState.showSequenceFlows) return;
@@ -3107,6 +3232,7 @@
           else if (localName.endsWith('Event')) { kind = 'Event'; color = '#34d399'; }
           else if (localName.endsWith('Gateway')) { kind = 'Gateway'; color = '#fb7185'; }
           else if (localName === 'sequenceFlow') { kind = 'SequenceFlow'; color = '#94a3b8'; }
+          else if (localName === 'textAnnotation') { kind = 'TextAnnotation'; color = '#64748b'; }
 
           addNode({
             id: nodeKey,
@@ -3728,6 +3854,7 @@
         `ex:Gateway a owl:Class .`,
         `ex:FlowNode a owl:Class .`,
         `ex:SequenceFlow a owl:Class .`,
+        `ex:TextAnnotation a owl:Class ; rdfs:subClassOf ex:FlowNode .`,
         ``,
         `ex:hasGroup a owl:ObjectProperty ; rdfs:domain ex:Project ; rdfs:range ex:Group .`,
         `ex:containsProcess a owl:ObjectProperty ; rdfs:domain ex:Group ; rdfs:range ex:Process .`,
@@ -3796,7 +3923,7 @@
           'startEvent', 'intermediateCatchEvent', 'intermediateThrowEvent', 'boundaryEvent', 'endEvent',
           'task', 'userTask', 'serviceTask', 'businessRuleTask', 'scriptTask', 'sendTask', 'receiveTask', 'manualTask',
           'exclusiveGateway', 'parallelGateway', 'inclusiveGateway', 'eventBasedGateway', 'complexGateway',
-          'sequenceFlow', 'dataObjectReference', 'dataStoreReference'
+          'sequenceFlow', 'dataObjectReference', 'dataStoreReference', 'textAnnotation'
         ].includes(n.localName));
 
         const elementIris = [];
@@ -3805,7 +3932,7 @@
         bpmnElements.forEach(node => {
           const localName = node.localName;
           const id = node.getAttribute('id') || 'Elem';
-          const name = node.getAttribute('name') || id;
+          const name = getXmlElementLabel(node, id);
           const ann = getElementAnnotation(diag, id, false) || {};
 
           if (localName === 'process') {
@@ -3829,6 +3956,7 @@
           else if (localName.endsWith('Event')) owlClass = 'ex:Event';
           else if (localName.endsWith('Gateway')) owlClass = 'ex:Gateway';
           else if (localName === 'sequenceFlow') owlClass = 'ex:SequenceFlow';
+          else if (localName === 'textAnnotation') owlClass = 'ex:TextAnnotation';
           else if (localName.endsWith('Task')) owlClass = 'ex:Activity';
 
           const boLike = { $type: `bpmn:${localName.charAt(0).toUpperCase() + localName.slice(1)}`, id, name };
@@ -3913,6 +4041,7 @@
         `  <owl:Class rdf:about="${escapeXml(base)}Gateway"/>`,
         `  <owl:Class rdf:about="${escapeXml(base)}FlowNode"/>`,
         `  <owl:Class rdf:about="${escapeXml(base)}SequenceFlow"/>`,
+        `  <owl:Class rdf:about="${escapeXml(base)}TextAnnotation"><rdfs:subClassOf rdf:resource="${escapeXml(base)}FlowNode"/></owl:Class>`,
         ...state.domainClasses.map(cls => {
           const tok = toIriToken(cls);
           return tok ? `  <owl:Class rdf:about="${escapeXml(base + tok)}"><rdfs:label>${escapeXml(cls)}</rdfs:label></owl:Class>` : '';
@@ -4128,7 +4257,8 @@
       elements.forEach(el => {
         const bo = el.businessObject;
         const isSelected = el.id === state.selectedElementId;
-        const icon = bo.$type === 'bpmn:SubProcess' ? '⊞' : bo.$type === 'bpmn:CallActivity' ? '⇄' : '•';
+        const icon = bo.$type === 'bpmn:SubProcess' ? '⊞' : bo.$type === 'bpmn:CallActivity' ? '⇄' : isTextAnnotationType(bo.$type) ? '📝' : '•';
+        const displayLabel = getElementDisplayLabel(bo, el.id);
 
         const row = document.createElement('button');
         row.type = 'button';
@@ -4139,7 +4269,7 @@
             : 'hover:bg-slate-100 dark:hover:bg-slate-800/70'
         }`;
         row.innerHTML = `
-          <span class="truncate"><span class="mr-1">${icon}</span>${escapeXml(bo.name || el.id)}</span>
+          <span class="truncate"><span class="mr-1">${icon}</span>${escapeXml(displayLabel)}</span>
           <span class="text-[9px] font-mono text-slate-400 shrink-0">${escapeXml(bo.$type.replace('bpmn:', ''))}</span>
         `;
         listEl.appendChild(row);
@@ -4183,7 +4313,8 @@
         Event: [],
         Gateway: [],
         FlowNode: [],
-        SequenceFlow: []
+        SequenceFlow: [],
+        TextAnnotation: []
       };
 
       const parser = new DOMParser();
@@ -4195,7 +4326,7 @@
           if (!localName) return;
           const id = node.getAttribute('id');
           if (!id) return;
-          const name = node.getAttribute('name') || id;
+          const name = getXmlElementLabel(node, id);
           const bpmnType = `bpmn:${localName.charAt(0).toUpperCase() + localName.slice(1)}`;
           const ann = getElementAnnotation(diag, id, false) || {};
           const entry = {
@@ -4214,6 +4345,7 @@
           else if (localName.endsWith('Event')) groups.Event.push(entry);
           else if (localName.endsWith('Gateway')) groups.Gateway.push(entry);
           else if (localName === 'sequenceFlow') groups.SequenceFlow.push(entry);
+          else if (localName === 'textAnnotation') groups.TextAnnotation.push(entry);
           else if (localName.endsWith('Task') || localName.startsWith('data')) groups.FlowNode.push(entry);
         });
       });
@@ -4225,7 +4357,8 @@
         Event: '◯',
         Gateway: '◇',
         FlowNode: '▭',
-        SequenceFlow: '→'
+        SequenceFlow: '→',
+        TextAnnotation: '📝'
       };
 
       treeEl.innerHTML = '';
@@ -4307,7 +4440,7 @@
       if (idEl) idEl.textContent = element.id;
 
       const labelInput = document.getElementById('insp-label');
-      if (labelInput) labelInput.value = bo.name || '';
+      if (labelInput) labelInput.value = getElementDisplayLabel(bo, '');
       const commentInput = document.getElementById('insp-comment');
       if (commentInput) commentInput.value = ann.comment || '';
       const domainClassSelect = document.getElementById('insp-domain-class');
@@ -4388,18 +4521,59 @@
       if (!bpmnModeler || !state.selectedElementId) return;
       const el = bpmnModeler.get('elementRegistry').get(state.selectedElementId);
       if (!el || !el.businessObject) return;
-      bpmnModeler.get('modeling').updateProperties(el, { name: newLabel });
       const diag = getActiveDiagram();
+      const bo = el.businessObject;
+
+      if (isTextAnnotationType(bo.$type)) {
+        // TextAnnotation IRI is always derived from its random generated ID, so update text & label directly
+        bpmnModeler.get('modeling').updateProperties(el, { text: newLabel });
+        const iriEl = document.getElementById('insp-computed-iri');
+        if (iriEl) iriEl.textContent = computeElementIri(diag, bo);
+        renderActiveElementsList();
+        renderOntologyModelTree();
+        if (state.viewMode === 'ontology') {
+          renderOntologyKnowledgeGraph(false);
+          switchInlineRdfFormat(currentRdfFormat);
+        }
+        return;
+      }
+
+      // Hard validation: real-time IRI uniqueness checking
+      const candidateBo = { $type: bo.$type, id: bo.id, name: newLabel };
+      const conflict = findIriConflict(diag, el.id, candidateBo);
+      if (conflict) {
+        const labelInput = document.getElementById('insp-label');
+        if (labelInput) labelInput.value = bo.name || '';
+        showIriConflictModal(newLabel, conflict);
+        return;
+      }
+
+      bpmnModeler.get('modeling').updateProperties(el, { name: newLabel });
       const iriEl = document.getElementById('insp-computed-iri');
-      if (iriEl) iriEl.textContent = computeElementIri(diag, el.businessObject);
+      if (iriEl) iriEl.textContent = computeElementIri(diag, bo);
       renderActiveElementsList();
       renderOntologyModelTree();
+      if (state.viewMode === 'ontology') {
+        renderOntologyKnowledgeGraph(false);
+        switchInlineRdfFormat(currentRdfFormat);
+      }
     }
 
     function setElementScope(scope) {
       if (!state.selectedElementId) return;
+      const diag = getActiveDiagram();
+      if (bpmnModeler) {
+        const el = bpmnModeler.get('elementRegistry').get(state.selectedElementId);
+        if (el && el.businessObject && !isTextAnnotationType(el.businessObject.$type)) {
+          const conflict = findIriConflict(diag, el.id, el.businessObject, scope);
+          if (conflict) {
+            showIriConflictModal(getElementDisplayLabel(el.businessObject, el.id), conflict);
+            return;
+          }
+        }
+      }
       pushUndoSnapshot();
-      const ann = getElementAnnotation(getActiveDiagram(), state.selectedElementId, true);
+      const ann = getElementAnnotation(diag, state.selectedElementId, true);
       ann.scope = scope;
       refreshAllStudioPanels();
     }
@@ -4847,7 +5021,7 @@
       savedFileHandle = null;
       syncProjectInputsFromState();
       await loadDiagramIntoCanvas(state.activeDiagramId, false);
-      showToast('Loaded v4.5 Multi-Process Sample');
+      showToast('Loaded v4.6 Multi-Process Sample');
     }
 
     // -----------------------------------------------------------------------
