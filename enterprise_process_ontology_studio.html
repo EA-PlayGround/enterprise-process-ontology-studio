@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Enterprise Process Ontology Studio (by Yasen) - v4.6</title>
+  <title>Enterprise Process Ontology Studio (by Yasen) - v4.6.1</title>
 
   <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -210,6 +210,66 @@
       transform: scale(1.06);
     }
 
+/* ===================================================================== */
+/* v4.6.1.1: DARK MODE HIGH-CONTRAST FIXES FOR BPMN-JS CANVAS & OVERLAYS   */
+/* ===================================================================== */
+
+/* 1. External labels, flow labels, and TextAnnotations on dark canvas */
+.dark .djs-container svg text.djs-label,
+.dark .djs-container svg .djs-element[data-element-id*="label"] text,
+.dark .djs-container svg .djs-element[data-element-id*="TextAnnotation"] text {
+  fill: #e2e8f0 !important;
+}
+
+/* Keep text inside light-filled BPMN shapes (Tasks, CallActivities, Gateways) dark */
+.dark .djs-container svg .djs-shape .djs-visual > text.djs-label {
+  fill: #0f172a !important;
+}
+.dark .djs-container svg .djs-shape.djs-label .djs-visual > text.djs-label,
+.dark .djs-container svg g[data-element-id$="_label"] .djs-visual > text.djs-label {
+  fill: #e2e8f0 !important;
+}
+
+/* 2. Sequence flow lines, arrows, and TextAnnotation brackets in dark mode */
+.dark .djs-container svg .djs-connection .djs-visual > path,
+.dark .djs-container svg .djs-connection .djs-visual > polyline {
+  stroke: #94a3b8 !important;
+}
+.dark .djs-container svg marker path {
+  fill: #94a3b8 !important;
+  stroke: #94a3b8 !important;
+}
+.dark .djs-container svg .djs-element .djs-visual > path[stroke-dasharray],
+.dark .djs-container svg g[data-element-id*="TextAnnotation"] .djs-visual > path {
+  stroke: #94a3b8 !important;
+}
+
+/* 3. High-contrast Context Pad & Left Palette in dark mode */
+.dark .djs-context-pad .entry {
+  background-color: #1e293b !important;
+  color: #f1f5f9 !important;
+  border: 1px solid #475569 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5) !important;
+}
+.dark .djs-context-pad .entry:hover {
+  background-color: #334155 !important;
+  color: #38bdf8 !important;
+  border-color: #38bdf8 !important;
+}
+
+.dark .djs-palette {
+  background: #0f172a !important;
+  border: 1px solid #334155 !important;
+}
+.dark .djs-palette .entry {
+  color: #e2e8f0 !important;
+}
+.dark .djs-palette .entry:hover {
+  color: #38bdf8 !important;
+  background-color: rgba(56, 189, 248, 0.12) !important;
+}
+
+
     /* Dropdown menus */
     .studio-dropdown {
       position: relative;
@@ -280,7 +340,7 @@
           Enterprise Process Ontology Studio <span class="text-xs font-normal text-slate-500 dark:text-slate-400">(by Yasen)</span>
         </span>
         <span class="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30">
-          v4.6
+          v4.6.1
         </span>
       </div>
 
@@ -295,7 +355,7 @@
               <span>New Project</span><span class="text-[10px] text-slate-400">Blank</span>
             </button>
             <button type="button" onclick="closeAllMenus(); loadSampleProject();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between cursor-pointer">
-              <span>Load Sample Project</span><span class="text-[10px] text-sky-500 font-mono">v4.6</span>
+              <span>Load Sample Project</span><span class="text-[10px] text-sky-500 font-mono">v4.6.1</span>
             </button>
             <div class="my-1 border-t border-slate-200 dark:border-slate-800"></div>
             <button type="button" onclick="closeAllMenus(); triggerFileInput('project-file-input');" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between cursor-pointer">
@@ -1250,7 +1310,7 @@
   <div id="help-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-2xs flex items-center justify-center p-4">
     <div class="w-full max-w-lg rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
       <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <h3 class="text-sm font-bold">Enterprise Process Ontology Studio v4.6 Guide</h3>
+        <h3 class="text-sm font-bold">Enterprise Process Ontology Studio v4.6.1 Guide</h3>
         <button type="button" onclick="closeHelpModal()" class="text-slate-400 hover:text-slate-200 text-lg leading-none cursor-pointer">&times;</button>
       </div>
       <div class="p-4 space-y-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
@@ -2480,7 +2540,7 @@
     // -----------------------------------------------------------------------
     function buildProjectJsonString() {
       return JSON.stringify({
-        version: '4.6',
+        version: '4.6.1',
         license: 'GPL-3.0-or-later (User-generated project data is not restricted by GPL-3.0)',
         projectName: state.projectName,
         baseIri: state.baseIri,
@@ -5021,7 +5081,7 @@
       savedFileHandle = null;
       syncProjectInputsFromState();
       await loadDiagramIntoCanvas(state.activeDiagramId, false);
-      showToast('Loaded v4.6 Multi-Process Sample');
+      showToast('Loaded v4.6.1 Multi-Process Sample');
     }
 
     // -----------------------------------------------------------------------
