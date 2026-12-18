@@ -4,6 +4,7 @@
 ![License](https://img.shields.io/badge/license-GPL--3.0--or--later-10b981)
 ![BPMN](https://img.shields.io/badge/BPMN-2.0-f59e0b)
 ![Semantic Web](https://img.shields.io/badge/OWL%2FRDF-Turtle%20%7C%20RDF%2FXML-8b5cf6)
+[![Download Enterprise Process Ontology Studio -EPOS](https://img.shields.io/sourceforge/dt/bpmn-modeling-playground.svg)](https://sourceforge.net/projects/bpmn-modeling-playground/files/latest/download)
 
 **Enterprise Process Ontology Studio (by Yasen) v4.6** is a single-file, zero-backend web application that unifies **BPMN 2.0 process modeling** with **OWL/RDF ontology engineering** and interactive **Knowledge Graph visualization**.
 
