@@ -4,14 +4,16 @@
 
 *Connecting BPMN, Ontology and Knowledge Graphs to Build Executable Enterprise Knowledge*
 
-Mission: To make semantic process engineering accessible, open, extensible, and interoperable.
-
 [![Version](https://img.shields.io/badge/version-v4.6.1-5a728ae)](https://github.com/EA-PlayGround/enterprise-process-ontology-studio/releases/tag/EPOS_v4.6.1)
 ![License](https://img.shields.io/badge/license-GPL--3.0--or--later-10b981)
 [![BPMN 2.0 Compliant](https://img.shields.io/badge/Standard-OMG%20BPMN%202.0-f59e0b.svg)](https://www.omg.org/spec/BPMN/2.0/)
 ![Semantic Web](https://img.shields.io/badge/OWL%2FRDF-Turtle%20%7C%20RDF%2FXML-8b5cf6)
 [![Powered by bpmn-js](https://img.shields.io/badge/Powered%20by-bpmn--js-orange.svg)](https://bpmn.io/toolkit/bpmn-js/)
 [![Download Enterprise Process Ontology Studio -EPOS](https://img.shields.io/sourceforge/dt/bpmn-modeling-playground.svg?label=SourceForge%20Downloads&color=blue)](https://sourceforge.net/projects/bpmn-modeling-playground/files/latest/download)
+
+![epos-cover](img/EPOS-cover.jpeg)
+
+**Mission: To make semantic process engineering accessible, open, extensible, and interoperable.**
 
 **Enterprise Process Ontology Studio (by Yasen) `v4.6.1`** is a single-file, zero-backend web application and semantic architecture workbench for designing, inspecting, mapping, visualizing, and exporting **OMG BPMN 2.0** process diagrams alongside a live **OWL / RDF Ontology Knowledge Graph**. Built on [`bpmn-js v17.11.1`](https://github.com/bpmn-io/bpmn-js), it connects visual process modeling with **Executable Knowledge Architecture ($EKA$)**, the **Semantic Knowledge Development Lifecycle (SKDL)**, **DMN** decision logic, and **RDF / OWL** semantic standards.
 
