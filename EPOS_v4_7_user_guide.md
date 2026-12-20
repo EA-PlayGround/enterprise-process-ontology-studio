@@ -11,7 +11,7 @@ Welcome to **Enterprise Process Ontology Studio (by Yasen) v4.7**. This guide wa
 3. Use the **Top Menu Bar** for `File`, `Edit`, `Insert`, `View`, and `Help`.
 4. Switch between **Diagram**, **Split XML**, and **Ontology** views using the top-right view tabs.
 
-![epos-v4_7-screen](img/epos-v4_7-screen.png)
+![epos-v4_7-screen](img/v4.7/epos-v4_7-screen.png)
 
 ---
 
