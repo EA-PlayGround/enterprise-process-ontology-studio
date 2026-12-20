@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enterprise Process Ontology Studio (by Yasen) - v4.7</title>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- bpmn-js v17.11.1 CSS & Production Modeler Bundle -->
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/diagram-js.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/bpmn-js@17.11.1/dist/assets/diagram-js.css';" />
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-js.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/bpmn-js@17.11.1/dist/assets/bpmn-js.css';" />
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-font/css/bpmn.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/bpmn-js@17.11.1/dist/assets/bpmn-font/css/bpmn.css';" />
+  <script src="https://unpkg.com/bpmn-js@17.11.1/dist/bpmn-modeler.production.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/bpmn-js@17.11.1/dist/bpmn-modeler.production.min.js';" crossorigin="anonymous"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      window.tailwind.config = {
+        darkMode: 'class'
+      };
+    }
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.6); }
+
+    #canvas-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 240px;
+      overflow: hidden;
+    }
+    #bpmn-canvas { width: 100%; height: 100%; }
+
+    .subprocess-toggle-btn {
+      position: absolute;
+      z-index: 25;
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    html:not(.dark) .subprocess-toggle-btn {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #94a3b8;
+    }
+    .subprocess-toggle-btn:hover {
+      transform: scale(1.08);
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+
+    .append-element-popover {
+      position: fixed;
+      z-index: 99999;
+      width: 320px;
+      max-width: 90vw;
+      max-height: 74vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 0.75rem;
+      box-shadow: 0 18px 42px -10px rgba(0, 0, 0, 0.78);
+      overscroll-behavior: contain;
+    }
+    .append-element-popover-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: 330px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 0.25rem 0.45rem 0.5rem 0.45rem;
+    }
+    .append-element-row-btn {
+      width: 100%;
+      text-align: left;
+      padding: 0.42rem 0.6rem;
+      border-radius: 0.45rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 12.5px;
+      font-weight: 500;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+    .append-element-row-btn.is-highlighted {
+      border-color: rgba(96, 165, 250, 0.8);
+      background: rgba(59, 130, 246, 0.14);
+    }
+
+    /* Dark Mode High-Contrast Fixes (from v4.6.1) */
+    .dark .djs-container svg text.djs-label,
+    .dark .djs-container svg .djs-element[data-element-id*="label"] text,
+    .dark .djs-container svg .djs-element[data-element-id*="TextAnnotation"] text {
+      fill: #e2e8f0 !important;
+    }
+    .dark .djs-container svg .djs-shape .djs-visual > text.djs-label {
+      fill: #0f172a !important;
+    }
+    .dark .djs-container svg .djs-shape.djs-label .djs-visual > text.djs-label,
+    .dark .djs-container svg g[data-element-id$="_label"] .djs-visual > text.djs-label {
+      fill: #e2e8f0 !important;
+    }
+    .dark .djs-container svg .djs-connection .djs-visual > path,
+    .dark .djs-container svg .djs-connection .djs-visual > polyline {
+      stroke: #94a3b8 !important;
+    }
+    .dark .djs-container svg marker path {
+      fill: #94a3b8 !important;
+      stroke: #94a3b8 !important;
+    }
+    .dark .djs-container svg .djs-element .djs-visual > path[stroke-dasharray],
+    .dark .djs-container svg g[data-element-id*="TextAnnotation"] .djs-visual > path {
+      stroke: #94a3b8 !important;
+    }
+    .dark .djs-context-pad .entry {
+      background-color: #1e293b !important;
+      color: #f1f5f9 !important;
+      border: 1px solid #475569 !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5) !important;
+    }
+    .dark .djs-context-pad .entry:hover {
+      background-color: #334155 !important;
+      color: #38bdf8 !important;
+      border-color: #38bdf8 !important;
+    }
+    .dark .djs-palette {
+      background: #0f172a !important;
+      border: 1px solid #334155 !important;
+    }
+    .dark .djs-palette .entry { color: #e2e8f0 !important; }
+    .dark .djs-palette .entry:hover {
+      color: #38bdf8 !important;
+      background-color: rgba(56, 189, 248, 0.12) !important;
+    }
+
+    .studio-dropdown { position: relative; }
+    .studio-dropdown-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      margin-top: 4px;
+      min-width: 215px;
+      z-index: 60;
+      border-radius: 0.5rem;
+      padding: 0.25rem;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+    .studio-dropdown.open .studio-dropdown-menu { display: block; }
+
+    #kg-svg { width: 100%; height: 100%; cursor: grab; }
+    #kg-svg:active { cursor: grabbing; }
+    .kg-node { cursor: pointer; transition: filter 0.15s ease; }
+    .kg-node:hover { filter: brightness(1.15); }
+    .kg-node.selected circle, .kg-node.selected rect {
+      stroke: #38bdf8 !important;
+      stroke-width: 3px !important;
+    }
+
+    .studio-splitter {
+      width: 6px;
+      cursor: col-resize;
+      transition: background-color 0.15s ease;
+      position: relative;
+      z-index: 20;
+    }
+    .studio-splitter:hover, .studio-splitter.dragging { background-color: #0284c7; }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 select-none">
+
+  <!-- TOP HEADER -->
+  <header class="h-12 shrink-0 px-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-2 z-40">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-sky-600 text-white text-xs font-bold">E</span>
+        <span class="font-semibold text-sm tracking-tight whitespace-nowrap">
+          Enterprise Process Ontology Studio <span class="text-xs font-normal text-slate-500 dark:text-slate-400">(by Yasen)</span>
+        </span>
+        <span class="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+          v4.7
+        </span>
+      </div>
+      <nav class="hidden md:flex items-center gap-1 ml-2 text-xs font-medium">
+        <button type="button" onclick="setViewMode('diagram')" class="px-2.5 py-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Diagram</button>
+        <button type="button" onclick="setViewMode('split')" class="px-2.5 py-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Split XML</button>
+        <button type="button" onclick="setViewMode('ontology')" class="px-2.5 py-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Ontology</button>
+      </nav>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button type="button" onclick="openHelpModal()" class="px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs cursor-pointer">Help &amp; v4.7 Guide</button>
+      <button type="button" onclick="toggleTheme()" class="p-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-sm cursor-pointer" title="Toggle Theme"><span id="theme-icon">🌙</span></button>
+    </div>
+  </header>
+
+  <main class="flex-1 min-h-0 flex overflow-hidden">
+    <!-- LEFT SIDEBAR -->
+    <aside class="w-[290px] shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 p-3 space-y-4 overflow-y-auto text-xs">
+      <section>
+        <div class="text-[10px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400 mb-1">Project Umbrella (v4.7)</div>
+        <div class="font-semibold">GlobalOrderFulfillment</div>
+        <div class="text-[10px] font-mono text-slate-400 break-all">http://example.org/eka/process#</div>
+      </section>
+
+      <section>
+        <div class="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-1.5">Compensation Quick Palette (v4.7)</div>
+        <div class="space-y-1">
+          <div class="px-2 py-1.5 rounded border border-amber-500/30 bg-amber-500/10 flex items-center justify-between">
+            <span>⏪ Compensation Boundary</span>
+            <span class="font-mono text-[9px]">ex:CompensationBoundaryEvent</span>
+          </div>
+          <div class="px-2 py-1.5 rounded border border-amber-500/30 bg-amber-500/10 flex items-center justify-between">
+            <span>⏪ Compensation Throw</span>
+            <span class="font-mono text-[9px]">ex:CompensationThrowEvent</span>
+          </div>
+          <div class="px-2 py-1.5 rounded border border-amber-500/30 bg-amber-500/10 flex items-center justify-between">
+            <span>⏪ Compensation End</span>
+            <span class="font-mono text-[9px]">ex:CompensationEndEvent</span>
+          </div>
+          <div class="px-2 py-1.5 rounded border border-rose-500/30 bg-rose-500/10 flex items-center justify-between">
+            <span>↩ Compensation Handler Task</span>
+            <span class="font-mono text-[9px]">ex:CompensationTask</span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Sample Compensation Flow</div>
+        <ul class="space-y-1 text-[11px] text-slate-600 dark:text-slate-300">
+          <li>• <strong>A</strong> (ServiceTask)</li>
+          <li>• <strong>Comp_Boundary_A</strong> (attached)</li>
+          <li>• <strong>Undo A</strong> (isForCompensation="true")</li>
+          <li>• <strong>Throw Compensation</strong> (Intermediate Throw)</li>
+          <li>• <strong>Association</strong> (dashed connector)</li>
+        </ul>
+      </section>
+    </aside>
+
+    <!-- CENTER WORKSPACE -->
+    <section class="flex-1 min-w-0 flex flex-col bg-slate-50 dark:bg-slate-950">
+      <div id="view-diagram" class="flex-1 flex flex-col min-h-0">
+        <div class="h-10 px-3 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 flex items-center justify-between text-xs">
+          <span class="font-semibold">Order-to-Cash Orchestration (with Compensation Handler Pattern)</span>
+          <span class="font-mono text-[10px] text-amber-500">bpmn:compensateEventDefinition · isForCompensation="true"</span>
+        </div>
+        <div id="canvas-container"><div id="bpmn-canvas"></div></div>
+      </div>
+
+      <div id="view-split" class="hidden flex-1 flex min-h-0">
+        <textarea id="bpmn-xml-textarea" class="flex-1 p-3 bg-slate-950 text-sky-200 font-mono text-[11px] leading-relaxed resize-none focus:outline-none" spellcheck="false"></textarea>
+      </div>
+
+      <div id="view-ontology" class="hidden flex-1 flex flex-col min-h-0 p-3 bg-slate-950 text-emerald-300 font-mono text-[11px] overflow-auto">
+        <pre id="ontology-output"></pre>
+      </div>
+    </section>
+
+    <!-- RIGHT INSPECTOR -->
+    <aside class="w-[310px] shrink-0 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 p-3 space-y-3 text-xs overflow-y-auto">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Element &amp; Semantics Inspector</h2>
+      <div class="p-2.5 rounded-lg border border-amber-500/40 bg-amber-500/10 space-y-1.5">
+        <div class="font-semibold text-amber-700 dark:text-amber-300">↩ Compensation Context (v4.7)</div>
+        <p class="text-[11px] text-slate-600 dark:text-slate-300">
+          Compensation ensures <strong>consistency across the process</strong>, <strong>compliance with business rules</strong>, and <strong>reliability for automation at scale</strong>.
+        </p>
+        <div class="pt-1 font-mono text-[10px] text-amber-700 dark:text-amber-300 space-y-0.5">
+          <div>• ex:hasCompensationHandler</div>
+          <div>• ex:compensatesActivity</div>
+          <div>• ex:triggersCompensation</div>
+          <div>• ex:isForCompensation "true"^^xsd:boolean</div>
+        </div>
+      </div>
+      <div class="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 text-[11px] space-y-1">
+        <div class="font-semibold">Included v4.6.1 Fixes</div>
+        <div class="text-slate-500 dark:text-slate-400">• Dark-mode context pad &amp; palette contrast</div>
+        <div class="text-slate-500 dark:text-slate-400">• Light slate external labels &amp; TextAnnotations</div>
+        <div class="text-slate-500 dark:text-slate-400">• High-contrast connectors &amp; markers</div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="help-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-sm font-bold">Enterprise Process Ontology Studio v4.7 Guide</h3>
+        <button type="button" onclick="closeHelpModal()" class="text-slate-400 hover:text-slate-200 text-lg cursor-pointer">&times;</button>
+      </div>
+      <div class="p-4 space-y-2 text-xs text-slate-600 dark:text-slate-300">
+        <p><strong>Compensation Boundary Event:</strong> Attached to an activity that may need to be reversed after completion. Connects to a handler via a dashed <strong>Association</strong>.</p>
+        <p><strong>Compensation Handler Task:</strong> Marked with <code>isForCompensation="true"</code> and the double-rewind icon (e.g., <em>Undo A</em>).</p>
+        <p><strong>Throwing Compensation:</strong> Intermediate Throw and End Events with filled rewind icons explicitly trigger compensation.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SAMPLE_V47_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Defs_OrderToCash_v47"
+                  targetNamespace="http://example.org/eka/bpmn">
+  <bpmn:process id="Process_OrderToCash" name="Order-to-Cash Orchestration" isExecutable="true">
+    <bpmn:startEvent id="Start_Order" name="Order Received">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Task_A" name="A (Process Payment)">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:boundaryEvent id="Comp_Boundary_A" name="Compensate A" attachedToRef="Task_A">
+      <bpmn:compensateEventDefinition id="CompDef_Boundary_A" />
+    </bpmn:boundaryEvent>
+    <bpmn:serviceTask id="Task_UndoA" name="Undo A" isForCompensation="true" />
+    <bpmn:intermediateThrowEvent id="Comp_Throw_1" name="Trigger Compensation">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+      <bpmn:compensateEventDefinition id="CompDef_Throw_1" activityRef="Task_A" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:endEvent id="End_Order" name="Order Completed">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_Order" targetRef="Task_A" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_A" targetRef="Comp_Throw_1" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Comp_Throw_1" targetRef="End_Order" />
+    <bpmn:association id="Assoc_Comp_A" associationDirection="One" sourceRef="Comp_Boundary_A" targetRef="Task_UndoA" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diag_OrderToCash_v47">
+    <bpmndi:BPMNPlane id="Plane_OrderToCash_v47" bpmnElement="Process_OrderToCash">
+      <bpmndi:BPMNShape id="Shape_Start" bpmnElement="Start_Order"><dc:Bounds x="140" y="162" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_A" bpmnElement="Task_A"><dc:Bounds x="240" y="140" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Comp_Boundary_A" bpmnElement="Comp_Boundary_A"><dc:Bounds x="312" y="202" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_UndoA" bpmnElement="Task_UndoA"><dc:Bounds x="380" y="280" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Comp_Throw_1" bpmnElement="Comp_Throw_1"><dc:Bounds x="430" y="162" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End" bpmnElement="End_Order"><dc:Bounds x="530" y="162" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_1" bpmnElement="Flow_1"><di:waypoint x="176" y="180" /><di:waypoint x="240" y="180" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_2" bpmnElement="Flow_2"><di:waypoint x="360" y="180" /><di:waypoint x="430" y="180" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_3" bpmnElement="Flow_3"><di:waypoint x="466" y="180" /><di:waypoint x="530" y="180" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Assoc_Comp_A" bpmnElement="Assoc_Comp_A">
+        <di:waypoint x="330" y="238" />
+        <di:waypoint x="330" y="320" />
+        <di:waypoint x="380" y="320" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>`;
+
+    const SAMPLE_V47_TTL = `@prefix ex: <http://example.org/eka/process#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:CompensationEvent a owl:Class ; rdfs:subClassOf ex:Event .
+ex:CompensationBoundaryEvent a owl:Class ; rdfs:subClassOf ex:CompensationEvent .
+ex:CompensationThrowEvent a owl:Class ; rdfs:subClassOf ex:CompensationEvent .
+ex:CompensationEndEvent a owl:Class ; rdfs:subClassOf ex:CompensationEvent .
+ex:CompensationTask a owl:Class ; rdfs:subClassOf ex:Activity .
+
+ex:hasCompensationHandler a owl:ObjectProperty ; rdfs:domain ex:Activity ; rdfs:range ex:CompensationTask .
+ex:compensatesActivity a owl:ObjectProperty ; rdfs:domain ex:CompensationTask ; rdfs:range ex:Activity .
+ex:triggersCompensation a owl:ObjectProperty ; rdfs:domain ex:CompensationEvent ; rdfs:range ex:Activity .
+ex:isForCompensation a owl:DatatypeProperty ; rdfs:domain ex:Activity ; rdfs:range xsd:boolean .
+
+ex:OrderToCash_ServiceTask_A a ex:Activity ;
+  rdfs:label "A (Process Payment)" ;
+  ex:hasCompensationHandler ex:OrderToCash_CompensationTask_Undo_A .
+
+ex:OrderToCash_CompensationBoundaryEvent_Compensate_A a ex:CompensationBoundaryEvent ;
+  rdfs:label "Compensate A" ;
+  ex:triggersCompensation ex:OrderToCash_ServiceTask_A .
+
+ex:OrderToCash_CompensationTask_Undo_A a ex:CompensationTask ;
+  rdfs:label "Undo A" ;
+  ex:isForCompensation "true"^^xsd:boolean ;
+  ex:compensatesActivity ex:OrderToCash_ServiceTask_A .
+
+ex:OrderToCash_CompensationThrowEvent_Trigger_Compensation a ex:CompensationThrowEvent ;
+  rdfs:label "Trigger Compensation" ;
+  ex:triggersCompensation ex:OrderToCash_ServiceTask_A .`;
+
+    let bpmnModeler = null;
+    function setViewMode(mode) {
+      document.getElementById('view-diagram').classList.toggle('hidden', mode !== 'diagram');
+      document.getElementById('view-split').classList.toggle('hidden', mode !== 'split');
+      document.getElementById('view-ontology').classList.toggle('hidden', mode !== 'ontology');
+      if (mode === 'split') document.getElementById('bpmn-xml-textarea').value = SAMPLE_V47_XML;
+      if (mode === 'ontology') document.getElementById('ontology-output').textContent = SAMPLE_V47_TTL;
+    }
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      document.getElementById('theme-icon').textContent = isDark ? '🌙' : '☀️';
+    }
+    function openHelpModal() { document.getElementById('help-modal').classList.remove('hidden'); }
+    function closeHelpModal() { document.getElementById('help-modal').classList.add('hidden'); }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      document.documentElement.classList.add('dark');
+      if (window.BpmnJS) {
+        bpmnModeler = new window.BpmnJS({ container: '#bpmn-canvas', keyboard: { bindTo: window } });
+        await bpmnModeler.importXML(SAMPLE_V47_XML);
+        bpmnModeler.get('canvas').zoom('fit-viewport', 'auto');
+      }
+    });
+  </script>
+</body>
+</html>

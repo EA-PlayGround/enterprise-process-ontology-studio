@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:color="http://www.omg.org/spec/BPMN/20100524/color" id="Defs_TravelBooking_v47" targetNamespace="http://example.org/eka/bpmn">
+  <bpmn:process id="Process_TravelBooking" name="Travel Booking &#38; Cancellation" isExecutable="true">
+    <bpmn:startEvent id="Start_TravelRequired" name="Travel required">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:parallelGateway id="GW_SplitBook" name="">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_BookHotel" name="Book hotel">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_BookFlight" name="Book flight">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="GW_JoinBook" name="">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:eventBasedGateway id="GW_EventBased" name="">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="Event_TravelTime" name="Travel time">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerDef_TravelTime" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_Travel" name="Travel">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_TravelCompleted" name="Travel completed">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:intermediateCatchEvent id="Event_TravelCanceled" name="Travel canceled">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_TravelCanceled" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:parallelGateway id="GW_SplitCancel" name="">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_CancelHotel" name="Cancel hotel" isForCompensation="true">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_CancelFlight" name="Cancel flight" isForCompensation="true">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="GW_JoinCancel" name="">
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:endEvent id="End_TravelCanceled" name="Travel canceled">
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+      <bpmn:compensateEventDefinition id="CompDef_EndCancel" />
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_TravelRequired" targetRef="GW_SplitBook" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="GW_SplitBook" targetRef="Task_BookHotel" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="GW_SplitBook" targetRef="Task_BookFlight" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_BookHotel" targetRef="GW_JoinBook" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_BookFlight" targetRef="GW_JoinBook" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="GW_JoinBook" targetRef="GW_EventBased" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="GW_EventBased" targetRef="Event_TravelTime" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="GW_EventBased" targetRef="Event_TravelCanceled" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Event_TravelTime" targetRef="Task_Travel" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Task_Travel" targetRef="End_TravelCompleted" />
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Event_TravelCanceled" targetRef="GW_SplitCancel" />
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="GW_SplitCancel" targetRef="Task_CancelHotel" />
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="GW_SplitCancel" targetRef="Task_CancelFlight" />
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="Task_CancelHotel" targetRef="GW_JoinCancel" />
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="Task_CancelFlight" targetRef="GW_JoinCancel" />
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="GW_JoinCancel" targetRef="End_TravelCanceled" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diag_TravelBooking_v47">
+    <bpmndi:BPMNPlane id="Plane_TravelBooking_v47" bpmnElement="Process_TravelBooking">
+      <bpmndi:BPMNShape id="S_Start" bpmnElement="Start_TravelRequired">
+        <dc:Bounds x="80" y="132" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="63" y="175" width="72" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_GW1" bpmnElement="GW_SplitBook">
+        <dc:Bounds x="175" y="125" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_BookHotel" bpmnElement="Task_BookHotel">
+        <dc:Bounds x="285" y="110" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_BookFlight" bpmnElement="Task_BookFlight">
+        <dc:Bounds x="285" y="250" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_GW2" bpmnElement="GW_JoinBook">
+        <dc:Bounds x="455" y="125" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_GW3" bpmnElement="GW_EventBased">
+        <dc:Bounds x="565" y="125" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Timer" bpmnElement="Event_TravelTime">
+        <dc:Bounds x="680" y="132" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="669" y="175" width="58" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Travel" bpmnElement="Task_Travel">
+        <dc:Bounds x="775" y="110" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_EndOk" bpmnElement="End_TravelCompleted">
+        <dc:Bounds x="945" y="132" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="923" y="175" width="80" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_MsgCancel" bpmnElement="Event_TravelCanceled">
+        <dc:Bounds x="680" y="342" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="660" y="385" width="76" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_GW4" bpmnElement="GW_SplitCancel">
+        <dc:Bounds x="775" y="335" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_CancelHotel" bpmnElement="Task_CancelHotel">
+        <dc:Bounds x="885" y="320" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_CancelFlight" bpmnElement="Task_CancelFlight">
+        <dc:Bounds x="885" y="460" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_GW5" bpmnElement="GW_JoinCancel">
+        <dc:Bounds x="1055" y="335" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_EndCancel" bpmnElement="End_TravelCanceled">
+        <dc:Bounds x="1165" y="342" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1145" y="385" width="76" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="E_1" bpmnElement="Flow_1">
+        <di:waypoint x="116" y="150" />
+        <di:waypoint x="175" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_2" bpmnElement="Flow_2">
+        <di:waypoint x="225" y="150" />
+        <di:waypoint x="285" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_3" bpmnElement="Flow_3">
+        <di:waypoint x="200" y="175" />
+        <di:waypoint x="200" y="290" />
+        <di:waypoint x="285" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_4" bpmnElement="Flow_4">
+        <di:waypoint x="395" y="150" />
+        <di:waypoint x="455" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_5" bpmnElement="Flow_5">
+        <di:waypoint x="395" y="290" />
+        <di:waypoint x="480" y="290" />
+        <di:waypoint x="480" y="175" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_6" bpmnElement="Flow_6">
+        <di:waypoint x="505" y="150" />
+        <di:waypoint x="565" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_7" bpmnElement="Flow_7">
+        <di:waypoint x="615" y="150" />
+        <di:waypoint x="680" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_8" bpmnElement="Flow_8">
+        <di:waypoint x="590" y="175" />
+        <di:waypoint x="590" y="360" />
+        <di:waypoint x="680" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_9" bpmnElement="Flow_9">
+        <di:waypoint x="716" y="150" />
+        <di:waypoint x="775" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_10" bpmnElement="Flow_10">
+        <di:waypoint x="885" y="150" />
+        <di:waypoint x="945" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_11" bpmnElement="Flow_11">
+        <di:waypoint x="716" y="360" />
+        <di:waypoint x="775" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_12" bpmnElement="Flow_12">
+        <di:waypoint x="825" y="360" />
+        <di:waypoint x="885" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_13" bpmnElement="Flow_13">
+        <di:waypoint x="800" y="385" />
+        <di:waypoint x="800" y="500" />
+        <di:waypoint x="885" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_14" bpmnElement="Flow_14">
+        <di:waypoint x="995" y="360" />
+        <di:waypoint x="1055" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_15" bpmnElement="Flow_15">
+        <di:waypoint x="995" y="500" />
+        <di:waypoint x="1080" y="500" />
+        <di:waypoint x="1080" y="385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_16" bpmnElement="Flow_16">
+        <di:waypoint x="1105" y="360" />
+        <di:waypoint x="1165" y="360" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

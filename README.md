@@ -4,7 +4,7 @@
 
 *Connecting BPMN, Ontology and Knowledge Graphs to Build Executable Enterprise Knowledge*
 
-[![Version](https://img.shields.io/badge/version-v4.6.1-5a728ae)](https://github.com/EA-PlayGround/enterprise-process-ontology-studio/releases/tag/EPOS_v4.6.1)
+[![Version](https://img.shields.io/badge/version-v4.7-5a728ae)](https://github.com/EA-PlayGround/enterprise-process-ontology-studio/releases/tag/EPOS_v4.7)
 ![License](https://img.shields.io/badge/license-GPL--3.0--or--later-10b981)
 [![BPMN 2.0 Compliant](https://img.shields.io/badge/Standard-OMG%20BPMN%202.0-f59e0b.svg)](https://www.omg.org/spec/BPMN/2.0/)
 ![Semantic Web](https://img.shields.io/badge/OWL%2FRDF-Turtle%20%7C%20RDF%2FXML-8b5cf6)
@@ -15,9 +15,9 @@
 
 **Mission: To make semantic process engineering accessible, open, extensible, and interoperable.**
 
-**Enterprise Process Ontology Studio (by Yasen) `v4.6.1`** is a single-file, zero-backend web application and semantic architecture workbench for designing, inspecting, mapping, visualizing, and exporting **OMG BPMN 2.0** process diagrams alongside a live **OWL / RDF Ontology Knowledge Graph**. Built on [`bpmn-js v17.11.1`](https://github.com/bpmn-io/bpmn-js), it connects visual process modeling with **Executable Knowledge Architecture ($EKA$)**, the **Semantic Knowledge Development Lifecycle (SKDL)**, **DMN** decision logic, and **RDF / OWL** semantic standards.
+**Enterprise Process Ontology Studio (by Yasen) `v4.7`** is a single-file, zero-backend web application and semantic architecture workbench for designing, inspecting, mapping, visualizing, and exporting **OMG BPMN 2.0** process diagrams alongside a live **OWL / RDF Ontology Knowledge Graph**. Built on [`bpmn-js v17.11.1`](https://github.com/bpmn-io/bpmn-js), it connects visual process modeling with **Executable Knowledge Architecture ($EKA$)**, the **Semantic Knowledge Development Lifecycle (SKDL)**, **DMN** decision logic, and **RDF / OWL** semantic standards.
 
-Building on the **`v4.4`** open-source license compliance (`GPL-3.0-or-later`), explicit user-output freedom, third-party attributions, and ~61% smaller production `bpmn-js` runtime bundle, **`v4.5`–`v4.6.1`** deliver cross-project Ontology Model Tree workflows, hard real-time IRI uniqueness validation, `TextAnnotation` semantic parity, and patch-level stabilization.
+Building on the **`v4.4`** open-source license compliance (`GPL-3.0-or-later`), explicit user-output freedom, third-party attributions, and ~61% smaller production `bpmn-js` runtime bundle, **`v4.5`–`v4.6.1`** delivered cross-project Ontology Model Tree workflows, hard real-time IRI uniqueness validation, `TextAnnotation` semantic parity, and patch-level stabilization—and **`v4.7`** adds full **BPMN 2.0 Compensation** modeling and semantic mapping, a clean color-free **Travel Booking & Cancellation** default sample, a complete VS Code–style categorized **Append Element** menu, and **Duplicate IRI** peer highlighting.
 
 ---
 
@@ -25,17 +25,23 @@ Building on the **`v4.4`** open-source license compliance (`GPL-3.0-or-later`), 
 
 | Channel | Description | Link |
 | :--- | :--- | :--- |
-| **Latest Release (`v4.6.1`)** | Enterprise Process Ontology Studio single-file HTML build with hard IRI uniqueness validation, `TextAnnotation` parity, and `v4.6.1` refinements | [**GitHub Releases**](https://github.com/EA-PlayGround/process_modeling/releases) |
+| **Latest Release (`v4.7`)** | Enterprise Process Ontology Studio single-file HTML build with BPMN 2.0 compensation, color-free Travel Booking sample, categorized Append Element menu, and Duplicate IRI peer highlighting | [**GitHub Releases**](https://github.com/EA-PlayGround/process_modeling/releases) |
 | **Offline Download** | Self-contained HTML builds and release files on SourceForge | [**Download on SourceForge**](https://sourceforge.net/projects/bpmn-modeling-playground/files/latest/download) |
-| **User Guide & Semantic Spec** | Workspace overview, keyboard shortcuts, and normative BPMN 2.0 → OWL/RDF mapping rules | [**`enterprise_process_ontology_studio_v4_6_user_guide.md`**](enterprise_process_ontology_studio_v4_6_user_guide.md) · [**`semantic_mapping_epos_v4_6.md`**](semantic_mapping_epos_v4_6.md) |
+| **User Guide & Semantic Spec** | Workspace overview, keyboard shortcuts, and normative BPMN 2.0 → OWL/RDF mapping rules | [**`USER_GUIDE_v4.7.md`**](USER_GUIDE_v4.7.md) · [**`SEMANTIC_MAPPING_v4.7.md`**](SEMANTIC_MAPPING_v4.7.md) · [**`RELEASE_NOTES_v4.7.md`**](RELEASE_NOTES_v4.7.md) |
 | **License & Third-Party Notices** | Repository `LICENSE` (`GPL-3.0-or-later`) and `THIRD-PARTY-LICENSES.md` | [**`LICENSE`**](https://github.com/EA-PlayGround/process_modeling/blob/main/LICENSE) · [**`THIRD-PARTY-LICENSES.md`**](https://github.com/EA-PlayGround/process_modeling/blob/main/THIRD-PARTY-LICENSES.md) |
-| **Archived Versions** | Historical builds in the repository `archive` subfolder and SourceForge file downloads | [**Archive Subfolder (`./archive/`)**](./archive/) · [**GitHub Archive Folder**](https://github.com/EA-PlayGround/process_modeling/tree/main/BPMN/BPMN_Modeling_Tool/archive) · [**SourceForge Files (`v4.4`, `v4.3`, `v4.2`, `v4.1`, `v4.0`, `v3.0`, `v2.0`, `v1.x`)**](https://sourceforge.net/projects/bpmn-modeling-playground/files/) |
+| **Archived Versions** | Historical builds in the repository `archive` subfolder and SourceForge file downloads | [**Archive Subfolder (`./archive/`)**](./archive/) · [**GitHub Archive Folder**](https://github.com/EA-PlayGround/process_modeling/tree/main/BPMN/BPMN_Modeling_Tool/archive) · [**SourceForge Files (`v4.6.1`, `v4.4`, `v4.3`, `v4.2`, `v4.1`, `v4.0`, `v3.0`, `v2.0`, `v1.x`)**](https://sourceforge.net/projects/bpmn-modeling-playground/files/) |
 
 [![Download Enterprise Process Ontology Studio -EPOS](https://a.fsdn.com/con/app/sf-download-button)](https://sourceforge.net/projects/bpmn-modeling-playground/files/latest/download)
 
 ---
 
-## ✨ What's New in `v4.6` / `v4.6.1` & Core Capabilities
+## ✨ What's New in `v4.7`, `v4.6` / `v4.6.1` & Core Capabilities
+
+### 0. BPMN 2.0 Compensation, Categorized Append Menu & Duplicate IRI Peer Highlighting (`v4.7`)
+- **Compensation Modeling & Semantics:** Support for compensation handler tasks (`isForCompensation="true"` → `ex:CompensationTask`), compensation boundary events (`ex:CompensationBoundaryEvent`), compensation intermediate throw events (`ex:CompensationThrowEvent`), and compensation end events (`ex:CompensationEndEvent`), paired with `ex:hasCompensationHandler`, `ex:compensatesActivity`, `ex:triggersCompensation`, and `ex:isForCompensation` in Turtle exports.
+- **Color-Free Travel Booking Sample:** Default **Travel Booking & Cancellation** process with stripped `bioc:*` and `color:*` attributes for clean black-and-white BPMN rendering.
+- **Complete Categorized Append Element Menu:** VS Code BPMN editor–style searchable popover grouped by **Tasks**, **Sub-processes**, **Gateways**, **Events**, **Boundary Events** (including *Error boundary event*), **End Events** (including *Error end event*), and **Data & Artifacts**.
+- **Duplicate IRI Peer Highlighting:** Locating a conflicting element from the **Duplicate IRIs** popup (or selecting an element with a shared IRI) highlights all sibling elements sharing that IRI with `iri-conflict-peer` in both the **Model Tree** and on the **BPMN canvas**.
 
 ### 1. Hard IRI Uniqueness Validation (`v4.6+`)
 - **Real-Time Duplicate Blocking:** `findIriConflict` continuously validates IRIs across active diagrams and global-scoped cross-diagram elements.
@@ -86,9 +92,9 @@ Building on the **`v4.4`** open-source license compliance (`GPL-3.0-or-later`), 
 
 ---
 
-## 🧭 Full Development Journey: From `v1.0` to `v4.6.1`
+## 🧭 Full Development Journey: From `v1.0` to `v4.7`
 
-Reaching **`v4.6.1`** followed a deliberate progression from a lightweight visual diagrammer to a compliant, full-lifecycle semantic process ontology studio under a "Diagramming / Architecture as Code" philosophy:
+Reaching **`v4.7`** followed a deliberate progression from a lightweight visual diagrammer to a compliant, full-lifecycle semantic process ontology studio under a "Diagramming / Architecture as Code" philosophy:
 
 1. **`v1.0` — Zero-Install Visual Canvas:** Started with a single-file browser workbench powered by `bpmn-js` so process modelers could draw BPMN 2.0 diagrams and export `.bpmn`, `.svg`, and `.png` artifacts without local desktop installation.
 2. **`v1.1` — Modeling Ergonomics & Themes:** Added faster flow construction through the searchable **`•••` / `A` Quick-Append** workflow and introduced **Light / Dark** canvas styling for workshops and extended modeling sessions.
@@ -102,60 +108,61 @@ Reaching **`v4.6.1`** followed a deliberate progression from a lightweight visua
 10. **`v4.4` — Open-Source License Compliance, Third-Party Attributions & Production Bundle Optimization:** Added `GPL-3.0-or-later` SPDX headers and attribution blocks in the HTML release, `THIRD-PARTY-LICENSES.md` with full third-party license texts and Camunda Academy reference isolation, the **Help → Open Source Licenses & Attributions** in-app viewer, explicit clarification that user-created diagrams/projects/ontologies are not bound by GPL-3.0 copyleft, and a ~61% smaller `bpmn-js@17.11.1` production bundle (`~665 KB`).
 11. **`v4.5` — Dedicated Governance & Cross-Project Model Tree Workflows:** Consolidated single-file BPMN 2.0 modeling, `Ontology Group` IRIs, cross-project drag-and-drop **Ontology Model Tree** workflows, compliance documentation, and user guides.
 12. **`v4.6` — Semantic Integrity & Hard IRI Enforcement:** Added real-time hard IRI uniqueness validation (`findIriConflict` + `#iri-conflict-modal` blocking and reversion) and `bpmn:TextAnnotation` semantic mapping parity (`<bpmn:text>` → `rdfs:label` with ID-based IRIs and `ex:TextAnnotation rdfs:subClassOf ex:FlowNode`).
-13. **`v4.6.1` — Current Patch Release:** Advances the `v4.6.x` line with patch-level stabilization and metadata alignment; confirm exact commit/issue fixes in the release tag before publishing.
+13. **`v4.6.1` — Patch Release:** Advanced the `v4.6.x` line with patch-level stabilization and metadata alignment.
+14. **`v4.7` — Current Release (BPMN 2.0 Compensation & UX Parity):** Adds full BPMN 2.0 compensation modeling and OWL/RDF mapping (`ex:CompensationTask`, `ex:CompensationBoundaryEvent`, `ex:CompensationThrowEvent`, `ex:CompensationEndEvent`), replaces the default sample with a color-free **Travel Booking & Cancellation** process, expands the **Append Element** catalog by category, and adds **Duplicate IRI** peer highlighting.
 
 ---
 
 ## 🔗 Full Mapping to EKA & SKDL
 
-**Enterprise Process Ontology Studio (`v4.6.1`)** operationalizes [**Executable Knowledge Architecture ($EKA = (K, R, \Theta, \Phi, \Gamma)$)**](https://xiaoqi.com) and the **7-stage Semantic Knowledge Development Lifecycle (SKDL)** by treating BPMN models, XML serializations, hierarchical subprocesses, and visual ontology graphs as synchronized projections of a single semantic architecture.
+**Enterprise Process Ontology Studio (`v4.7`)** operationalizes [**Executable Knowledge Architecture ($EKA = (K, R, \Theta, \Phi, \Gamma)$)**](https://xiaoqi.com) and the **7-stage Semantic Knowledge Development Lifecycle (SKDL)** by treating BPMN models, XML serializations, hierarchical subprocesses, compensation semantics, and visual ontology graphs as synchronized projections of a single semantic architecture.
 
 ### Mapping to the EKA Tuple: $EKA = (K, R, \Theta, \Phi, \Gamma)$
 
-| EKA Component | Role in EKA | How EPOS `v4.6.1` Maps to It |
+| EKA Component | Role in EKA | How EPOS `v4.7` Maps to It |
 | :--- | :--- | :--- |
-| **$K$ — Knowledge** | Structured domain concepts, entities, axioms, and semantic definitions | **Project Umbrella (`BPMN:PROJECT`)**, **`ex:Group` Ontology Groups**, **Domain Ontology Classes**, `ex:SubProcess` / `ex:CallActivity` / `ex:TextAnnotation` (`rdfs:subClassOf ex:FlowNode`) class axioms, `RDFS:LABEL` (incl. `<bpmn:text>` parity), `RDFS:COMMENT`, custom properties, OWL/RDF named individuals, and explicit user-output ownership. |
-| **$R$ — Relationships & Reasoning** | Explicit structural/semantic relations, shared references, and inference readiness | Interactive **Ontology Knowledge Graph** edges (`ex:hasProcess`, `ex:hasElement`, `ex:callsProcess`, `rdf:type`, `ex:next`, `ex:includesLane`, `ex:isAssignedTo`), **Process vs. Global** IRI scope transitions (`ProcessName_Element` $\leftrightarrow$ `ProjectName_Element`), cross-project drag-and-drop reuse, and exported Turtle (`.ttl`) / RDF-XML (`.rdf`) triples. |
-| **$\Theta$ — Triggers, Rules & Constraints** | Events, conditions, gateways, decision logic, and semantic integrity constraints | Start/intermediate/boundary/end events, exclusive/inclusive/parallel gateways, conditional branches, business rule tasks mapped to domain classes (`RegionalTaxRule`, `CreditAssessment`, etc.), plus **real-time hard IRI uniqueness validation (`findIriConflict` + `#iri-conflict-modal`)**. |
-| **$\Phi$ — Execution** | Operational process orchestration and machine-consumable workflow/ontology outputs | Faster cold-start loading via the ~61% smaller `bpmn-js@17.11.1` production bundle, two-way **Diagram + BPMN 2.0 XML (`Split` mode)**, hierarchical subprocesses and call activities, multi-diagram process hierarchy, and standards-compliant BPMN XML + OWL/RDF exports. |
+| **$K$ — Knowledge** | Structured domain concepts, entities, axioms, and semantic definitions | **Project Umbrella (`BPMN:PROJECT`)**, **`ex:Group` Ontology Groups**, **Domain Ontology Classes**, `ex:CompensationTask` / `ex:CompensationEvent` / `ex:SubProcess` / `ex:CallActivity` / `ex:TextAnnotation` (`rdfs:subClassOf ex:FlowNode`) class axioms, `RDFS:LABEL` (incl. `<bpmn:text>` parity), `RDFS:COMMENT`, custom properties, OWL/RDF named individuals, and explicit user-output ownership. |
+| **$R$ — Relationships & Reasoning** | Explicit structural/semantic relations, shared references, and inference readiness | Interactive **Ontology Knowledge Graph** edges (`ex:hasProcess`, `ex:hasElement`, `ex:callsProcess`, `ex:hasCompensationHandler`, `ex:compensatesActivity`, `ex:triggersCompensation`, `rdf:type`, `ex:next`, `ex:includesLane`, `ex:isAssignedTo`), **Process vs. Global** IRI scope transitions (`ProcessName_Element` $\leftrightarrow$ `ProjectName_Element`), cross-project drag-and-drop reuse, and exported Turtle (`.ttl`) / RDF-XML (`.rdf`) triples. |
+| **$\Theta$ — Triggers, Rules & Constraints** | Events, conditions, gateways, decision logic, and semantic integrity constraints | Start/intermediate/boundary/end events, compensation boundary/throw/end events, exclusive/inclusive/parallel gateways, conditional branches, business rule tasks mapped to domain classes (`RegionalTaxRule`, `CreditAssessment`, etc.), plus **real-time IRI uniqueness validation & Duplicate IRI peer highlighting**. |
+| **$\Phi$ — Execution** | Operational process orchestration and machine-consumable workflow/ontology outputs | Faster cold-start loading via the ~61% smaller `bpmn-js@17.11.1` production bundle, two-way **Diagram + BPMN 2.0 XML (`Split` mode)**, hierarchical subprocesses, compensation handlers, call activities, multi-diagram process hierarchy, and standards-compliant BPMN XML + OWL/RDF exports. |
 | **$\Gamma$ — Governance** | Scope boundaries, naming consistency, standards compliance, and change control | `GPL-3.0-or-later` SPDX headers, `THIRD-PARTY-LICENSES.md`, **Help → Open Source Licenses & Attributions**, user-output copyleft clarification, project/group namespace & IRI governance, **Process Rename (`✎`) & Delete (`🗑`)** with automatic IRI/link cascade, **`Save Project As...`** file handle management, undo/redo checkpoints, and `.proj.json` persistence. |
 
 ### Mapping Across the 7-Stage SKDL Progression
 
-| SKDL Stage | Primary EKA Role | EPOS `v4.6.1` Capability & Artifact |
+| SKDL Stage | Primary EKA Role | EPOS `v4.7` Capability & Artifact |
 | :--- | :--- | :--- |
-| **1. Scope & Intent / Conceptual Modeling** | Framing boundaries ($\Gamma$) & domain concepts ($K$) | Authoring `ex:Group` ontology groups, standalone vs. grouped processes, `GlobalOrderFulfillment` sample, pools/lanes, subprocesses, call activities, events, tasks, gateways, and flows. |
-| **2. Semantic Description & Typing** | Enriching domain knowledge ($K$) | Enriching BPMN elements with `RDFS:LABEL`, `RDFS:COMMENT`, core BPMN-OWL classes (`ex:SubProcess`, `ex:CallActivity`, `ex:TextAnnotation`), `<bpmn:text>` parity, and custom properties in the **Element & Semantics** inspector. |
+| **1. Scope & Intent / Conceptual Modeling** | Framing boundaries ($\Gamma$) & domain concepts ($K$) | Authoring `ex:Group` ontology groups, standalone vs. grouped processes, **Travel Booking & Cancellation** sample (with parallel booking & compensation), pools/lanes, subprocesses, call activities, events, tasks, gateways, and flows. |
+| **2. Semantic Description & Typing** | Enriching domain knowledge ($K$) | Enriching BPMN elements with `RDFS:LABEL`, `RDFS:COMMENT`, core BPMN-OWL classes (`ex:CompensationTask`, `ex:CompensationBoundaryEvent`, `ex:CompensationThrowEvent`, `ex:CompensationEndEvent`, `ex:SubProcess`, `ex:CallActivity`, `ex:TextAnnotation`), `<bpmn:text>` parity, and custom properties in the **Element & Semantics** inspector. |
 | **3. Knowledge Reuse & Enterprise Alignment** | Structural & semantic relations ($R$) | Linking `bpmn:CallActivity` to target processes via **🔗 Link** (`ex:callsProcess`), promoting shared elements from **Process Specific** to **Ontology Global Element** (`ProjectName_Element`), dragging reusable elements across projects in the **Ontology Model Tree**, and tracing dependencies visually. |
 | **4. Architectural Governance ($\Gamma$)** | Compliance, versioning & lifecycle ($\Gamma$) | Structuring models under the **Project Umbrella** and **Process Hierarchy** with consistent base IRIs, cascading process rename/delete synchronization, `Save Project As...` file management, edit history (**Undo / Redo**), and open-source/third-party license compliance (`GPL-3.0-or-later`, `THIRD-PARTY-LICENSES.md`, and user-output freedom). |
-| **5. Validation & Integrity** | Guardrails & constraints ($\Theta$) | Real-time **hard IRI uniqueness validation (`findIriConflict` + `#iri-conflict-modal` reversion)** and two-way BPMN 2.0 XML inspection/validation directly in **Split Mode** (`Ctrl/Cmd+Enter`). |
+| **5. Validation & Integrity** | Guardrails & constraints ($\Theta$) | Real-time **IRI uniqueness validation, Duplicate IRI modal & peer highlighting**, and two-way BPMN 2.0 XML inspection/validation directly in **Split Mode** (`Ctrl/Cmd+Enter`). |
 | **6. Semantic Reasoning & Exploration ($R$)** | Graph inspection & triple synthesis ($R$) | Exploring the interactive SVG **OWL / RDF Knowledge Graph** with search/filters, exporting Turtle (`.ttl`) and RDF/XML (`.rdf`), and inspecting generated RDF triples for querying and downstream reasoning. |
-| **7. Publishing & Executable Knowledge ($\Theta, \Phi$)** | Operationalization & distribution ($\Phi$ / $\Gamma$) | Connecting process triggers, decision gateways, subprocess invocations, and domain entities toward rule-driven, machine-executable knowledge architectures; packaging GPL-3.0-or-later releases, SourceForge builds, and `./archive/` snapshots. |
+| **7. Publishing & Executable Knowledge ($\Theta, \Phi$)** | Operationalization & distribution ($\Phi$ / $\Gamma$) | Connecting process triggers, compensation reversal handlers, decision gateways, subprocess invocations, and domain entities toward rule-driven, machine-executable knowledge architectures; packaging GPL-3.0-or-later releases, SourceForge builds, and `./archive/` snapshots. |
 
 ---
 
 ## 🏗️ Positioning Across BPMN, DMN, and MES
 
-| Layer / Standard | Primary Concern | How EPOS `v4.6.1` Connects & Enables It |
+| Layer / Standard | Primary Concern | How EPOS `v4.7` Connects & Enables It |
 | :--- | :--- | :--- |
-| **BPMN 2.0** *(Orchestration & Flow)* | End-to-end activity sequencing, pools/lanes, hierarchical subprocesses, reusable call activities, events, gateways, and XML serialization | Provides the visual canvas (~61% smaller `bpmn-js@17.11.1` production bundle), two-way **Split (Diagram + XML)** editor, `+` / `−` subprocess toggle, `🔗 Link` process binder, and BPMN 2.0 XML serialization. |
-| **OWL / RDF** *(Semantic Knowledge Layer)* | Formal classes, named individuals, visual knowledge graphs, and triple-store interoperability | Renders an interactive **Ontology Knowledge Graph**, enforces hard IRI uniqueness, maps BPMN elements (`ex:callsProcess`, `ex:includesLane`, `ex:TextAnnotation`) to ontology classes and scoped IRIs, and exports Turtle/RDF graphs as non-copyleft user artifacts. |
+| **BPMN 2.0** *(Orchestration & Flow)* | End-to-end activity sequencing, compensation flows, pools/lanes, hierarchical subprocesses, reusable call activities, events, gateways, and XML serialization | Provides the visual canvas (~61% smaller `bpmn-js@17.11.1` production bundle), categorized **Append Element** popover, two-way **Split (Diagram + XML)** editor, `+` / `−` subprocess toggle, `🔗 Link` process binder, and BPMN 2.0 XML serialization. |
+| **OWL / RDF** *(Semantic Knowledge Layer)* | Formal classes, named individuals, visual knowledge graphs, and triple-store interoperability | Renders an interactive **Ontology Knowledge Graph**, validates IRI uniqueness with peer highlighting, maps BPMN elements (`ex:CompensationTask`, `ex:CompensationEvent`, `ex:callsProcess`, `ex:includesLane`, `ex:TextAnnotation`) to ontology classes and scoped IRIs, and exports Turtle/RDF graphs as non-copyleft user artifacts. |
 | **DMN** *(Decision Logic & Rules)* | Declarative rules, decision tables, and decision evaluation | Grounds gateways and business rule tasks in domain ontology classes and semantic notes for downstream rule modeling. |
-| **MES** *(Operational & Shop-Floor Execution)* | Work execution, resource/event tracking, and operational handoffs | Connects high-level enterprise and regional processes to reusable subprocesses, called processes, semantic entities, and structured execution flows. |
+| **MES** *(Operational & Shop-Floor Execution)* | Work execution, resource/event tracking, and operational handoffs | Connects high-level enterprise and regional processes to reusable subprocesses, called processes, compensation handlers, semantic entities, and structured execution flows. |
 
 ---
 
 ## 🔮 Forecast & Next Releases (`v5.0` & Learning BPMN)
 
 ### `v5.0` Forecast — Finalized Ontology Knowledge Graph, Nested Subprocess Contents & DMN Logic Integration
-Building directly on `v4.3`–`v4.6.1`'s hierarchical `bpmn:SubProcess`, `bpmn:CallActivity`, interactive Knowledge Graph, hard IRI validation, and production runtime foundation, **`v5.0`** focuses on finalizing the graph visualization alongside deeper hierarchical authoring and decision integration:
+Building directly on `v4.3`–`v4.7`'s hierarchical `bpmn:SubProcess`, `bpmn:CallActivity`, compensation semantics, interactive Knowledge Graph, IRI validation, and production runtime foundation, **`v5.0`** focuses on finalizing the graph visualization alongside deeper hierarchical authoring and decision integration:
 - **Finalized Interactive Ontology Knowledge Graph:** Graduating the Knowledge Graph into its finalized `v5.0` release with refined layout physics, semantic cluster grouping, dependency path tracing, and richer graph analytics.
 - **Authoring Inside Expanded Subprocesses:** Dropping, nesting, and connecting child tasks, events, gateways, and sequence flows directly inside expanded `bpmn:SubProcess` containers while preserving parent-child containment in BPMN DI, the Knowledge Graph, and exported RDF/OWL files.
 - **DMN Decision Logic Integration:** Connecting business rule tasks and decision gateways to decision models/tables so semantic decision logic works alongside BPMN orchestration and OWL individuals.
 - **Hierarchical RDF / OWL Roll-Up & Querying:** Enriching parent-child containment (`ex:hasSubElement` / `ex:hasElement`), subprocess boundary events, and multi-hop `ex:callsProcess` chains for richer semantic reasoning.
 
 ### Future Releases & Ongoing BPMN Learning Path
-- **BPMN Learning & Pattern Library:** Exploring richer BPMN 2.0 constructs—such as message flows, signal/timer/error/escalation events, data associations, and compensation flows—and turning lessons learned into practical starter templates.
+- **BPMN Learning & Pattern Library:** Exploring richer BPMN 2.0 constructs—such as message flows, signal/timer/error/escalation events, data associations, and deeper compensation patterns—and turning lessons learned into practical starter templates.
 - **Richer Knowledge Graph Analytics & SPARQL-Style Filtering:** Expanding graph query filters and semantic dependency tracing across large multi-diagram architectures.
 - **Richer RDF / JSON-LD & DMN Integration:** Expanding semantic export options and structured hooks for decision logic (**DMN**) and execution-oriented workflows.
 
@@ -165,6 +172,7 @@ Building directly on `v4.3`–`v4.6.1`'s hierarchical `bpmn:SubProcess`, `bpmn:C
 
 | Shortcut | Context | Action |
 | :--- | :--- | :--- |
+| **`A`** | Canvas / Global | Open **Append Element** categorized popover |
 | **`Ctrl + S` / `Cmd + S`** | Global | Save Project (writes directly to active file handle or downloads `.proj.json`) |
 | **`Ctrl + Shift + S` / `Cmd + Shift + S`** | Global | **Save Project As...** (choose folder & custom `.proj.json` filename) |
 | **`Ctrl + Enter` / `Cmd + Enter`** | Split XML Editor | Apply manual BPMN 2.0 XML edits to the visual canvas |
@@ -179,20 +187,21 @@ Building directly on `v4.3`–`v4.6.1`'s hierarchical `bpmn:SubProcess`, `bpmn:C
 
 ## 🚀 Quick Start & Offline Usage
 
-**Enterprise Process Ontology Studio (`v4.6.1`)** runs as a self-contained HTML application with an embedded inline vector brand mark, `GPL-3.0-or-later` header/attribution metadata, and a ~61% smaller `bpmn-js@17.11.1` production bundle (`~665 KB`):
+**Enterprise Process Ontology Studio (`v4.7`)** runs as a self-contained HTML application with an embedded inline vector brand mark, `GPL-3.0-or-later` header/attribution metadata, and a ~61% smaller `bpmn-js@17.11.1` production bundle (`~665 KB`):
 
-1. Download the current v4.6.1 HTML build (e.g., `enterprise_process_ontology_studio_v4-6-1.html`) from [**GitHub Releases**](https://github.com/EA-PlayGround/process_modeling/releases) or [**SourceForge Files**](https://sourceforge.net/projects/bpmn-modeling-playground/files/latest/download).
+1. Download the current v4.7 HTML build (`enterprise_process_ontology_studio_v4_7.html`) from [**GitHub Releases**](https://github.com/EA-PlayGround/process_modeling/releases) or [**SourceForge Files**](https://sourceforge.net/projects/bpmn-modeling-playground/files/latest/download).
 2. Open the `.html` file in a modern browser (Chrome, Edge, Firefox, or Safari).
-3. Explore the preloaded **GlobalOrderFulfillment** multi-process sample.
+3. Explore the preloaded **Travel Booking & Cancellation** sample process (including parallel booking and compensation handlers).
 4. Click **Ontology** in the top bar to inspect the live Knowledge Graph alongside Turtle/RDF-XML output, switch to **Split** for two-way XML editing, or inspect **Help → Open Source Licenses & Attributions**.
-5. Use **File → Export OWL / RDF** to download `.ttl` or `.rdf` files, or **Save / Save As** to persist your `.proj.json` project.
+5. Use **File → Export Ontology** to download `.ttl` or `.rdf` files, or **Save / Save As** to persist your `.proj.json` project.
 
 ---
 
 ## Documentation and Reference
 
-- [`enterprise_process_ontology_studio_v4_6_user_guide.md`](enterprise_process_ontology_studio_v4_6_user_guide.md) — User guide, workspace overview, and keyboard shortcuts.
-- [`semantic_mapping_epos_v4_6.md`](semantic_mapping_epos_v4_6.md) — Normative BPMN 2.0 to OWL/RDF mapping and IRI validation rules.
+- [`RELEASE_NOTES_v4.7.md`](RELEASE_NOTES_v4.7.md) — v4.7 GitHub release notes and changelog.
+- [`USER_GUIDE_v4.7.md`](USER_GUIDE_v4.7.md) — User guide, Travel Booking compensation walkthrough, and v4.6.1 fixes.
+- [`SEMANTIC_MAPPING_v4.7.md`](SEMANTIC_MAPPING_v4.7.md) — Normative BPMN 2.0 to OWL/RDF mapping (including compensation events and tasks) and IRI rules.
 - [`LICENSE`](https://github.com/EA-PlayGround/process_modeling/blob/main/LICENSE) & [`THIRD-PARTY-LICENSES.md`](https://github.com/EA-PlayGround/process_modeling/blob/main/THIRD-PARTY-LICENSES.md) — GPL-3.0-or-later terms and third-party attributions.
 - [Archived Versions](./archive/)
 
@@ -219,4 +228,4 @@ The studio application is licensed under the **GNU General Public License v3.0 o
 
 ---
 
-Last updated at 2026-12-18
+Last updated at 2026-12-20
