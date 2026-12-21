@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Enterprise Process Ontology Studio (by Yasen) - v4.7</title>
+  <title>Enterprise Process Ontology Studio (by Yasen) - v4.8</title>
 
   <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -287,7 +287,7 @@
           Enterprise Process Ontology Studio <span class="text-xs font-normal text-slate-500 dark:text-slate-400">(by Yasen)</span>
         </span>
         <span class="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-          v4.7
+          v4.8
         </span>
       </div>
 
@@ -340,9 +340,10 @@
         <div class="studio-dropdown">
           <button type="button" class="dropdown-trigger px-2.5 py-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">View ▾</button>
           <div class="studio-dropdown-menu bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
-            <button type="button" onclick="setViewMode('diagram')" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800">Diagram Canvas</button>
-            <button type="button" onclick="setViewMode('split')" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800">Split XML Editor</button>
-            <button type="button" onclick="setViewMode('ontology')" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800">OWL / RDF Ontology</button>
+            <button type="button" onclick="setViewMode('diagram')" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800">Diagram</button>
+            <button type="button" onclick="setViewMode('xml')" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800">XML Source</button>
+            <button type="button" onclick="setViewMode('split')" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800">Split Diagram/XML</button>
+            <button type="button" onclick="setViewMode('ontology')" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800">Ontology</button>
             <div class="my-1 border-t border-slate-200 dark:border-slate-800"></div>
             <button type="button" onclick="fitCanvas()" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800">Fit Diagram to Viewport</button>
             <button type="button" onclick="toggleTheme()" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800">Toggle Dark / Light Theme</button>
@@ -357,7 +358,8 @@
     <div class="flex items-center gap-1.5 shrink-0">
       <div class="hidden sm:flex items-center bg-slate-100 dark:bg-slate-800 rounded-md p-0.5 text-[11px] font-medium">
         <button id="tab-diagram" type="button" onclick="setViewMode('diagram')" class="px-2.5 py-1 rounded bg-white dark:bg-slate-900 shadow-sm cursor-pointer">Diagram</button>
-        <button id="tab-split" type="button" onclick="setViewMode('split')" class="px-2.5 py-1 rounded hover:bg-white/60 dark:hover:bg-slate-700 cursor-pointer">Split XML</button>
+        <button id="tab-xml" type="button" onclick="setViewMode('xml')" class="px-2.5 py-1 rounded hover:bg-white/60 dark:hover:bg-slate-700 cursor-pointer">XML Source</button>
+        <button id="tab-split" type="button" onclick="setViewMode('split')" class="px-2.5 py-1 rounded hover:bg-white/60 dark:hover:bg-slate-700 cursor-pointer">Split Diagram/XML</button>
         <button id="tab-ontology" type="button" onclick="setViewMode('ontology')" class="px-2.5 py-1 rounded hover:bg-white/60 dark:hover:bg-slate-700 cursor-pointer">Ontology</button>
       </div>
       <button type="button" onclick="saveProjectJSON()" class="px-2 py-1 rounded-md bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-medium cursor-pointer" title="Save Project (.proj.json)">Save</button>
@@ -438,21 +440,27 @@
         </div>
       </div>
 
-      <!-- View: Diagram -->
-      <div id="view-diagram" class="flex-1 min-h-0 relative">
-        <div id="canvas-container"><div id="bpmn-canvas"></div></div>
-      </div>
-
-      <!-- View: Split XML -->
-      <div id="view-split" class="hidden flex-1 min-h-0 flex flex-col">
-        <div class="px-3 py-1.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between text-[11px] text-slate-300">
-          <span>BPMN 2.0 XML Editor (live two-way sync)</span>
-          <button type="button" onclick="applyXmlToCanvas()" class="px-2.5 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-white font-medium cursor-pointer">Apply XML (Ctrl+Enter)</button>
+      <!-- Workspace: Diagram / XML Source / Split Diagram/XML -->
+      <div id="view-diagram-xml-wrap" class="flex-1 min-h-0 flex flex-row overflow-hidden">
+        <!-- View: Diagram -->
+        <div id="view-diagram" class="flex-1 min-w-[180px] min-h-0 relative">
+          <div id="canvas-container"><div id="bpmn-canvas"></div></div>
         </div>
-        <textarea id="bpmn-xml-textarea" class="flex-1 p-3 bg-slate-950 text-sky-200 font-mono text-[11px] leading-relaxed resize-none focus:outline-none" spellcheck="false"></textarea>
+
+        <!-- Optional splitter for Split Diagram/XML -->
+        <div id="splitter-diagram-xml" class="hidden studio-splitter bg-slate-300 dark:bg-slate-700 hover:bg-sky-500" title="Drag to resize Diagram and XML Source panes"></div>
+
+        <!-- View: XML Source -->
+        <div id="view-xml" class="hidden flex-1 min-w-0 min-h-0 flex flex-col">
+          <div class="px-3 py-1.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between text-[11px] text-slate-300">
+            <span>BPMN 2.0 XML Editor (live two-way sync)</span>
+            <button type="button" onclick="applyXmlToCanvas()" class="px-2.5 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-white font-medium cursor-pointer">Apply XML (Ctrl+Enter)</button>
+          </div>
+          <textarea id="bpmn-xml-textarea" class="flex-1 p-3 bg-slate-950 text-sky-200 font-mono text-[11px] leading-relaxed resize-none focus:outline-none" spellcheck="false"></textarea>
+        </div>
       </div>
 
-      <!-- View: Ontology (OWL / RDF Turtle) -->
+      <!-- View: Ontology (OWL / RDF Turtle + Process Graph Visualization) -->
       <div id="view-ontology" class="hidden flex-1 min-h-0 flex flex-col">
         <div class="px-3 py-1.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between text-[11px] text-slate-300">
           <div class="flex items-center gap-2">
@@ -467,11 +475,31 @@
             </select>
           </div>
           <div class="flex items-center gap-1.5">
+            <button type="button" onclick="renderProcessGraph()" class="px-2 py-0.5 rounded border border-sky-600 text-sky-300 hover:bg-sky-900/40 cursor-pointer">↻ Refresh Graph</button>
             <button type="button" onclick="copyOntology()" class="px-2 py-0.5 rounded border border-slate-700 hover:bg-slate-800 cursor-pointer">Copy</button>
             <button type="button" onclick="exportOntologyFile(document.getElementById('ontology-format-select').value)" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">Download</button>
           </div>
         </div>
-        <pre id="ontology-output" class="flex-1 p-3 bg-slate-950 text-emerald-300 font-mono text-[11px] leading-relaxed overflow-auto"></pre>
+        <div id="ontology-split-container" class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
+          <!-- Interactive Process Graph Visualization (v4.8) -->
+          <div id="ontology-graph-pane" class="relative min-h-[260px] min-w-[180px] bg-slate-950 overflow-hidden flex flex-col" style="flex: 0 0 50%;">
+            <div class="px-2.5 py-1 bg-slate-900/80 border-b border-slate-800 text-[10px] text-slate-400 flex items-center justify-between gap-2">
+              <span class="font-semibold text-sky-400 shrink-0">Process Ontology Graph (SVG)</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="zoomProcessGraph(1.2)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold cursor-pointer" title="Zoom In">＋</button>
+                <button type="button" onclick="zoomProcessGraph(0.8)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold cursor-pointer" title="Zoom Out">－</button>
+                <button type="button" onclick="resetProcessGraphZoom()" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[9px] cursor-pointer" title="Reset Zoom">Reset</button>
+                <span id="process-graph-zoom-label" class="font-mono text-[9px] text-slate-400 w-9 text-right">100%</span>
+              </div>
+              <span class="hidden xl:inline text-[9px] truncate">Scroll to zoom · Drag canvas to pan · Drag node/flow to move · Arrows to nudge</span>
+            </div>
+            <svg id="process-graph-svg" tabindex="0" class="w-full flex-1 bg-slate-950 focus:outline-none cursor-grab active:cursor-grabbing select-none"></svg>
+          </div>
+          <!-- Adjustable Middle Vertical Splitter -->
+          <div id="splitter-ontology" class="studio-splitter bg-slate-800 hover:bg-sky-500" title="Drag to resize Graph and Ontology panes"></div>
+          <!-- Turtle / RDF Output -->
+          <pre id="ontology-output" class="flex-1 min-w-[180px] p-3 bg-slate-950 text-emerald-300 font-mono text-[11px] leading-relaxed overflow-auto m-0"></pre>
+        </div>
       </div>
     </section>
 
@@ -520,6 +548,18 @@
         <div id="insp-call-activity-box" class="hidden p-2 rounded border border-sky-500/30 bg-sky-500/10 space-y-1">
           <label class="block text-[10px] font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">ex:callsProcess Target</label>
           <select id="insp-call-target" onchange="updateCallActivityTarget(this.value)" class="w-full px-2 py-1 rounded bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-[11px]"></select>
+        </div>
+
+        <!-- Default Flow Toggle for SequenceFlow (v4.8) -->
+        <div id="insp-default-flow-box" class="hidden p-2.5 rounded-lg border border-sky-500/40 bg-sky-500/10 space-y-1.5">
+          <div class="font-semibold text-sky-700 dark:text-sky-300 text-[11px]">⤤ Sequence Flow Semantics (v4.8)</div>
+          <label class="flex items-center gap-2 text-[11px] cursor-pointer">
+            <input id="insp-is-default-flow" type="checkbox" onchange="toggleIsDefaultFlow(this.checked)" class="rounded" />
+            <span>Mark as <strong>Default Flow</strong> (<code>ex:isDefaultFlow "true"</code>)</span>
+          </label>
+          <div id="insp-default-flow-note" class="text-[10px] text-slate-500 dark:text-slate-400">
+            When unchecked, <code>ex:isDefaultFlow</code> is omitted from the ontology.
+          </div>
         </div>
 
         <!-- Compensation Toggle & Target (v4.7) -->
@@ -578,7 +618,7 @@
   <div id="help-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
     <div class="w-full max-w-xl rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
       <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <h3 class="text-sm font-bold">Enterprise Process Ontology Studio v4.7 Guide</h3>
+        <h3 class="text-sm font-bold">Enterprise Process Ontology Studio v4.8 Guide</h3>
         <button type="button" onclick="closeHelpModal()" class="text-slate-400 hover:text-slate-200 text-lg cursor-pointer">&times;</button>
       </div>
       <div class="p-4 space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
@@ -806,7 +846,7 @@
      * 2. PROJECT STATE (Project -> Groups -> Processes)
      * ===================================================================== */
     let projectState = {
-      version: '4.7',
+      version: '4.8',
       name: 'TravelBookingSample',
       baseIri: 'http://example.org/eka/process#',
       groups: [
@@ -851,6 +891,27 @@
       return String(str || '').trim().replace(/[^A-Za-z0-9_]+/g, '_').replace(/^_+|_+$/g, '') || 'Element';
     }
 
+    function canSourceHaveDefaultFlow(srcBo) {
+      if (!srcBo) return false;
+      const t = srcBo.$type || '';
+      if (['bpmn:InclusiveGateway', 'bpmn:ExclusiveGateway', 'bpmn:ComplexGateway'].includes(t)) {
+        return true;
+      }
+      // Standard BPMN 2.0: Activities (Tasks, SubProcess, CallActivity, Transaction) can also have a default flow
+      if (t.includes('Task') || ['bpmn:SubProcess', 'bpmn:CallActivity', 'bpmn:Transaction'].includes(t)) {
+        return true;
+      }
+      return false;
+    }
+
+    function isSequenceFlowDefault(el) {
+      const bo = el?.businessObject;
+      if (!bo || bo.$type !== 'bpmn:SequenceFlow') return false;
+      const src = bo.sourceRef;
+      if (!src || !src.default) return false;
+      return src.default.id === bo.id;
+    }
+
     function getElementOwlInfo(el) {
       const bo = el?.businessObject;
       if (!bo) return { owlClass: 'ex:FlowNode', role: '' };
@@ -864,11 +925,12 @@
       if (t.includes('Task') && bo.isForCompensation) return { owlClass: 'ex:CompensationTask', role: 'compensatesActivity' };
       if (t === 'bpmn:SubProcess') return { owlClass: 'ex:SubProcess', role: '' };
       if (t === 'bpmn:CallActivity') return { owlClass: 'ex:CallActivity', role: 'callsProcess' };
+      if (t === 'bpmn:InclusiveGateway') return { owlClass: 'ex:InclusiveGateway', role: '' };
       if (t.includes('Task')) return { owlClass: 'ex:Activity', role: '' };
       if (t.includes('Event')) return { owlClass: 'ex:Event', role: '' };
       if (t.includes('Gateway')) return { owlClass: 'ex:Gateway', role: '' };
       if (t === 'bpmn:TextAnnotation') return { owlClass: 'ex:TextAnnotation', role: '' };
-      if (t === 'bpmn:SequenceFlow') return { owlClass: 'ex:SequenceFlow', role: '' };
+      if (t === 'bpmn:SequenceFlow') return { owlClass: 'ex:SequenceFlow', role: isSequenceFlowDefault(el) ? 'isDefaultFlow' : '' };
       if (t === 'bpmn:Participant') return { owlClass: 'ex:Participant', role: '' };
       if (t === 'bpmn:Lane') return { owlClass: 'ex:Lane', role: '' };
       return { owlClass: 'ex:FlowNode', role: '' };
@@ -1036,7 +1098,7 @@
         fitCanvas();
         refreshModelTree();
         validateAllIris();
-        if (!document.getElementById('view-split').classList.contains('hidden')) {
+        if (!document.getElementById('view-xml').classList.contains('hidden')) {
           document.getElementById('bpmn-xml-textarea').value = proc.xml;
         }
         if (!document.getElementById('view-ontology').classList.contains('hidden')) {
@@ -1231,9 +1293,71 @@
         compBox.classList.add('hidden');
       }
 
+      // Default Flow box for SequenceFlow (v4.8)
+      const defFlowBox = document.getElementById('insp-default-flow-box');
+      if (bo.$type === 'bpmn:SequenceFlow') {
+        const srcBo = bo.sourceRef;
+        const canHaveDefault = canSourceHaveDefaultFlow(srcBo);
+        const currentDef = srcBo && srcBo.default ? srcBo.default : null;
+        const isCurrentDef = Boolean(currentDef && currentDef.id === bo.id);
+        defFlowBox.classList.remove('hidden');
+        const cb = document.getElementById('insp-is-default-flow');
+        cb.checked = isCurrentDef;
+        cb.disabled = !canHaveDefault;
+        if (!canHaveDefault) {
+          document.getElementById('insp-default-flow-note').innerHTML =
+            'Default flow applies to outgoing flows from <strong>Inclusive / Exclusive / Complex Gateways</strong> or <strong>Activities</strong> (BPMN 2.0).';
+        } else if (currentDef && !isCurrentDef) {
+          document.getElementById('insp-default-flow-note').innerHTML =
+            `Current default flow is <code>${currentDef.id}</code>. Checking this will transfer default to <code>${bo.id}</code> and clear <code>${currentDef.id}</code>.`;
+        } else {
+          document.getElementById('insp-default-flow-note').innerHTML =
+            'When unchecked, <code>ex:isDefaultFlow</code> is omitted from the ontology (no <code>false</code> triple stored).';
+        }
+      } else {
+        defFlowBox.classList.add('hidden');
+      }
+
       const docs = bo.documentation || [];
       document.getElementById('insp-doc').value = docs[0]?.text || '';
       refreshModelTree();
+    }
+
+    function toggleIsDefaultFlow(checked) {
+      if (!selectedElement || !bpmnModeler) return;
+      const bo = selectedElement.businessObject;
+      if (!bo || bo.$type !== 'bpmn:SequenceFlow' || !bo.sourceRef) return;
+
+      // Rule 1 (Standard BPMN 2.0): Inclusive, Exclusive, Complex Gateways & Activities
+      if (!canSourceHaveDefaultFlow(bo.sourceRef)) {
+        showToast('Validation: Default Flow applies only to Inclusive/Exclusive/Complex Gateways or Activities.');
+        inspectElement(selectedElement);
+        return;
+      }
+
+      const sourceEl = bpmnModeler.get('elementRegistry').get(bo.sourceRef.id);
+      if (!sourceEl) return;
+      const modeling = bpmnModeler.get('modeling');
+      const prevDefault = bo.sourceRef.default || null;
+
+      if (checked) {
+        // Rule 2: At most one Default Flow per Inclusive Gateway -> transfer & auto-clear previous default
+        modeling.updateProperties(sourceEl, { default: bo });
+        if (prevDefault && prevDefault.id !== bo.id) {
+          showToast(`Transferred Default Flow: ${bo.id} is now default (${prevDefault.id} cleared).`);
+        } else {
+          showToast('Marked as Default Flow (ex:isDefaultFlow = true)');
+        }
+      } else if (prevDefault && prevDefault.id === bo.id) {
+        modeling.updateProperties(sourceEl, { default: undefined });
+        showToast('Cleared Default Flow property');
+      }
+
+      inspectElement(selectedElement);
+      refreshModelTree();
+      if (!document.getElementById('view-ontology').classList.contains('hidden')) {
+        refreshOntologyView();
+      }
     }
 
     function updateSelectedElementName(val) {
@@ -1447,7 +1571,7 @@
         `@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .`,
         `@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .`,
         ``,
-        `# ---- Core EPOS v4.7 Schema ----`,
+        `# ---- Core EPOS v4.8 Schema ----`,
         `ex:Project a owl:Class .`,
         `ex:Group a owl:Class .`,
         `ex:Process a owl:Class .`,
@@ -1461,6 +1585,9 @@
         `ex:CompensationThrowEvent a owl:Class ; rdfs:subClassOf ex:CompensationEvent .`,
         `ex:CompensationEndEvent a owl:Class ; rdfs:subClassOf ex:CompensationEvent .`,
         `ex:Gateway a owl:Class .`,
+        `ex:InclusiveGateway a owl:Class ; rdfs:subClassOf ex:Gateway .`,
+        `ex:SequenceFlow a owl:Class .`,
+        `ex:isDefaultFlow a owl:DatatypeProperty ; rdfs:domain ex:SequenceFlow ; rdfs:range xsd:boolean .`,
         `ex:TextAnnotation a owl:Class .`,
         `ex:hasCompensationHandler a owl:ObjectProperty ; rdfs:domain ex:Activity ; rdfs:range ex:CompensationTask .`,
         `ex:compensatesActivity a owl:ObjectProperty ; rdfs:domain ex:CompensationTask ; rdfs:range ex:Activity .`,
@@ -1502,16 +1629,405 @@
             if (bo.isForCompensation) {
               lines.push(`${iri} ex:isForCompensation "true"^^xsd:boolean .`);
             }
+            if (isSequenceFlowDefault(el)) {
+              lines.push(`${iri} ex:isDefaultFlow "true"^^xsd:boolean .`);
+            }
           });
       }
       return lines.join('\n');
+    }
+
+    let processGraphBaseBox = null;
+    let processGraphZoom = 1.0;
+    let processGraphPan = { x: 0, y: 0 };
+    const processGraphOffsets = new Map(); // elementId -> { dx, dy }
+    let processGraphActiveNodeId = null;
+    let processGraphActiveFlowId = null;
+    let processGraphDragState = null;
+    let processGraphEventsBound = false;
+
+    function getGraphNodeOffset(id) {
+      return processGraphOffsets.get(id) || { dx: 0, dy: 0 };
+    }
+
+    function applyProcessGraphViewBox() {
+      const svg = document.getElementById('process-graph-svg');
+      if (!svg || !processGraphBaseBox) return;
+      const b = processGraphBaseBox;
+      const cx = b.x + b.w / 2 + processGraphPan.x;
+      const cy = b.y + b.h / 2 + processGraphPan.y;
+      const w = b.w / processGraphZoom;
+      const h = b.h / processGraphZoom;
+      svg.setAttribute('viewBox', `${cx - w / 2} ${cy - h / 2} ${w} ${h}`);
+      const lbl = document.getElementById('process-graph-zoom-label');
+      if (lbl) lbl.textContent = `${Math.round(processGraphZoom * 100)}%`;
+    }
+
+    function zoomProcessGraph(factor) {
+      processGraphZoom = Math.min(4.0, Math.max(0.35, processGraphZoom * factor));
+      applyProcessGraphViewBox();
+    }
+
+    function resetProcessGraphZoom() {
+      processGraphZoom = 1.0;
+      processGraphPan = { x: 0, y: 0 };
+      processGraphOffsets.clear();
+      processGraphActiveNodeId = null;
+      processGraphActiveFlowId = null;
+      renderProcessGraph();
+    }
+
+    function clientToGraphSvgPoint(svg, clientX, clientY) {
+      const rect = svg.getBoundingClientRect();
+      const vb = svg.viewBox.baseVal;
+      if (!rect.width || !rect.height || !vb || !vb.width || !vb.height) {
+        return { x: clientX, y: clientY };
+      }
+      return {
+        x: vb.x + ((clientX - rect.left) / rect.width) * vb.width,
+        y: vb.y + ((clientY - rect.top) / rect.height) * vb.height
+      };
+    }
+
+    function nudgeProcessGraphElement(elId, dx, dy) {
+      if (!elId || !bpmnModeler) return;
+      const el = bpmnModeler.get('elementRegistry').get(elId);
+      if (!el) return;
+      const cur = getGraphNodeOffset(elId);
+      processGraphOffsets.set(elId, { dx: cur.dx + dx, dy: cur.dy + dy });
+      renderProcessGraph();
+    }
+
+    function bindProcessGraphInteractions(svg) {
+      if (processGraphEventsBound || !svg) return;
+      processGraphEventsBound = true;
+
+      svg.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        svg.focus({ preventScroll: true });
+        const pt = clientToGraphSvgPoint(svg, e.clientX, e.clientY);
+        const target = e.target.closest('[data-graph-node-id], [data-graph-flow-id]');
+
+        if (target && target.dataset.graphNodeId) {
+          const nodeId = target.dataset.graphNodeId;
+          processGraphActiveNodeId = nodeId;
+          processGraphActiveFlowId = null;
+          processGraphDragState = {
+            mode: 'node',
+            id: nodeId,
+            startPt: pt,
+            moved: false
+          };
+          svg.setPointerCapture?.(e.pointerId);
+          e.stopPropagation();
+        } else if (target && target.dataset.graphFlowId) {
+          const flowId = target.dataset.graphFlowId;
+          processGraphActiveFlowId = flowId;
+          processGraphActiveNodeId = null;
+          processGraphDragState = {
+            mode: 'flow',
+            id: flowId,
+            startPt: pt,
+            moved: false
+          };
+          svg.setPointerCapture?.(e.pointerId);
+          e.stopPropagation();
+        } else {
+          processGraphDragState = {
+            mode: 'pan',
+            startPt: pt,
+            origPan: { ...processGraphPan },
+            moved: false
+          };
+          svg.setPointerCapture?.(e.pointerId);
+        }
+      });
+
+      svg.addEventListener('pointermove', (e) => {
+        if (!processGraphDragState) return;
+        const pt = clientToGraphSvgPoint(svg, e.clientX, e.clientY);
+        const dx = pt.x - processGraphDragState.startPt.x;
+        const dy = pt.y - processGraphDragState.startPt.y;
+        if (Math.hypot(dx, dy) > 2) processGraphDragState.moved = true;
+
+        if (processGraphDragState.mode === 'pan') {
+          processGraphPan.x = processGraphDragState.origPan.x - dx;
+          processGraphPan.y = processGraphDragState.origPan.y - dy;
+          applyProcessGraphViewBox();
+        } else if (processGraphDragState.mode === 'node') {
+          const id = processGraphDragState.id;
+          const base = processGraphDragState.baseOffset || getGraphNodeOffset(id);
+          processGraphDragState.baseOffset = base;
+          processGraphOffsets.set(id, { dx: base.dx + dx, dy: base.dy + dy });
+          renderProcessGraph();
+        } else if (processGraphDragState.mode === 'flow') {
+          const flowId = processGraphDragState.id;
+          const flowEl = bpmnModeler?.get('elementRegistry')?.get(flowId);
+          const srcId = flowEl?.businessObject?.sourceRef?.id;
+          const tgtId = flowEl?.businessObject?.targetRef?.id;
+          const baseSrc = processGraphDragState.baseSrc || getGraphNodeOffset(srcId);
+          const baseTgt = processGraphDragState.baseTgt || getGraphNodeOffset(tgtId);
+          processGraphDragState.baseSrc = baseSrc;
+          processGraphDragState.baseTgt = baseTgt;
+          if (srcId) processGraphOffsets.set(srcId, { dx: baseSrc.dx + dx, dy: baseSrc.dy + dy });
+          if (tgtId && tgtId !== srcId) processGraphOffsets.set(tgtId, { dx: baseTgt.dx + dx, dy: baseTgt.dy + dy });
+          renderProcessGraph();
+        }
+      });
+
+      const finishDrag = (e) => {
+        if (!processGraphDragState) return;
+        const state = processGraphDragState;
+        processGraphDragState = null;
+        try { svg.releasePointerCapture?.(e.pointerId); } catch (_) {}
+
+        if (!state.moved && bpmnModeler) {
+          const el = bpmnModeler.get('elementRegistry').get(state.id);
+          if (el) {
+            bpmnModeler.get('selection').select(el);
+            inspectElement(el);
+          }
+        }
+      };
+
+      svg.addEventListener('pointerup', finishDrag);
+      svg.addEventListener('pointercancel', finishDrag);
+
+      svg.addEventListener('wheel', (e) => {
+        if (!processGraphBaseBox) return;
+        e.preventDefault();
+        e.stopPropagation();
+        svg.focus({ preventScroll: true });
+
+        const rect = svg.getBoundingClientRect();
+        const prevZoom = processGraphZoom;
+        const zoomFactor = e.deltaY < 0 ? 1.12 : (1 / 1.12);
+        const nextZoom = Math.min(4.0, Math.max(0.35, prevZoom * zoomFactor));
+        if (nextZoom === prevZoom) return;
+
+        // Zoom anchored around cursor position in SVG base coordinates
+        if (rect.width > 0 && rect.height > 0) {
+          const b = processGraphBaseBox;
+          const prevW = b.w / prevZoom;
+          const prevH = b.h / prevZoom;
+          const prevCx = b.x + b.w / 2 + processGraphPan.x;
+          const prevCy = b.y + b.h / 2 + processGraphPan.y;
+          const prevMinX = prevCx - prevW / 2;
+          const prevMinY = prevCy - prevH / 2;
+
+          const relX = (e.clientX - rect.left) / rect.width;
+          const relY = (e.clientY - rect.top) / rect.height;
+          const anchorX = prevMinX + relX * prevW;
+          const anchorY = prevMinY + relY * prevH;
+
+          const nextW = b.w / nextZoom;
+          const nextH = b.h / nextZoom;
+          const nextMinX = anchorX - relX * nextW;
+          const nextMinY = anchorY - relY * nextH;
+
+          processGraphPan.x = (nextMinX + nextW / 2) - (b.x + b.w / 2);
+          processGraphPan.y = (nextMinY + nextH / 2) - (b.y + b.h / 2);
+        }
+
+        processGraphZoom = nextZoom;
+        applyProcessGraphViewBox();
+      }, { passive: false });
+
+      svg.addEventListener('keydown', (e) => {
+        const step = e.shiftKey ? 30 : 12;
+        let dx = 0, dy = 0;
+        if (e.key === 'ArrowLeft') dx = -step;
+        else if (e.key === 'ArrowRight') dx = step;
+        else if (e.key === 'ArrowUp') dy = -step;
+        else if (e.key === 'ArrowDown') dy = step;
+        else return;
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (processGraphActiveNodeId) {
+          nudgeProcessGraphElement(processGraphActiveNodeId, dx, dy);
+        } else if (processGraphActiveFlowId && bpmnModeler) {
+          const flowEl = bpmnModeler.get('elementRegistry').get(processGraphActiveFlowId);
+          const srcId = flowEl?.businessObject?.sourceRef?.id;
+          const tgtId = flowEl?.businessObject?.targetRef?.id;
+          if (srcId) {
+            const cur = getGraphNodeOffset(srcId);
+            processGraphOffsets.set(srcId, { dx: cur.dx + dx, dy: cur.dy + dy });
+          }
+          if (tgtId && tgtId !== srcId) {
+            const cur = getGraphNodeOffset(tgtId);
+            processGraphOffsets.set(tgtId, { dx: cur.dx + dx, dy: cur.dy + dy });
+          }
+          renderProcessGraph();
+        } else {
+          processGraphPan.x -= dx;
+          processGraphPan.y -= dy;
+          applyProcessGraphViewBox();
+        }
+      });
+    }
+
+    function renderProcessGraph() {
+      const svg = document.getElementById('process-graph-svg');
+      if (!svg || !bpmnModeler) return;
+      bindProcessGraphInteractions(svg);
+      const ns = 'http://www.w3.org/2000/svg';
+      svg.innerHTML = '';
+
+      const defs = document.createElementNS(ns, 'defs');
+      const addMarker = (id, color) => {
+        const m = document.createElementNS(ns, 'marker');
+        m.setAttribute('id', id);
+        m.setAttribute('viewBox', '0 0 10 10');
+        m.setAttribute('refX', '9');
+        m.setAttribute('refY', '5');
+        m.setAttribute('markerWidth', '6');
+        m.setAttribute('markerHeight', '6');
+        m.setAttribute('orient', 'auto-start-reverse');
+        const p = document.createElementNS(ns, 'path');
+        p.setAttribute('d', 'M 0 0 L 10 5 L 0 10 z');
+        p.setAttribute('fill', color);
+        m.appendChild(p);
+        defs.appendChild(m);
+      };
+      addMarker('pg-arrow', '#64748b');
+      addMarker('pg-arrow-default', '#f59e0b');
+      svg.appendChild(defs);
+
+      const registry = bpmnModeler.get('elementRegistry').getAll();
+      const nodes = registry.filter(el =>
+        el.type !== 'bpmn:Process' &&
+        el.type !== 'label' &&
+        el.type !== 'bpmn:SequenceFlow' &&
+        el.type !== 'bpmn:Association' &&
+        typeof el.x === 'number'
+      );
+      const flows = registry.filter(el => el.type === 'bpmn:SequenceFlow');
+
+      if (nodes.length === 0) return;
+
+      const minX = Math.min(...nodes.map(n => n.x)) - 80;
+      const minY = Math.min(...nodes.map(n => n.y)) - 80;
+      const maxX = Math.max(...nodes.map(n => n.x + (n.width || 40))) + 80;
+      const maxY = Math.max(...nodes.map(n => n.y + (n.height || 40))) + 80;
+      processGraphBaseBox = { x: minX, y: minY, w: Math.max(300, maxX - minX), h: Math.max(200, maxY - minY) };
+      applyProcessGraphViewBox();
+
+      const nodeCenter = (el) => {
+        const off = getGraphNodeOffset(el.id);
+        return {
+          x: el.x + (el.width || 36) / 2 + off.dx,
+          y: el.y + (el.height || 36) / 2 + off.dy
+        };
+      };
+      const nodeMap = new Map(nodes.map(n => [n.id, n]));
+
+      flows.forEach(fl => {
+        const srcEl = nodeMap.get(fl.businessObject?.sourceRef?.id);
+        const tgtEl = nodeMap.get(fl.businessObject?.targetRef?.id);
+        if (!srcEl || !tgtEl) return;
+        const a = nodeCenter(srcEl);
+        const b = nodeCenter(tgtEl);
+        const isDef = isSequenceFlowDefault(fl);
+        const isSelectedFlow = processGraphActiveFlowId === fl.id;
+
+        const fg = document.createElementNS(ns, 'g');
+        fg.setAttribute('data-graph-flow-id', fl.id);
+        fg.style.cursor = 'move';
+
+        // Invisible wider hit area for easier dragging
+        const hit = document.createElementNS(ns, 'line');
+        hit.setAttribute('x1', a.x);
+        hit.setAttribute('y1', a.y);
+        hit.setAttribute('x2', b.x);
+        hit.setAttribute('y2', b.y);
+        hit.setAttribute('stroke', 'transparent');
+        hit.setAttribute('stroke-width', '12');
+        fg.appendChild(hit);
+
+        const line = document.createElementNS(ns, 'line');
+        line.setAttribute('x1', a.x);
+        line.setAttribute('y1', a.y);
+        line.setAttribute('x2', b.x);
+        line.setAttribute('y2', b.y);
+        line.setAttribute('stroke', isSelectedFlow ? '#38bdf8' : (isDef ? '#f59e0b' : '#64748b'));
+        line.setAttribute('stroke-width', isSelectedFlow ? '3' : (isDef ? '2.5' : '1.5'));
+        if (isDef) line.setAttribute('stroke-dasharray', '6 3');
+        line.setAttribute('marker-end', isDef ? 'url(#pg-arrow-default)' : 'url(#pg-arrow)');
+        fg.appendChild(line);
+
+        if (isDef) {
+          const lbl = document.createElementNS(ns, 'text');
+          lbl.setAttribute('x', (a.x + b.x) / 2);
+          lbl.setAttribute('y', (a.y + b.y) / 2 - 6);
+          lbl.setAttribute('fill', '#fbbf24');
+          lbl.setAttribute('font-size', '9');
+          lbl.setAttribute('text-anchor', 'middle');
+          lbl.setAttribute('font-family', 'Inter, sans-serif');
+          lbl.textContent = 'isDefaultFlow';
+          fg.appendChild(lbl);
+        }
+
+        svg.appendChild(fg);
+      });
+
+      nodes.forEach(n => {
+        const c = nodeCenter(n);
+        const info = getElementOwlInfo(n);
+        const bo = n.businessObject || {};
+        const label = (bo.$type === 'bpmn:TextAnnotation' ? bo.text : bo.name) || bo.id;
+        const isActiveNode = processGraphActiveNodeId === n.id;
+        let fill = '#0ea5e9';
+        if (info.owlClass === 'ex:InclusiveGateway') fill = '#8b5cf6';
+        else if (info.owlClass.includes('Gateway')) fill = '#a855f7';
+        else if (info.owlClass.includes('Compensation')) fill = '#f59e0b';
+        else if (info.owlClass.includes('Event')) fill = '#10b981';
+
+        const g = document.createElementNS(ns, 'g');
+        g.setAttribute('data-graph-node-id', n.id);
+        g.style.cursor = 'move';
+
+        const circ = document.createElementNS(ns, 'circle');
+        circ.setAttribute('cx', c.x);
+        circ.setAttribute('cy', c.y);
+        circ.setAttribute('r', info.owlClass.includes('Event') ? '14' : '20');
+        circ.setAttribute('fill', fill);
+        circ.setAttribute('fill-opacity', isActiveNode ? '0.38' : '0.22');
+        circ.setAttribute('stroke', isActiveNode ? '#38bdf8' : fill);
+        circ.setAttribute('stroke-width', isActiveNode ? '3' : '2');
+        g.appendChild(circ);
+
+        const text = document.createElementNS(ns, 'text');
+        text.setAttribute('x', c.x);
+        text.setAttribute('y', c.y + 32);
+        text.setAttribute('fill', isActiveNode ? '#38bdf8' : '#e2e8f0');
+        text.setAttribute('font-size', '10');
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('font-family', 'Inter, sans-serif');
+        text.textContent = String(label).slice(0, 22);
+        g.appendChild(text);
+
+        const cls = document.createElementNS(ns, 'text');
+        cls.setAttribute('x', c.x);
+        cls.setAttribute('y', c.y + 3);
+        cls.setAttribute('fill', '#f8fafc');
+        cls.setAttribute('font-size', '8');
+        cls.setAttribute('text-anchor', 'middle');
+        cls.setAttribute('font-family', 'monospace');
+        cls.textContent = info.owlClass.replace('ex:', '').slice(0, 6);
+        g.appendChild(cls);
+
+        svg.appendChild(g);
+      });
     }
 
     function refreshOntologyView() {
       const scope = document.getElementById('ontology-scope-select').value;
       const fmt = document.getElementById('ontology-format-select').value;
       const ttl = buildOntologyTurtle(scope);
-      document.getElementById('ontology-output').textContent = fmt === 'ttl' ? ttl : `<!-- RDF/XML serialization preview (export .ttl for full Turtle) -->\n<rdf:RDF xmlns:ex="${projectState.baseIri}">\n  <!-- Project: ${projectState.name} (v4.7) -->\n</rdf:RDF>`;
+      document.getElementById('ontology-output').textContent = fmt === 'ttl' ? ttl : `<!-- RDF/XML serialization preview (export .ttl for full Turtle) -->\n<rdf:RDF xmlns:ex="${projectState.baseIri}">\n  <!-- Project: ${projectState.name} (v4.8) -->\n</rdf:RDF>`;
+      renderProcessGraph();
     }
 
     function copyOntology() {
@@ -1523,14 +2039,48 @@
      * 7. VIEW SWITCHING, IMPORT/EXPORT & MENUS
      * ===================================================================== */
     function setViewMode(mode) {
-      document.getElementById('view-diagram').classList.toggle('hidden', mode !== 'diagram');
-      document.getElementById('view-split').classList.toggle('hidden', mode !== 'split');
-      document.getElementById('view-ontology').classList.toggle('hidden', mode !== 'ontology');
+      const wrap = document.getElementById('view-diagram-xml-wrap');
+      const vDiagram = document.getElementById('view-diagram');
+      const vXml = document.getElementById('view-xml');
+      const vSplitter = document.getElementById('splitter-diagram-xml');
+      const vOnt = document.getElementById('view-ontology');
+
+      const showDiagram = (mode === 'diagram' || mode === 'split');
+      const showXml = (mode === 'xml' || mode === 'split');
+      const showOnt = (mode === 'ontology');
+
+      wrap.classList.toggle('hidden', showOnt);
+      vDiagram.classList.toggle('hidden', !showDiagram);
+      vXml.classList.toggle('hidden', !showXml);
+      vSplitter.classList.toggle('hidden', mode !== 'split');
+      vOnt.classList.toggle('hidden', !showOnt);
+
+      // Update active tab button highlight
+      const activeCls = 'px-2.5 py-1 rounded bg-white dark:bg-slate-900 shadow-sm cursor-pointer';
+      const inactiveCls = 'px-2.5 py-1 rounded hover:bg-white/60 dark:hover:bg-slate-700 cursor-pointer';
+      ['diagram', 'xml', 'split', 'ontology'].forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        if (btn) btn.className = (t === mode) ? activeCls : inactiveCls;
+      });
+
       if (mode === 'split') {
+        vDiagram.style.flex = '0 0 50%';
+        vXml.style.flex = '1 1 0%';
+      } else {
+        vDiagram.style.flex = '1 1 0%';
+        vXml.style.flex = '1 1 0%';
+      }
+
+      if (showXml) {
         saveCurrentXmlToState().then(() => {
-          document.getElementById('bpmn-xml-textarea').value = getActiveProcess().xml;
+          const proc = getActiveProcess();
+          if (proc) document.getElementById('bpmn-xml-textarea').value = proc.xml;
         });
-      } else if (mode === 'ontology') {
+      }
+      if (showDiagram && bpmnModeler) {
+        setTimeout(() => { try { bpmnModeler.get('canvas').resized(); fitCanvas(); } catch (_) {} }, 30);
+      }
+      if (showOnt) {
         refreshOntologyView();
       }
     }
@@ -1554,7 +2104,7 @@
     async function saveProjectJSON() {
       await saveCurrentXmlToState();
       downloadFile(`${sanitizeToken(projectState.name)}.proj.json`, JSON.stringify(projectState, null, 2), 'application/json');
-      showToast('Saved project JSON (v4.7)');
+      showToast('Saved project JSON (v4.8)');
     }
     async function exportActiveBPMN() {
       await saveCurrentXmlToState();
@@ -1568,7 +2118,7 @@
     }
     function exportOntologyFile(fmt) {
       const ttl = buildOntologyTurtle('project');
-      downloadFile(`${sanitizeToken(projectState.name)}_v4_7.${fmt}`, ttl, 'text/turtle');
+      downloadFile(`${sanitizeToken(projectState.name)}_v4_8.${fmt}`, ttl, 'text/turtle');
     }
     async function newProject() {
       if (!confirm('Clear the current project completely and start a new empty project?')) return;
@@ -1581,7 +2131,7 @@
       const grpId = 'grp_' + Date.now();
       const procId = 'proc_' + Date.now();
       projectState = {
-        version: '4.7',
+        version: '4.8',
         name: 'UntitledProject',
         baseIri: 'http://example.org/eka/process#',
         groups: [
@@ -1756,7 +2306,7 @@
           }
 
           projectState = {
-            version: '4.7',
+            version: '4.8',
             name: parsed.name || parsed.projectName || file.name.replace(/\.proj\.json$|\.json$/i, ''),
             baseIri: parsed.baseIri || 'http://example.org/eka/process#',
             groups: parsed.groups,
@@ -1795,6 +2345,64 @@
         else if (e.key.toLowerCase() === 'a' && !e.ctrlKey && !e.metaKey) { openAppendPopover(); }
         else if (e.key === 'Escape') { closeAppendPopover(); closeHelpModal(); }
       });
+
+      // Adjustable vertical splitter for Ontology Graph / Turtle panes
+      const ontSplitter = document.getElementById('splitter-ontology');
+      const ontContainer = document.getElementById('ontology-split-container');
+      const ontGraphPane = document.getElementById('ontology-graph-pane');
+      if (ontSplitter && ontContainer && ontGraphPane) {
+        let draggingOnt = false;
+        ontSplitter.addEventListener('pointerdown', (e) => {
+          draggingOnt = true;
+          ontSplitter.classList.add('dragging');
+          ontSplitter.setPointerCapture?.(e.pointerId);
+          e.preventDefault();
+        });
+        window.addEventListener('pointermove', (e) => {
+          if (!draggingOnt) return;
+          const rect = ontContainer.getBoundingClientRect();
+          if (!rect.width) return;
+          const pct = Math.min(82, Math.max(18, ((e.clientX - rect.left) / rect.width) * 100));
+          ontGraphPane.style.flex = `0 0 ${pct}%`;
+        });
+        window.addEventListener('pointerup', () => {
+          if (!draggingOnt) return;
+          draggingOnt = false;
+          ontSplitter.classList.remove('dragging');
+        });
+      }
+
+      // Adjustable vertical splitter for Split Diagram/XML view
+      const diagXmlSplitter = document.getElementById('splitter-diagram-xml');
+      const diagXmlWrap = document.getElementById('view-diagram-xml-wrap');
+      const diagPane = document.getElementById('view-diagram');
+      if (diagXmlSplitter && diagXmlWrap && diagPane) {
+        let draggingSplit = false;
+        diagXmlSplitter.addEventListener('pointerdown', (e) => {
+          draggingSplit = true;
+          diagXmlSplitter.classList.add('dragging');
+          diagXmlSplitter.setPointerCapture?.(e.pointerId);
+          e.preventDefault();
+        });
+        window.addEventListener('pointermove', (e) => {
+          if (!draggingSplit) return;
+          const rect = diagXmlWrap.getBoundingClientRect();
+          if (!rect.width) return;
+          const pct = Math.min(82, Math.max(18, ((e.clientX - rect.left) / rect.width) * 100));
+          diagPane.style.flex = `0 0 ${pct}%`;
+          if (bpmnModeler) {
+            try { bpmnModeler.get('canvas').resized(); } catch (_) {}
+          }
+        });
+        window.addEventListener('pointerup', () => {
+          if (!draggingSplit) return;
+          draggingSplit = false;
+          diagXmlSplitter.classList.remove('dragging');
+          if (bpmnModeler) {
+            try { bpmnModeler.get('canvas').resized(); fitCanvas(); } catch (_) {}
+          }
+        });
+      }
 
       // Initialize bpmn-js
       if (window.BpmnJS) {
