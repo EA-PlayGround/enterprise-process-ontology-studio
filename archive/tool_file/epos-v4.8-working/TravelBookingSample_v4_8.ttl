@@ -1,0 +1,408 @@
+@prefix ex: <http://example.org/eka/process#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@base <http://www.w3.org/2002/07/owl#> .
+
+[ rdf:type owl:Ontology
+ ] .
+
+#################################################################
+#    Annotation properties
+#################################################################
+
+###  http://example.org/eka/process#containsProcess
+ex:containsProcess rdf:type owl:AnnotationProperty .
+
+
+###  http://example.org/eka/process#hasElement
+ex:hasElement rdf:type owl:AnnotationProperty .
+
+
+###  http://example.org/eka/process#hasGroup
+ex:hasGroup rdf:type owl:AnnotationProperty .
+
+
+###  http://example.org/eka/process#hasProcess
+ex:hasProcess rdf:type owl:AnnotationProperty .
+
+
+#################################################################
+#    Object Properties
+#################################################################
+
+###  http://example.org/eka/process#compensatesActivity
+ex:compensatesActivity rdf:type owl:ObjectProperty ;
+                       rdfs:domain ex:CompensationTask ;
+                       rdfs:range ex:Activity .
+
+
+###  http://example.org/eka/process#hasCompensationHandler
+ex:hasCompensationHandler rdf:type owl:ObjectProperty ;
+                          rdfs:domain ex:Activity ;
+                          rdfs:range ex:CompensationTask .
+
+
+###  http://example.org/eka/process#triggersCompensation
+ex:triggersCompensation rdf:type owl:ObjectProperty ;
+                        rdfs:domain ex:CompensationEvent ;
+                        rdfs:range ex:Activity .
+
+
+#################################################################
+#    Data properties
+#################################################################
+
+###  http://example.org/eka/process#isDefaultFlow
+ex:isDefaultFlow rdf:type owl:DatatypeProperty ;
+                 rdfs:domain ex:SequenceFlow ;
+                 rdfs:range xsd:boolean .
+
+
+###  http://example.org/eka/process#isForCompensation
+ex:isForCompensation rdf:type owl:DatatypeProperty ;
+                     rdfs:domain ex:Activity ;
+                     rdfs:range xsd:boolean .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+###  http://example.org/eka/process#Activity
+ex:Activity rdf:type owl:Class .
+
+
+###  http://example.org/eka/process#CallActivity
+ex:CallActivity rdf:type owl:Class ;
+                rdfs:subClassOf ex:Activity .
+
+
+###  http://example.org/eka/process#CompensationBoundaryEvent
+ex:CompensationBoundaryEvent rdf:type owl:Class ;
+                             rdfs:subClassOf ex:CompensationEvent .
+
+
+###  http://example.org/eka/process#CompensationEndEvent
+ex:CompensationEndEvent rdf:type owl:Class ;
+                        rdfs:subClassOf ex:CompensationEvent .
+
+
+###  http://example.org/eka/process#CompensationEvent
+ex:CompensationEvent rdf:type owl:Class ;
+                     rdfs:subClassOf ex:Event .
+
+
+###  http://example.org/eka/process#CompensationTask
+ex:CompensationTask rdf:type owl:Class ;
+                    rdfs:subClassOf ex:Activity .
+
+
+###  http://example.org/eka/process#CompensationThrowEvent
+ex:CompensationThrowEvent rdf:type owl:Class ;
+                          rdfs:subClassOf ex:CompensationEvent .
+
+
+###  http://example.org/eka/process#Event
+ex:Event rdf:type owl:Class .
+
+
+###  http://example.org/eka/process#FlowNode
+ex:FlowNode rdf:type owl:Class .
+
+
+###  http://example.org/eka/process#Gateway
+ex:Gateway rdf:type owl:Class .
+
+
+###  http://example.org/eka/process#Group
+ex:Group rdf:type owl:Class .
+
+
+###  http://example.org/eka/process#InclusiveGateway
+ex:InclusiveGateway rdf:type owl:Class ;
+                    rdfs:subClassOf ex:Gateway .
+
+
+###  http://example.org/eka/process#Process
+ex:Process rdf:type owl:Class .
+
+
+###  http://example.org/eka/process#Project
+ex:Project rdf:type owl:Class .
+
+
+###  http://example.org/eka/process#SequenceFlow
+ex:SequenceFlow rdf:type owl:Class .
+
+
+###  http://example.org/eka/process#SubProcess
+ex:SubProcess rdf:type owl:Class ;
+              rdfs:subClassOf ex:Activity .
+
+
+###  http://example.org/eka/process#TextAnnotation
+ex:TextAnnotation rdf:type owl:Class .
+
+
+#################################################################
+#    Individuals
+#################################################################
+
+###  http://example.org/eka/process#Group_Travel_Reservations
+ex:Group_Travel_Reservations rdf:type owl:NamedIndividual ,
+                                      ex:Group ;
+                             ex:containsProcess ex:Process_Travel_Booking_Cancellation ;
+                             rdfs:label "Travel & Reservations" .
+
+
+###  http://example.org/eka/process#Process_Travel_Booking_Cancellation
+ex:Process_Travel_Booking_Cancellation rdf:type owl:NamedIndividual ,
+                                                ex:Process ;
+                                       ex:hasElement ex:Travel_Booking_Cancellation_Activity_Book_flight ,
+                                                     ex:Travel_Booking_Cancellation_Activity_Book_hotel ,
+                                                     ex:Travel_Booking_Cancellation_Activity_Travel ,
+                                                     ex:Travel_Booking_Cancellation_CompensationEndEvent_Travel_canceled ,
+                                                     ex:Travel_Booking_Cancellation_CompensationTask_Cancel_flight ,
+                                                     ex:Travel_Booking_Cancellation_CompensationTask_Cancel_hotel ,
+                                                     ex:Travel_Booking_Cancellation_Event_GW_EventBased ,
+                                                     ex:Travel_Booking_Cancellation_Event_Travel_canceled ,
+                                                     ex:Travel_Booking_Cancellation_Event_Travel_completed ,
+                                                     ex:Travel_Booking_Cancellation_Event_Travel_required ,
+                                                     ex:Travel_Booking_Cancellation_Event_Travel_time ,
+                                                     ex:Travel_Booking_Cancellation_FlowNode_Association_0jl3ol0 ,
+                                                     ex:Travel_Booking_Cancellation_Gateway_GW_JoinBook ,
+                                                     ex:Travel_Booking_Cancellation_Gateway_GW_JoinCancel ,
+                                                     ex:Travel_Booking_Cancellation_Gateway_GW_SplitBook ,
+                                                     ex:Travel_Booking_Cancellation_Gateway_GW_SplitCancel ,
+                                                     ex:Travel_Booking_Cancellation_SequenceFlow_Flow_1 ,
+                                                     ex:Travel_Booking_Cancellation_SequenceFlow_Flow_10 ,
+                                                     ex:Travel_Booking_Cancellation_SequenceFlow_Flow_11 ,
+                                                     ex:Travel_Booking_Cancellation_SequenceFlow_Flow_12 ,
+                                                     ex:Travel_Booking_Cancellation_SequenceFlow_Flow_13 ,
+                                                     ex:Travel_Booking_Cancellation_SequenceFlow_Flow_14 ,
+                                                     ex:Travel_Booking_Cancellation_SequenceFlow_Flow_15 ,
+                                                     ex:Travel_Booking_Cancellation_SequenceFlow_Flow_16 ,
+                                                     ex:Travel_Booking_Cancellation_SequenceFlow_Flow_2 ,
+                                                     ex:Travel_Booking_Cancellation_SequenceFlow_Flow_3 ,
+                                                     ex:Travel_Booking_Cancellation_SequenceFlow_Flow_4 ,
+                                                     ex:Travel_Booking_Cancellation_SequenceFlow_Flow_5 ,
+                                                     ex:Travel_Booking_Cancellation_SequenceFlow_Flow_6 ,
+                                                     ex:Travel_Booking_Cancellation_SequenceFlow_Flow_7 ,
+                                                     ex:Travel_Booking_Cancellation_SequenceFlow_Flow_8 ,
+                                                     ex:Travel_Booking_Cancellation_SequenceFlow_Flow_9 ,
+                                                     ex:Travel_Booking_Cancellation_TextAnnotation_TextAnnotation_086qc9a ;
+                                       rdfs:label "Travel Booking & Cancellation" .
+
+
+###  http://example.org/eka/process#Project_TravelBookingSample
+ex:Project_TravelBookingSample rdf:type owl:NamedIndividual ,
+                                        ex:Project ;
+                               ex:hasGroup ex:Group_Travel_Reservations ;
+                               ex:hasProcess ex:Process_Travel_Booking_Cancellation ;
+                               rdfs:label "TravelBookingSample" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_Activity_Book_flight
+ex:Travel_Booking_Cancellation_Activity_Book_flight rdf:type owl:NamedIndividual ,
+                                                             ex:Activity ;
+                                                    rdfs:label "Book flight" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_Activity_Book_hotel
+ex:Travel_Booking_Cancellation_Activity_Book_hotel rdf:type owl:NamedIndividual ,
+                                                            ex:Activity ;
+                                                   rdfs:label "Book hotel" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_Activity_Travel
+ex:Travel_Booking_Cancellation_Activity_Travel rdf:type owl:NamedIndividual ,
+                                                        ex:Activity ;
+                                               rdfs:label "Travel" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_CompensationEndEvent_Travel_canceled
+ex:Travel_Booking_Cancellation_CompensationEndEvent_Travel_canceled rdf:type owl:NamedIndividual ,
+                                                                             ex:CompensationEndEvent ;
+                                                                    rdfs:label "Travel canceled" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_CompensationTask_Cancel_flight
+ex:Travel_Booking_Cancellation_CompensationTask_Cancel_flight rdf:type owl:NamedIndividual ,
+                                                                       ex:CompensationTask ;
+                                                              ex:isForCompensation "true"^^xsd:boolean ;
+                                                              rdfs:label "Cancel flight" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_CompensationTask_Cancel_hotel
+ex:Travel_Booking_Cancellation_CompensationTask_Cancel_hotel rdf:type owl:NamedIndividual ,
+                                                                      ex:CompensationTask ;
+                                                             ex:isForCompensation "true"^^xsd:boolean ;
+                                                             rdfs:label "Cancel hotel" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_Event_GW_EventBased
+ex:Travel_Booking_Cancellation_Event_GW_EventBased rdf:type owl:NamedIndividual ,
+                                                            ex:Event ;
+                                                   rdfs:label "GW_EventBased" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_Event_Travel_canceled
+ex:Travel_Booking_Cancellation_Event_Travel_canceled rdf:type owl:NamedIndividual ,
+                                                              ex:Event ;
+                                                     rdfs:label "Travel canceled" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_Event_Travel_completed
+ex:Travel_Booking_Cancellation_Event_Travel_completed rdf:type owl:NamedIndividual ,
+                                                               ex:Event ;
+                                                      rdfs:label "Travel completed" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_Event_Travel_required
+ex:Travel_Booking_Cancellation_Event_Travel_required rdf:type owl:NamedIndividual ,
+                                                              ex:Event ;
+                                                     rdfs:label "Travel required" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_Event_Travel_time
+ex:Travel_Booking_Cancellation_Event_Travel_time rdf:type owl:NamedIndividual ,
+                                                          ex:Event ;
+                                                 rdfs:label "Travel time" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_FlowNode_Association_0jl3ol0
+ex:Travel_Booking_Cancellation_FlowNode_Association_0jl3ol0 rdf:type owl:NamedIndividual ,
+                                                                     ex:FlowNode ;
+                                                            rdfs:label "Association_0jl3ol0" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_Gateway_GW_JoinBook
+ex:Travel_Booking_Cancellation_Gateway_GW_JoinBook rdf:type owl:NamedIndividual ,
+                                                            ex:Gateway ;
+                                                   rdfs:label "GW_JoinBook" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_Gateway_GW_JoinCancel
+ex:Travel_Booking_Cancellation_Gateway_GW_JoinCancel rdf:type owl:NamedIndividual ,
+                                                              ex:Gateway ;
+                                                     rdfs:label "GW_JoinCancel" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_Gateway_GW_SplitBook
+ex:Travel_Booking_Cancellation_Gateway_GW_SplitBook rdf:type owl:NamedIndividual ,
+                                                             ex:Gateway ;
+                                                    rdfs:label "GW_SplitBook" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_Gateway_GW_SplitCancel
+ex:Travel_Booking_Cancellation_Gateway_GW_SplitCancel rdf:type owl:NamedIndividual ,
+                                                               ex:Gateway ;
+                                                      rdfs:label "GW_SplitCancel" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_1
+ex:Travel_Booking_Cancellation_SequenceFlow_Flow_1 rdf:type owl:NamedIndividual ,
+                                                            ex:SequenceFlow ;
+                                                   rdfs:label "Flow_1" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_10
+ex:Travel_Booking_Cancellation_SequenceFlow_Flow_10 rdf:type owl:NamedIndividual ,
+                                                             ex:SequenceFlow ;
+                                                    rdfs:label "Flow_10" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_11
+ex:Travel_Booking_Cancellation_SequenceFlow_Flow_11 rdf:type owl:NamedIndividual ,
+                                                             ex:SequenceFlow ;
+                                                    rdfs:label "Flow_11" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_12
+ex:Travel_Booking_Cancellation_SequenceFlow_Flow_12 rdf:type owl:NamedIndividual ,
+                                                             ex:SequenceFlow ;
+                                                    rdfs:label "Flow_12" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_13
+ex:Travel_Booking_Cancellation_SequenceFlow_Flow_13 rdf:type owl:NamedIndividual ,
+                                                             ex:SequenceFlow ;
+                                                    rdfs:label "Flow_13" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_14
+ex:Travel_Booking_Cancellation_SequenceFlow_Flow_14 rdf:type owl:NamedIndividual ,
+                                                             ex:SequenceFlow ;
+                                                    rdfs:label "Flow_14" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_15
+ex:Travel_Booking_Cancellation_SequenceFlow_Flow_15 rdf:type owl:NamedIndividual ,
+                                                             ex:SequenceFlow ;
+                                                    rdfs:label "Flow_15" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_16
+ex:Travel_Booking_Cancellation_SequenceFlow_Flow_16 rdf:type owl:NamedIndividual ,
+                                                             ex:SequenceFlow ;
+                                                    rdfs:label "Flow_16" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_2
+ex:Travel_Booking_Cancellation_SequenceFlow_Flow_2 rdf:type owl:NamedIndividual ,
+                                                            ex:SequenceFlow ;
+                                                   rdfs:label "Flow_2" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_3
+ex:Travel_Booking_Cancellation_SequenceFlow_Flow_3 rdf:type owl:NamedIndividual ,
+                                                            ex:SequenceFlow ;
+                                                   rdfs:label "Flow_3" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_4
+ex:Travel_Booking_Cancellation_SequenceFlow_Flow_4 rdf:type owl:NamedIndividual ,
+                                                            ex:SequenceFlow ;
+                                                   rdfs:label "Flow_4" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_5
+ex:Travel_Booking_Cancellation_SequenceFlow_Flow_5 rdf:type owl:NamedIndividual ,
+                                                            ex:SequenceFlow ;
+                                                   rdfs:label "Flow_5" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_6
+ex:Travel_Booking_Cancellation_SequenceFlow_Flow_6 rdf:type owl:NamedIndividual ,
+                                                            ex:SequenceFlow ;
+                                                   rdfs:label "Flow_6" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_7
+ex:Travel_Booking_Cancellation_SequenceFlow_Flow_7 rdf:type owl:NamedIndividual ,
+                                                            ex:SequenceFlow ;
+                                                   rdfs:label "Flow_7" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_8
+ex:Travel_Booking_Cancellation_SequenceFlow_Flow_8 rdf:type owl:NamedIndividual ,
+                                                            ex:SequenceFlow ;
+                                                   rdfs:label "Flow_8" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_9
+ex:Travel_Booking_Cancellation_SequenceFlow_Flow_9 rdf:type owl:NamedIndividual ,
+                                                            ex:SequenceFlow ;
+                                                   rdfs:label "Flow_9" .
+
+
+###  http://example.org/eka/process#Travel_Booking_Cancellation_TextAnnotation_TextAnnotation_086qc9a
+ex:Travel_Booking_Cancellation_TextAnnotation_TextAnnotation_086qc9a rdf:type owl:NamedIndividual ,
+                                                                              ex:TextAnnotation ;
+                                                                     rdfs:label "good hotel" .
+
+
+###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi

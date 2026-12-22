@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#"
+         xmlns:ex="http://example.org/eka/process#"
+         xml:base="http://example.org/eka/process#">
+
+  <owl:Ontology rdf:about="http://example.org/eka/process">
+    <rdfs:label>GlobalOrderFulfillment Ontology</rdfs:label>
+  </owl:Ontology>
+
+  <owl:Class rdf:about="http://example.org/eka/process#Project"/>
+  <owl:Class rdf:about="http://example.org/eka/process#Group"/>
+  <owl:Class rdf:about="http://example.org/eka/process#Process"/>
+  <owl:Class rdf:about="http://example.org/eka/process#Activity"/>
+  <owl:Class rdf:about="http://example.org/eka/process#SubProcess"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#Activity"/></owl:Class>
+  <owl:Class rdf:about="http://example.org/eka/process#CallActivity"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#Activity"/></owl:Class>
+  <owl:Class rdf:about="http://example.org/eka/process#Participant"/>
+  <owl:Class rdf:about="http://example.org/eka/process#Lane"/>
+  <owl:Class rdf:about="http://example.org/eka/process#Event"/>
+  <owl:Class rdf:about="http://example.org/eka/process#Gateway"/>
+  <owl:Class rdf:about="http://example.org/eka/process#FlowNode"/>
+  <owl:Class rdf:about="http://example.org/eka/process#SequenceFlow"/>
+  <owl:Class rdf:about="http://example.org/eka/process#TextAnnotation"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#FlowNode"/></owl:Class>
+  <owl:Class rdf:about="http://example.org/eka/process#OrderEntity"><rdfs:label>OrderEntity</rdfs:label></owl:Class>
+  <owl:Class rdf:about="http://example.org/eka/process#FulfillmentTask"><rdfs:label>FulfillmentTask</rdfs:label></owl:Class>
+  <owl:Class rdf:about="http://example.org/eka/process#CustomerParty"><rdfs:label>CustomerParty</rdfs:label></owl:Class>
+
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#GlobalOrderFulfillment">
+    <rdf:type rdf:resource="http://example.org/eka/process#Project"/>
+    <rdfs:label>GlobalOrderFulfillment</rdfs:label>
+    <ex:hasGroup rdf:resource="http://example.org/eka/process#Group_CoreValueStreams"/>
+    <ex:hasProcess rdf:resource="http://example.org/eka/process#Process_OrderToCashOrchestration"/>
+    <ex:hasProcess rdf:resource="http://example.org/eka/process#Process_WarehouseDispatch"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Group_CoreValueStreams">
+    <rdf:type rdf:resource="http://example.org/eka/process#Group"/>
+    <rdfs:label>Core Value Streams</rdfs:label>
+    <ex:containsProcess rdf:resource="http://example.org/eka/process#Process_OrderToCashOrchestration"/>
+    <ex:containsProcess rdf:resource="http://example.org/eka/process#Process_WarehouseDispatch"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Process_OrderToCashOrchestration">
+    <rdf:type rdf:resource="http://example.org/eka/process#Process"/>
+    <rdfs:label>Order-to-Cash Orchestration</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Order-to-Cash_Orchestration_StartEvent_Order_Received">
+    <rdf:type rdf:resource="http://example.org/eka/process#Event"/>
+    <rdfs:label>Order Received</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Order-to-Cash_Orchestration_ServiceTask_Validate_Order">
+    <rdf:type rdf:resource="http://example.org/eka/process#Activity"/>
+    <rdf:type rdf:resource="http://example.org/eka/process#OrderEntity"/>
+    <rdfs:label>Validate Order</rdfs:label>
+    <rdfs:comment>Validates order line items and customer credit.</rdfs:comment>
+    <ex:slaMinutes>5</ex:slaMinutes>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Order-to-Cash_Orchestration_ExclusiveGateway_Fulfillment_Path">
+    <rdf:type rdf:resource="http://example.org/eka/process#Gateway"/>
+    <rdfs:label>Fulfillment Path?</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Order-to-Cash_Orchestration_CallActivity_Call_Warehouse_Dispatch">
+    <rdf:type rdf:resource="http://example.org/eka/process#CallActivity"/>
+    <rdf:type rdf:resource="http://example.org/eka/process#FulfillmentTask"/>
+    <rdfs:label>Call: Warehouse Dispatch</rdfs:label>
+    <rdfs:comment>Delegates fulfillment to Warehouse Dispatch.</rdfs:comment>
+    <ex:callsProcess rdf:resource="http://example.org/eka/process#Process_WarehouseDispatch"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Order-to-Cash_Orchestration_EndEvent_Order_Completed">
+    <rdf:type rdf:resource="http://example.org/eka/process#Event"/>
+    <rdfs:label>Order Completed</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Order-to-Cash_Orchestration_SequenceFlow_Flow_1">
+    <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+    <rdfs:label>Flow_1</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Order-to-Cash_Orchestration_SequenceFlow_Flow_2">
+    <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+    <rdfs:label>Flow_2</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Order-to-Cash_Orchestration_SequenceFlow_Flow_3">
+    <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+    <rdfs:label>Flow_3</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Order-to-Cash_Orchestration_SequenceFlow_Flow_4">
+    <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+    <rdfs:label>Flow_4</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Process_WarehouseDispatch">
+    <rdf:type rdf:resource="http://example.org/eka/process#Process"/>
+    <rdfs:label>Warehouse Dispatch</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Warehouse_Dispatch_StartEvent_Dispatch_Requested">
+    <rdf:type rdf:resource="http://example.org/eka/process#Event"/>
+    <rdfs:label>Dispatch Requested</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Warehouse_Dispatch_UserTask_Pick_Pack_Items">
+    <rdf:type rdf:resource="http://example.org/eka/process#Activity"/>
+    <rdf:type rdf:resource="http://example.org/eka/process#FulfillmentTask"/>
+    <rdfs:label>Pick &amp; Pack Items</rdfs:label>
+    <rdfs:comment>Warehouse operators pick and pack items.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Warehouse_Dispatch_EndEvent_Shipment_Dispatched">
+    <rdf:type rdf:resource="http://example.org/eka/process#Event"/>
+    <rdfs:label>Shipment Dispatched</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Warehouse_Dispatch_SequenceFlow_Flow_WH1">
+    <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+    <rdfs:label>Flow_WH1</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Warehouse_Dispatch_SequenceFlow_Flow_WH2">
+    <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+    <rdfs:label>Flow_WH2</rdfs:label>
+  </owl:NamedIndividual>
+
+</rdf:RDF>

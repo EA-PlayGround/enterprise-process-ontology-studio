@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#"
+         xmlns:ex="http://example.org/eka/process#">
+  <owl:Ontology rdf:about="http://example.org/eka/process">
+    <rdfs:label>GlobalOrderFulfillment Ontology</rdfs:label>
+  </owl:Ontology>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#GlobalOrderFulfillment">
+    <rdf:type rdf:resource="http://example.org/eka/process#Project"/>
+    <rdfs:label>GlobalOrderFulfillment</rdfs:label>
+    <ex:hasProcess rdf:resource="http://example.org/eka/process#OrderToCashOrchestration_Process"/>
+    <ex:hasProcess rdf:resource="http://example.org/eka/process#RegionalTaxInvoicing_Process"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#OrderToCashOrchestration_CommerceDivision">
+    <rdf:type rdf:resource="http://example.org/eka/process#Participant"/>
+    <rdfs:label>Commerce Division</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#OrderToCashOrchestration_Process">
+    <rdf:type rdf:resource="http://example.org/eka/process#Process"/>
+    <rdfs:label>Order-to-Cash Orchestration</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#OrderToCashOrchestration_OrderOperations">
+    <rdf:type rdf:resource="http://example.org/eka/process#Lane"/>
+    <rdfs:label>Order Operations</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#OrderToCashOrchestration_OrderReceived">
+    <rdf:type rdf:resource="http://example.org/eka/process#Event"/>
+    <rdfs:label>Order Received</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#GlobalOrderFulfillment_ValidateCustomerCredit">
+    <rdf:type rdf:resource="http://example.org/eka/process#FlowNode"/>
+    <rdf:type rdf:resource="http://example.org/eka/process#CreditAssessment"/>
+    <rdfs:label>Validate Customer Credit</rdfs:label>
+    <rdfs:comment>Shared credit risk assessment step.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#OrderToCashOrchestration_SubProcess_FulfillmentPackaging">
+    <rdf:type rdf:resource="http://example.org/eka/process#SubProcess"/>
+    <rdf:type rdf:resource="http://example.org/eka/process#FulfillmentStage"/>
+    <rdfs:label>Fulfillment &amp; Packaging</rdfs:label>
+    <rdfs:comment>Embedded subprocess grouping picking, packing, and labeling.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#OrderToCashOrchestration_Call_CallRegionalTaxInvoicing">
+    <rdf:type rdf:resource="http://example.org/eka/process#CallActivity"/>
+    <rdf:type rdf:resource="http://example.org/eka/process#RegionalTaxRule"/>
+    <rdfs:label>Call: Regional Tax &amp; Invoicing</rdfs:label>
+    <rdfs:comment>Invokes reusable Regional Tax &amp; Invoicing process via ex:callsProcess.</rdfs:comment>
+    <ex:callsProcess rdf:resource="http://example.org/eka/process#RegionalTaxInvoicing_Process"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#OrderToCashOrchestration_OrderCompleted">
+    <rdf:type rdf:resource="http://example.org/eka/process#Event"/>
+    <rdfs:label>Order Completed</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#OrderToCashOrchestration_Flow1">
+    <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+    <rdfs:label>Flow_1</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#OrderToCashOrchestration_Flow2">
+    <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+    <rdfs:label>Flow_2</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#OrderToCashOrchestration_Flow3">
+    <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+    <rdfs:label>Flow_3</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#OrderToCashOrchestration_Flow4">
+    <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+    <rdfs:label>Flow_4</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#RegionalTaxInvoicing_Process">
+    <rdf:type rdf:resource="http://example.org/eka/process#Process"/>
+    <rdfs:label>Regional Tax &amp; Invoicing</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#RegionalTaxInvoicing_TaxCalculationRequested">
+    <rdf:type rdf:resource="http://example.org/eka/process#Event"/>
+    <rdfs:label>Tax Calculation Requested</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#GlobalOrderFulfillment_ApplyJurisdictionTaxRule">
+    <rdf:type rdf:resource="http://example.org/eka/process#FlowNode"/>
+    <rdf:type rdf:resource="http://example.org/eka/process#RegionalTaxRule"/>
+    <rdfs:label>Apply Jurisdiction Tax Rule</rdfs:label>
+    <rdfs:comment>Evaluates regional VAT/GST rules and generates compliant tax invoice.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#RegionalTaxInvoicing_TaxInvoiceIssued">
+    <rdf:type rdf:resource="http://example.org/eka/process#Event"/>
+    <rdfs:label>Tax Invoice Issued</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#RegionalTaxInvoicing_FlowT1">
+    <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+    <rdfs:label>Flow_T1</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#RegionalTaxInvoicing_FlowT2">
+    <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+    <rdfs:label>Flow_T2</rdfs:label>
+  </owl:NamedIndividual>
+</rdf:RDF>

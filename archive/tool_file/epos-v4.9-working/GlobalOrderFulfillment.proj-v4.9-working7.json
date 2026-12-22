@@ -1,0 +1,78 @@
+{
+  "version": "4.9",
+  "license": "GPL-3.0-or-later (User-generated project data is not restricted by GPL-3.0)",
+  "projectName": "GlobalOrderFulfillment",
+  "baseIri": "http://example.org/eka/process#",
+  "domainClasses": [
+    "OrderEntity",
+    "FulfillmentTask",
+    "CustomerParty"
+  ],
+  "ontologyGroups": [
+    {
+      "id": "grp-core",
+      "name": "Core Value Streams",
+      "iri": "http://example.org/eka/process#Group_CoreValueStreams"
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "diag-o2c",
+      "group": "Core Value Streams",
+      "groupId": "grp-core",
+      "name": "Order-to-Cash Orchestration",
+      "processIri": "http://example.org/eka/process#Process_OrderToCashOrchestration",
+      "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<bpmn:definitions xmlns:bpmn=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" xmlns:bpmndi=\"http://www.omg.org/spec/BPMN/20100524/DI\" xmlns:dc=\"http://www.omg.org/spec/DD/20100524/DC\" xmlns:di=\"http://www.omg.org/spec/DD/20100524/DI\" id=\"Defs_OrderToCash\" targetNamespace=\"http://example.org/eka/bpmn\">\n  <bpmn:process id=\"Process_OrderToCash\" name=\"Order-to-Cash Orchestration\" isExecutable=\"true\">\n    <bpmn:startEvent id=\"Start_Order\" name=\"Order Received\">\n      <bpmn:outgoing>Flow_1</bpmn:outgoing>\n    </bpmn:startEvent>\n    <bpmn:serviceTask id=\"Task_ValidateOrder\" name=\"Validate Order\">\n      <bpmn:incoming>Flow_1</bpmn:incoming>\n      <bpmn:outgoing>Flow_2</bpmn:outgoing>\n    </bpmn:serviceTask>\n    <bpmn:exclusiveGateway id=\"Gateway_Fulfill\" name=\"Fulfillment Path?\">\n      <bpmn:incoming>Flow_2</bpmn:incoming>\n      <bpmn:outgoing>Flow_3</bpmn:outgoing>\n    </bpmn:exclusiveGateway>\n    <bpmn:callActivity id=\"Call_Warehouse\" name=\"Call: Warehouse Dispatch\" calledElement=\"http://example.org/eka/process#Process_WarehouseDispatch\">\n      <bpmn:incoming>Flow_3</bpmn:incoming>\n      <bpmn:outgoing>Flow_4</bpmn:outgoing>\n      <bpmn:dataOutputAssociation id=\"DataOutputAssociation_1y9s3re\">\n        <bpmn:targetRef>DataStoreReference_0chm1b6</bpmn:targetRef>\n      </bpmn:dataOutputAssociation>\n    </bpmn:callActivity>\n    <bpmn:endEvent id=\"End_Order\" name=\"Order Completed\">\n      <bpmn:incoming>Flow_4</bpmn:incoming>\n    </bpmn:endEvent>\n    <bpmn:sequenceFlow id=\"Flow_1\" sourceRef=\"Start_Order\" targetRef=\"Task_ValidateOrder\" />\n    <bpmn:sequenceFlow id=\"Flow_2\" sourceRef=\"Task_ValidateOrder\" targetRef=\"Gateway_Fulfill\" />\n    <bpmn:sequenceFlow id=\"Flow_3\" sourceRef=\"Gateway_Fulfill\" targetRef=\"Call_Warehouse\" />\n    <bpmn:sequenceFlow id=\"Flow_4\" sourceRef=\"Call_Warehouse\" targetRef=\"End_Order\" />\n    <bpmn:dataStoreReference id=\"DataStoreReference_0chm1b6\" name=\"database\" />\n    <bpmn:textAnnotation id=\"TextAnnotation_1lgy0lq\">\n      <bpmn:text>new order</bpmn:text>\n    </bpmn:textAnnotation>\n    <bpmn:association id=\"Association_1a4wusn\" associationDirection=\"None\" sourceRef=\"Task_ValidateOrder\" targetRef=\"TextAnnotation_1lgy0lq\" />\n  </bpmn:process>\n  <bpmndi:BPMNDiagram id=\"Diag_OrderToCash\">\n    <bpmndi:BPMNPlane id=\"Plane_OrderToCash\" bpmnElement=\"Process_OrderToCash\">\n      <bpmndi:BPMNShape id=\"Shape_Start_Order\" bpmnElement=\"Start_Order\">\n        <dc:Bounds x=\"140\" y=\"182\" width=\"36\" height=\"36\" />\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"Shape_Task_ValidateOrder\" bpmnElement=\"Task_ValidateOrder\">\n        <dc:Bounds x=\"230\" y=\"160\" width=\"120\" height=\"80\" />\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"Shape_Gateway_Fulfill\" bpmnElement=\"Gateway_Fulfill\" isMarkerVisible=\"true\">\n        <dc:Bounds x=\"405\" y=\"175\" width=\"50\" height=\"50\" />\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"Shape_Call_Warehouse\" bpmnElement=\"Call_Warehouse\">\n        <dc:Bounds x=\"515\" y=\"160\" width=\"140\" height=\"80\" />\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"Shape_End_Order\" bpmnElement=\"End_Order\">\n        <dc:Bounds x=\"710\" y=\"182\" width=\"36\" height=\"36\" />\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"DataStoreReference_0chm1b6_di\" bpmnElement=\"DataStoreReference_0chm1b6\">\n        <dc:Bounds x=\"645\" y=\"285\" width=\"50\" height=\"50\" />\n        <bpmndi:BPMNLabel>\n          <dc:Bounds x=\"647\" y=\"342\" width=\"46\" height=\"14\" />\n        </bpmndi:BPMNLabel>\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNEdge id=\"Association_1a4wusn_di\" bpmnElement=\"Association_1a4wusn\">\n        <di:waypoint x=\"309\" y=\"160\" />\n        <di:waypoint x=\"353\" y=\"70\" />\n      </bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"Edge_Flow_1\" bpmnElement=\"Flow_1\">\n        <di:waypoint x=\"176\" y=\"200\" />\n        <di:waypoint x=\"230\" y=\"200\" />\n      </bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"Edge_Flow_2\" bpmnElement=\"Flow_2\">\n        <di:waypoint x=\"350\" y=\"200\" />\n        <di:waypoint x=\"405\" y=\"200\" />\n      </bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"Edge_Flow_3\" bpmnElement=\"Flow_3\">\n        <di:waypoint x=\"455\" y=\"200\" />\n        <di:waypoint x=\"515\" y=\"200\" />\n      </bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"Edge_Flow_4\" bpmnElement=\"Flow_4\">\n        <di:waypoint x=\"655\" y=\"200\" />\n        <di:waypoint x=\"710\" y=\"200\" />\n      </bpmndi:BPMNEdge>\n      <bpmndi:BPMNShape id=\"TextAnnotation_1lgy0lq_di\" bpmnElement=\"TextAnnotation_1lgy0lq\">\n        <dc:Bounds x=\"310\" y=\"40\" width=\"100\" height=\"30\" />\n        <bpmndi:BPMNLabel />\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNEdge id=\"DataOutputAssociation_1y9s3re_di\" bpmnElement=\"DataOutputAssociation_1y9s3re\">\n        <di:waypoint x=\"616\" y=\"240\" />\n        <di:waypoint x=\"651\" y=\"285\" />\n      </bpmndi:BPMNEdge>\n    </bpmndi:BPMNPlane>\n  </bpmndi:BPMNDiagram>\n</bpmn:definitions>\n",
+      "annotations": {
+        "Task_ValidateOrder": {
+          "scope": "process",
+          "domainClass": "OrderEntity",
+          "comment": "Validates order line items and customer credit.",
+          "customProps": [
+            {
+              "key": "slaMinutes",
+              "value": "5"
+            }
+          ]
+        },
+        "Call_Warehouse": {
+          "scope": "process",
+          "domainClass": "FulfillmentTask",
+          "comment": "Delegates fulfillment to Warehouse Dispatch.",
+          "calledDiagramId": "diag-wh",
+          "calledProcessId": "diag-wh",
+          "calledProcessIri": "http://example.org/eka/process#Process_WarehouseDispatch",
+          "customProps": []
+        },
+        "TextAnnotation_1lgy0lq": {
+          "scope": "process",
+          "domainClass": "",
+          "comment": "",
+          "customProps": []
+        },
+        "DataStoreReference_0chm1b6": {
+          "scope": "process",
+          "domainClass": "",
+          "comment": "",
+          "customProps": []
+        }
+      }
+    },
+    {
+      "id": "diag-wh",
+      "group": "Core Value Streams",
+      "groupId": "grp-core",
+      "name": "Warehouse Dispatch",
+      "processIri": "http://example.org/eka/process#Process_WarehouseDispatch",
+      "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<bpmn:definitions xmlns:bpmn=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" xmlns:bpmndi=\"http://www.omg.org/spec/BPMN/20100524/DI\" xmlns:dc=\"http://www.omg.org/spec/DD/20100524/DC\" xmlns:di=\"http://www.omg.org/spec/DD/20100524/DI\" id=\"Defs_WarehouseDispatch\" targetNamespace=\"http://example.org/eka/bpmn\">\n  <bpmn:process id=\"Process_WarehouseDispatch\" name=\"Warehouse Dispatch\" isExecutable=\"true\">\n    <bpmn:startEvent id=\"Start_WH\" name=\"Dispatch Requested\">\n      <bpmn:outgoing>Flow_WH1</bpmn:outgoing>\n    </bpmn:startEvent>\n    <bpmn:userTask id=\"Task_PickPack\" name=\"Pick &#38; Pack Items\">\n      <bpmn:incoming>Flow_WH1</bpmn:incoming>\n      <bpmn:outgoing>Flow_WH2</bpmn:outgoing>\n    </bpmn:userTask>\n    <bpmn:endEvent id=\"End_WH\" name=\"Shipment Dispatched\">\n      <bpmn:incoming>Flow_WH2</bpmn:incoming>\n    </bpmn:endEvent>\n    <bpmn:sequenceFlow id=\"Flow_WH1\" sourceRef=\"Start_WH\" targetRef=\"Task_PickPack\" />\n    <bpmn:sequenceFlow id=\"Flow_WH2\" sourceRef=\"Task_PickPack\" targetRef=\"End_WH\" />\n  </bpmn:process>\n  <bpmndi:BPMNDiagram id=\"Diag_WarehouseDispatch\">\n    <bpmndi:BPMNPlane id=\"Plane_WarehouseDispatch\" bpmnElement=\"Process_WarehouseDispatch\">\n      <bpmndi:BPMNShape id=\"Shape_Start_WH\" bpmnElement=\"Start_WH\">\n        <dc:Bounds x=\"160\" y=\"182\" width=\"36\" height=\"36\" />\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"Shape_Task_PickPack\" bpmnElement=\"Task_PickPack\">\n        <dc:Bounds x=\"260\" y=\"160\" width=\"120\" height=\"80\" />\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"Shape_End_WH\" bpmnElement=\"End_WH\">\n        <dc:Bounds x=\"440\" y=\"182\" width=\"36\" height=\"36\" />\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNEdge id=\"Edge_Flow_WH1\" bpmnElement=\"Flow_WH1\">\n        <di:waypoint x=\"196\" y=\"200\" />\n        <di:waypoint x=\"260\" y=\"200\" />\n      </bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"Edge_Flow_WH2\" bpmnElement=\"Flow_WH2\">\n        <di:waypoint x=\"380\" y=\"200\" />\n        <di:waypoint x=\"440\" y=\"200\" />\n      </bpmndi:BPMNEdge>\n    </bpmndi:BPMNPlane>\n  </bpmndi:BPMNDiagram>\n</bpmn:definitions>\n",
+      "annotations": {
+        "Task_PickPack": {
+          "scope": "process",
+          "domainClass": "FulfillmentTask",
+          "comment": "Warehouse operators pick and pack items.",
+          "customProps": []
+        }
+      }
+    }
+  ]
+}

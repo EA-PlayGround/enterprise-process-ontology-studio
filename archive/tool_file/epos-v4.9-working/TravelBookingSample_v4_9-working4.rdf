@@ -1,0 +1,178 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns="http://example.org/eka/process#"
+     xml:base="http://example.org/eka/process"
+     xmlns:ex="http://example.org/eka/process#"
+     xmlns:owl="http://www.w3.org/2002/07/owl#"
+     xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+     xmlns:xml="http://www.w3.org/XML/1998/namespace"
+     xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+     xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#">
+    <owl:Ontology rdf:about="http://example.org/eka/process">
+        <rdfs:label>TravelBookingSample</rdfs:label>
+        <owl:versionInfo>4.9.1</owl:versionInfo>
+    </owl:Ontology>
+    <owl:Class rdf:about="http://example.org/eka/process#Project"/>
+    <owl:Class rdf:about="http://example.org/eka/process#Group"/>
+    <owl:Class rdf:about="http://example.org/eka/process#Process"/>
+    <owl:Class rdf:about="http://example.org/eka/process#ProcessElement"/>
+    <owl:Class rdf:about="http://example.org/eka/process#Activity"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#ProcessElement"/></owl:Class>
+    <owl:Class rdf:about="http://example.org/eka/process#CompensationTask"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#Activity"/></owl:Class>
+    <owl:Class rdf:about="http://example.org/eka/process#SubProcess"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#Activity"/></owl:Class>
+    <owl:Class rdf:about="http://example.org/eka/process#CallActivity"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#Activity"/></owl:Class>
+    <owl:Class rdf:about="http://example.org/eka/process#Event"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#ProcessElement"/></owl:Class>
+    <owl:Class rdf:about="http://example.org/eka/process#CompensationEvent"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#Event"/></owl:Class>
+    <owl:Class rdf:about="http://example.org/eka/process#CompensationBoundaryEvent"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#CompensationEvent"/></owl:Class>
+    <owl:Class rdf:about="http://example.org/eka/process#CompensationThrowEvent"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#CompensationEvent"/></owl:Class>
+    <owl:Class rdf:about="http://example.org/eka/process#CompensationEndEvent"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#CompensationEvent"/></owl:Class>
+    <owl:Class rdf:about="http://example.org/eka/process#Gateway"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#ProcessElement"/></owl:Class>
+    <owl:Class rdf:about="http://example.org/eka/process#InclusiveGateway"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#Gateway"/></owl:Class>
+    <owl:Class rdf:about="http://example.org/eka/process#SequenceFlow"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#ProcessElement"/></owl:Class>
+    <owl:Class rdf:about="http://example.org/eka/process#DataArtifacts"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#ProcessElement"/></owl:Class>
+    <owl:Class rdf:about="http://example.org/eka/process#AssociationFlow"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#ProcessElement"/></owl:Class>
+    <owl:Class rdf:about="http://example.org/eka/process#Participant"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#ProcessElement"/></owl:Class>
+    <owl:Class rdf:about="http://example.org/eka/process#Lane"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#ProcessElement"/></owl:Class>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Project_TravelBookingSample"><rdf:type rdf:resource="http://example.org/eka/process#Project"/><rdfs:label>TravelBookingSample</rdfs:label></owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Process_Travel_Booking_Cancellation"><rdf:type rdf:resource="http://example.org/eka/process#Process"/><rdfs:label>Travel Booking &amp; Cancellation</rdfs:label></owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_Event_Travel_required">
+        <rdf:type rdf:resource="http://example.org/eka/process#Event"/>
+        <rdfs:label>Travel required</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_Gateway_GW_SplitBook">
+        <rdf:type rdf:resource="http://example.org/eka/process#Gateway"/>
+        <rdfs:label>GW_SplitBook</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_Activity_Book_hotel">
+        <rdf:type rdf:resource="http://example.org/eka/process#Activity"/>
+        <rdfs:label>Book hotel</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_Activity_Book_flight">
+        <rdf:type rdf:resource="http://example.org/eka/process#Activity"/>
+        <rdfs:label>Book flight</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_Gateway_GW_JoinBook">
+        <rdf:type rdf:resource="http://example.org/eka/process#Gateway"/>
+        <rdfs:label>GW_JoinBook</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_Event_GW_EventBased">
+        <rdf:type rdf:resource="http://example.org/eka/process#Event"/>
+        <rdfs:label>GW_EventBased</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_Event_Travel_time">
+        <rdf:type rdf:resource="http://example.org/eka/process#Event"/>
+        <rdfs:label>Travel time</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_Activity_Travel">
+        <rdf:type rdf:resource="http://example.org/eka/process#Activity"/>
+        <rdfs:label>Travel</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_Event_Travel_completed">
+        <rdf:type rdf:resource="http://example.org/eka/process#Event"/>
+        <rdfs:label>Travel completed</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_Event_Travel_canceled">
+        <rdf:type rdf:resource="http://example.org/eka/process#Event"/>
+        <rdfs:label>Travel canceled</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_Gateway_GW_SplitCancel">
+        <rdf:type rdf:resource="http://example.org/eka/process#Gateway"/>
+        <rdfs:label>GW_SplitCancel</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_CompensationTask_Cancel_hotel">
+        <rdf:type rdf:resource="http://example.org/eka/process#CompensationTask"/>
+        <rdfs:label>Cancel hotel</rdfs:label>
+        <ex:isForCompensation rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ex:isForCompensation>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_CompensationTask_Cancel_flight">
+        <rdf:type rdf:resource="http://example.org/eka/process#CompensationTask"/>
+        <rdfs:label>Cancel flight</rdfs:label>
+        <ex:isForCompensation rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ex:isForCompensation>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_Gateway_GW_JoinCancel">
+        <rdf:type rdf:resource="http://example.org/eka/process#Gateway"/>
+        <rdfs:label>GW_JoinCancel</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_CompensationEndEvent_Travel_canceled">
+        <rdf:type rdf:resource="http://example.org/eka/process#CompensationEndEvent"/>
+        <rdfs:label>Travel canceled</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_1">
+        <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+        <rdfs:label>Flow_1</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_2">
+        <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+        <rdfs:label>Flow_2</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_3">
+        <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+        <rdfs:label>Flow_3</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_4">
+        <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+        <rdfs:label>Flow_4</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_5">
+        <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+        <rdfs:label>Flow_5</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_6">
+        <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+        <rdfs:label>Flow_6</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_7">
+        <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+        <rdfs:label>Flow_7</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_8">
+        <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+        <rdfs:label>Flow_8</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_after">
+        <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+        <rdfs:label>after</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_10">
+        <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+        <rdfs:label>Flow_10</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_11">
+        <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+        <rdfs:label>Flow_11</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_12">
+        <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+        <rdfs:label>Flow_12</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_13">
+        <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+        <rdfs:label>Flow_13</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_14">
+        <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+        <rdfs:label>Flow_14</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_15">
+        <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+        <rdfs:label>Flow_15</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_16">
+        <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+        <rdfs:label>Flow_16</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#TextAnnotation_TextAnnotation_0djp0ui">
+        <rdf:type rdf:resource="http://example.org/eka/process#DataArtifacts"/>
+        <rdfs:label>good hotel</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_AssociationFlow_Association_1dkjegt">
+        <rdf:type rdf:resource="http://example.org/eka/process#AssociationFlow"/>
+        <rdfs:label>Association_1dkjegt</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_DataArtifacts_Data_store_reference">
+        <rdf:type rdf:resource="http://example.org/eka/process#DataArtifacts"/>
+        <rdfs:label>Data store reference</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://example.org/eka/process#Travel_Booking_Cancellation_AssociationFlow_DataInputAssociation_0e09tkn">
+        <rdf:type rdf:resource="http://example.org/eka/process#AssociationFlow"/>
+        <rdfs:label>DataInputAssociation_0e09tkn</rdfs:label>
+    </owl:NamedIndividual>
+</rdf:RDF>

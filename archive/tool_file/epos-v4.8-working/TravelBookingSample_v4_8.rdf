@@ -1,0 +1,100 @@
+@prefix ex: <http://example.org/eka/process#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# ---- Core EPOS v4.8 Schema ----
+ex:Project a owl:Class .
+ex:Group a owl:Class .
+ex:Process a owl:Class .
+ex:Activity a owl:Class .
+ex:CompensationTask a owl:Class ; rdfs:subClassOf ex:Activity .
+ex:SubProcess a owl:Class ; rdfs:subClassOf ex:Activity .
+ex:CallActivity a owl:Class ; rdfs:subClassOf ex:Activity .
+ex:Event a owl:Class .
+ex:CompensationEvent a owl:Class ; rdfs:subClassOf ex:Event .
+ex:CompensationBoundaryEvent a owl:Class ; rdfs:subClassOf ex:CompensationEvent .
+ex:CompensationThrowEvent a owl:Class ; rdfs:subClassOf ex:CompensationEvent .
+ex:CompensationEndEvent a owl:Class ; rdfs:subClassOf ex:CompensationEvent .
+ex:Gateway a owl:Class .
+ex:InclusiveGateway a owl:Class ; rdfs:subClassOf ex:Gateway .
+ex:SequenceFlow a owl:Class .
+ex:isDefaultFlow a owl:DatatypeProperty ; rdfs:domain ex:SequenceFlow ; rdfs:range xsd:boolean .
+ex:TextAnnotation a owl:Class .
+ex:hasCompensationHandler a owl:ObjectProperty ; rdfs:domain ex:Activity ; rdfs:range ex:CompensationTask .
+ex:compensatesActivity a owl:ObjectProperty ; rdfs:domain ex:CompensationTask ; rdfs:range ex:Activity .
+ex:triggersCompensation a owl:ObjectProperty ; rdfs:domain ex:CompensationEvent ; rdfs:range ex:Activity .
+ex:isForCompensation a owl:DatatypeProperty ; rdfs:domain ex:Activity ; rdfs:range xsd:boolean .
+
+ex:Project_TravelBookingSample a ex:Project ; rdfs:label "TravelBookingSample" .
+ex:Group_Travel_Reservations a ex:Group ; rdfs:label "Travel & Reservations" .
+ex:Project_TravelBookingSample ex:hasGroup ex:Group_Travel_Reservations .
+ex:Process_Travel_Booking_Cancellation a ex:Process ; rdfs:label "Travel Booking & Cancellation" .
+ex:Group_Travel_Reservations ex:containsProcess ex:Process_Travel_Booking_Cancellation .
+ex:Project_TravelBookingSample ex:hasProcess ex:Process_Travel_Booking_Cancellation .
+
+# ---- Active Process Elements (Travel Booking & Cancellation) ----
+<http://example.org/eka/process#Travel_Booking_Cancellation_Event_Travel_required> a ex:Event ; rdfs:label "Travel required" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_Event_Travel_required> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_Gateway_GW_SplitBook> a ex:Gateway ; rdfs:label "GW_SplitBook" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_Gateway_GW_SplitBook> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_Activity_Book_hotel> a ex:Activity ; rdfs:label "Book hotel" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_Activity_Book_hotel> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_Activity_Book_flight> a ex:Activity ; rdfs:label "Book flight" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_Activity_Book_flight> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_Gateway_GW_JoinBook> a ex:Gateway ; rdfs:label "GW_JoinBook" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_Gateway_GW_JoinBook> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_Event_GW_EventBased> a ex:Event ; rdfs:label "GW_EventBased" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_Event_GW_EventBased> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_Event_Travel_time> a ex:Event ; rdfs:label "Travel time" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_Event_Travel_time> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_Activity_Travel> a ex:Activity ; rdfs:label "Travel" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_Activity_Travel> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_Event_Travel_completed> a ex:Event ; rdfs:label "Travel completed" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_Event_Travel_completed> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_Event_Travel_canceled> a ex:Event ; rdfs:label "Travel canceled" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_Event_Travel_canceled> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_Gateway_GW_SplitCancel> a ex:Gateway ; rdfs:label "GW_SplitCancel" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_Gateway_GW_SplitCancel> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_CompensationTask_Cancel_hotel> a ex:CompensationTask ; rdfs:label "Cancel hotel" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_CompensationTask_Cancel_hotel> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_CompensationTask_Cancel_hotel> ex:isForCompensation "true"^^xsd:boolean .
+<http://example.org/eka/process#Travel_Booking_Cancellation_CompensationTask_Cancel_flight> a ex:CompensationTask ; rdfs:label "Cancel flight" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_CompensationTask_Cancel_flight> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_CompensationTask_Cancel_flight> ex:isForCompensation "true"^^xsd:boolean .
+<http://example.org/eka/process#Travel_Booking_Cancellation_Gateway_GW_JoinCancel> a ex:Gateway ; rdfs:label "GW_JoinCancel" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_Gateway_GW_JoinCancel> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_CompensationEndEvent_Travel_canceled> a ex:CompensationEndEvent ; rdfs:label "Travel canceled" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_CompensationEndEvent_Travel_canceled> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_1> a ex:SequenceFlow ; rdfs:label "Flow_1" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_1> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_2> a ex:SequenceFlow ; rdfs:label "Flow_2" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_2> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_3> a ex:SequenceFlow ; rdfs:label "Flow_3" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_3> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_4> a ex:SequenceFlow ; rdfs:label "Flow_4" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_4> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_5> a ex:SequenceFlow ; rdfs:label "Flow_5" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_5> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_6> a ex:SequenceFlow ; rdfs:label "Flow_6" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_6> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_7> a ex:SequenceFlow ; rdfs:label "Flow_7" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_7> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_8> a ex:SequenceFlow ; rdfs:label "Flow_8" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_8> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_9> a ex:SequenceFlow ; rdfs:label "Flow_9" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_9> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_10> a ex:SequenceFlow ; rdfs:label "Flow_10" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_10> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_11> a ex:SequenceFlow ; rdfs:label "Flow_11" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_11> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_12> a ex:SequenceFlow ; rdfs:label "Flow_12" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_12> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_13> a ex:SequenceFlow ; rdfs:label "Flow_13" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_13> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_14> a ex:SequenceFlow ; rdfs:label "Flow_14" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_14> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_15> a ex:SequenceFlow ; rdfs:label "Flow_15" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_15> .
+<http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_16> a ex:SequenceFlow ; rdfs:label "Flow_16" .
+ex:Process_Travel_Booking_Cancellation ex:hasElement <http://example.org/eka/process#Travel_Booking_Cancellation_SequenceFlow_Flow_16> .

@@ -1,0 +1,76 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix bpmn: <http://www.omg.org/spec/BPMN/20100524/MODEL#> .
+@prefix ex: <http://ea-playground.org/ontology/enterprise-process#> .
+
+ex:Global_Enterprise_Process_Architecture a owl:Ontology ;
+  rdfs:label "Global Enterprise Process Architecture" .
+
+ex:CustomerOrder a owl:Class ;
+  rdfs:label "CustomerOrder" ;
+  rdfs:comment "Commercial order entity across global and regional operations." ;
+  .
+
+ex:CreditAssessment a owl:Class ;
+  rdfs:label "CreditAssessment" ;
+  rdfs:comment "Credit risk validation step and decision record." ;
+  .
+
+ex:FulfillmentSchedule a owl:Class ;
+  rdfs:label "FulfillmentSchedule" ;
+  rdfs:comment "ERP execution schedule for approved orders." ;
+  .
+
+ex:RegionalTaxRule a owl:Class ;
+  rdfs:label "RegionalTaxRule" ;
+  rdfs:comment "Jurisdictional tax calculation and invoice logging policy." ;
+  .
+
+<http://ea-playground.org/ontology/enterprise-process#Regional_Tax_Invoicing_Invoice_Triggered> a owl:NamedIndividual ;
+  .
+
+<http://ea-playground.org/ontology/enterprise-process#Regional_Tax_Invoicing_Apply_Regional_Tax> a owl:NamedIndividual ;
+  .
+
+<http://ea-playground.org/ontology/enterprise-process#Regional_Tax_Invoicing_Tax_Logged> a owl:NamedIndividual ;
+  .
+
+<http://ea-playground.org/ontology/enterprise-process#Regional_Tax_Invoicing_Tax_1> a owl:NamedIndividual ;
+  .
+
+<http://ea-playground.org/ontology/enterprise-process#Regional_Tax_Invoicing_Tax_2> a owl:NamedIndividual ;
+  .
+
+<http://ea-playground.org/ontology/enterprise-process#Global_Order_to_Cash_O2C_Order_Received> a owl:NamedIndividual ;
+  rdfs:label "Order_Received" ;
+  .
+
+<http://ea-playground.org/ontology/enterprise-process#Global_Order_to_Cash_O2C_Validate_Global_Credit> a owl:NamedIndividual ;
+  rdfs:label "Validate_Global_Credit" ;
+  .
+
+<http://ea-playground.org/ontology/enterprise-process#Global_Order_to_Cash_O2C_Approved> a owl:NamedIndividual ;
+  rdfs:label "Approved" ;
+  .
+
+<http://ea-playground.org/ontology/enterprise-process#Global_Order_to_Cash_O2C_Schedule_ERP_Fulfillment> a owl:NamedIndividual ;
+  rdfs:label "Schedule_ERP_Fulfillment" ;
+  .
+
+<http://ea-playground.org/ontology/enterprise-process#Global_Order_to_Cash_O2C_Order_Fulfilled> a owl:NamedIndividual ;
+  rdfs:label "Order_Fulfilled" ;
+  .
+
+<http://ea-playground.org/ontology/enterprise-process#Global_Order_to_Cash_O2C_1> a owl:NamedIndividual ;
+  .
+
+<http://ea-playground.org/ontology/enterprise-process#Global_Order_to_Cash_O2C_2> a owl:NamedIndividual ;
+  .
+
+<http://ea-playground.org/ontology/enterprise-process#Global_Order_to_Cash_O2C_Yes> a owl:NamedIndividual ;
+  rdfs:label "Yes" ;
+  .
+
+<http://ea-playground.org/ontology/enterprise-process#Global_Order_to_Cash_O2C_4> a owl:NamedIndividual ;
+  .

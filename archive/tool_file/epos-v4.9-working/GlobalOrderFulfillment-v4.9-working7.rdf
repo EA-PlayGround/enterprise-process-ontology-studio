@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#"
+         xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+         xmlns:ex="http://example.org/eka/process#"
+         xml:base="http://example.org/eka/process#">
+
+  <owl:Ontology rdf:about="http://example.org/eka/process">
+    <rdfs:label>GlobalOrderFulfillment Ontology (v4.9)</rdfs:label>
+  </owl:Ontology>
+
+  <owl:Class rdf:about="http://example.org/eka/process#Project"/>
+  <owl:Class rdf:about="http://example.org/eka/process#Group"/>
+  <owl:Class rdf:about="http://example.org/eka/process#Process"/>
+  <owl:Class rdf:about="http://example.org/eka/process#ProcessElement"/>
+  <owl:Class rdf:about="http://example.org/eka/process#Activity"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#ProcessElement"/></owl:Class>
+  <owl:Class rdf:about="http://example.org/eka/process#CompensationTask"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#Activity"/></owl:Class>
+  <owl:Class rdf:about="http://example.org/eka/process#SubProcess"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#Activity"/></owl:Class>
+  <owl:Class rdf:about="http://example.org/eka/process#CallActivity"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#Activity"/></owl:Class>
+  <owl:Class rdf:about="http://example.org/eka/process#Participant"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#ProcessElement"/></owl:Class>
+  <owl:Class rdf:about="http://example.org/eka/process#Lane"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#ProcessElement"/></owl:Class>
+  <owl:Class rdf:about="http://example.org/eka/process#Event"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#ProcessElement"/></owl:Class>
+  <owl:Class rdf:about="http://example.org/eka/process#Gateway"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#ProcessElement"/></owl:Class>
+  <owl:Class rdf:about="http://example.org/eka/process#FlowNode"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#ProcessElement"/></owl:Class>
+  <owl:Class rdf:about="http://example.org/eka/process#SequenceFlow"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#ProcessElement"/></owl:Class>
+  <owl:Class rdf:about="http://example.org/eka/process#DefaultFlow"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#SequenceFlow"/></owl:Class>
+  <owl:Class rdf:about="http://example.org/eka/process#AssociationFlow"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#ProcessElement"/></owl:Class>
+  <owl:Class rdf:about="http://example.org/eka/process#TextAnnotation"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#DataArtifact"/></owl:Class>
+  <owl:Class rdf:about="http://www.w3.org/2000/01/rdf-schema#DataArtifact"/>
+  <owl:Class rdf:about="http://example.org/eka/process#DataArtifact"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#ProcessElement"/></owl:Class>
+  <owl:Class rdf:about="http://example.org/eka/process#DataStore"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#DataArtifact"/></owl:Class>
+  <owl:Class rdf:about="http://example.org/eka/process#DataObject"><rdfs:subClassOf rdf:resource="http://example.org/eka/process#DataArtifact"/></owl:Class>
+  <owl:Class rdf:about="http://example.org/eka/process#OrderEntity"><rdfs:label>OrderEntity</rdfs:label></owl:Class>
+  <owl:Class rdf:about="http://example.org/eka/process#FulfillmentTask"><rdfs:label>FulfillmentTask</rdfs:label></owl:Class>
+  <owl:Class rdf:about="http://example.org/eka/process#CustomerParty"><rdfs:label>CustomerParty</rdfs:label></owl:Class>
+
+  <owl:ObjectProperty rdf:about="http://example.org/eka/process#hasGroup"/>
+  <owl:ObjectProperty rdf:about="http://example.org/eka/process#containsProcess"/>
+  <owl:ObjectProperty rdf:about="http://example.org/eka/process#hasProcess"/>
+  <owl:ObjectProperty rdf:about="http://example.org/eka/process#hasElement"/>
+  <owl:ObjectProperty rdf:about="http://example.org/eka/process#callsProcess"/>
+  <owl:ObjectProperty rdf:about="http://example.org/eka/process#includesLane"/>
+  <owl:ObjectProperty rdf:about="http://example.org/eka/process#isAssignedTo"/>
+  <owl:ObjectProperty rdf:about="http://example.org/eka/process#hasIncomingFlow"/>
+  <owl:ObjectProperty rdf:about="http://example.org/eka/process#hasOutgoingFlow"/>
+  <owl:ObjectProperty rdf:about="http://example.org/eka/process#hasSourceNode"/>
+  <owl:ObjectProperty rdf:about="http://example.org/eka/process#hasTargetNode"/>
+  <owl:ObjectProperty rdf:about="http://example.org/eka/process#flowsTo"/>
+  <owl:ObjectProperty rdf:about="http://example.org/eka/process#flowsFrom"><owl:inverseOf rdf:resource="http://example.org/eka/process#flowsTo"/></owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://example.org/eka/process#isAssociatedTo"/>
+  <owl:ObjectProperty rdf:about="http://example.org/eka/process#isAssociatedFrom"><owl:inverseOf rdf:resource="http://example.org/eka/process#isAssociatedTo"/></owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://example.org/eka/process#hasCompensationHandler"/>
+  <owl:ObjectProperty rdf:about="http://example.org/eka/process#compensatesActivity"><owl:inverseOf rdf:resource="http://example.org/eka/process#hasCompensationHandler"/></owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://example.org/eka/process#hasDefaultFlow"/>
+  <owl:DatatypeProperty rdf:about="http://example.org/eka/process#bpmnId"/>
+  <owl:DatatypeProperty rdf:about="http://example.org/eka/process#bpmnType"/>
+  <owl:DatatypeProperty rdf:about="http://example.org/eka/process#isForCompensation"/>
+  <owl:DatatypeProperty rdf:about="http://example.org/eka/process#isDefaultFlow"/>
+
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#GlobalOrderFulfillment">
+    <rdf:type rdf:resource="http://example.org/eka/process#Project"/>
+    <rdfs:label>GlobalOrderFulfillment</rdfs:label>
+    <ex:hasGroup rdf:resource="http://example.org/eka/process#Group_CoreValueStreams"/>
+    <ex:hasProcess rdf:resource="http://example.org/eka/process#Process_OrderToCashOrchestration"/>
+    <ex:hasProcess rdf:resource="http://example.org/eka/process#Process_WarehouseDispatch"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Group_CoreValueStreams">
+    <rdf:type rdf:resource="http://example.org/eka/process#Group"/>
+    <rdfs:label>Core Value Streams</rdfs:label>
+    <ex:containsProcess rdf:resource="http://example.org/eka/process#Process_OrderToCashOrchestration"/>
+    <ex:containsProcess rdf:resource="http://example.org/eka/process#Process_WarehouseDispatch"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Process_OrderToCashOrchestration">
+    <rdf:type rdf:resource="http://example.org/eka/process#Process"/>
+    <rdfs:label>Order-to-Cash Orchestration</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Order-to-Cash_Orchestration_StartEvent_Order_Received">
+    <rdf:type rdf:resource="http://example.org/eka/process#Event"/>
+    <rdfs:label>Order Received</rdfs:label>
+    <ex:bpmnId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Start_Order</ex:bpmnId>
+    <ex:bpmnType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bpmn:startEvent</ex:bpmnType>
+    <ex:hasOutgoingFlow rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_SequenceFlow_Flow_1"/>
+    <ex:flowsTo rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_ServiceTask_Validate_Order"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Order-to-Cash_Orchestration_ServiceTask_Validate_Order">
+    <rdf:type rdf:resource="http://example.org/eka/process#Activity"/>
+    <rdf:type rdf:resource="http://example.org/eka/process#OrderEntity"/>
+    <rdfs:label>Validate Order</rdfs:label>
+    <ex:bpmnId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Task_ValidateOrder</ex:bpmnId>
+    <ex:bpmnType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bpmn:serviceTask</ex:bpmnType>
+    <ex:hasIncomingFlow rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_SequenceFlow_Flow_1"/>
+    <ex:flowsFrom rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_StartEvent_Order_Received"/>
+    <ex:hasOutgoingFlow rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_SequenceFlow_Flow_2"/>
+    <ex:hasOutgoingFlow rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_SequenceFlow_Flow_1pmr7k5"/>
+    <ex:flowsTo rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_ExclusiveGateway_Fulfillment_Path"/>
+    <ex:flowsTo rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_Task_new_task"/>
+    <rdfs:comment>Validates order line items and customer credit.</rdfs:comment>
+    <ex:slaMinutes>5</ex:slaMinutes>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Order-to-Cash_Orchestration_DataOutputAssociation_DataOutputAssociation_1y9s3re">
+    <rdf:type rdf:resource="http://example.org/eka/process#AssociationFlow"/>
+    <rdfs:label>DataOutputAssociation_1y9s3re</rdfs:label>
+    <ex:bpmnId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">DataOutputAssociation_1y9s3re</ex:bpmnId>
+    <ex:bpmnType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bpmn:dataOutputAssociation</ex:bpmnType>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Order-to-Cash_Orchestration_ExclusiveGateway_Fulfillment_Path">
+    <rdf:type rdf:resource="http://example.org/eka/process#Gateway"/>
+    <rdfs:label>Fulfillment Path?</rdfs:label>
+    <ex:bpmnId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Gateway_Fulfill</ex:bpmnId>
+    <ex:bpmnType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bpmn:exclusiveGateway</ex:bpmnType>
+    <ex:hasIncomingFlow rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_SequenceFlow_Flow_2"/>
+    <ex:flowsFrom rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_ServiceTask_Validate_Order"/>
+    <ex:hasOutgoingFlow rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_SequenceFlow_Flow_3"/>
+    <ex:flowsTo rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_CallActivity_Call_Warehouse_Dispatch"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Order-to-Cash_Orchestration_CallActivity_Call_Warehouse_Dispatch">
+    <rdf:type rdf:resource="http://example.org/eka/process#CallActivity"/>
+    <rdf:type rdf:resource="http://example.org/eka/process#FulfillmentTask"/>
+    <rdfs:label>Call: Warehouse Dispatch</rdfs:label>
+    <ex:bpmnId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Call_Warehouse</ex:bpmnId>
+    <ex:bpmnType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bpmn:callActivity</ex:bpmnType>
+    <ex:hasIncomingFlow rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_SequenceFlow_Flow_3"/>
+    <ex:flowsFrom rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_ExclusiveGateway_Fulfillment_Path"/>
+    <ex:hasOutgoingFlow rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_SequenceFlow_Flow_4"/>
+    <ex:flowsTo rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_EndEvent_Order_Completed"/>
+    <rdfs:comment>Delegates fulfillment to Warehouse Dispatch.</rdfs:comment>
+    <ex:callsProcess rdf:resource="http://example.org/eka/process#Process_WarehouseDispatch"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Order-to-Cash_Orchestration_EndEvent_Order_Completed">
+    <rdf:type rdf:resource="http://example.org/eka/process#Event"/>
+    <rdfs:label>Order Completed</rdfs:label>
+    <ex:bpmnId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">End_Order</ex:bpmnId>
+    <ex:bpmnType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bpmn:endEvent</ex:bpmnType>
+    <ex:hasIncomingFlow rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_SequenceFlow_Flow_4"/>
+    <ex:flowsFrom rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_CallActivity_Call_Warehouse_Dispatch"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Order-to-Cash_Orchestration_SequenceFlow_Flow_1">
+    <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+    <rdfs:label>Flow_1</rdfs:label>
+    <ex:bpmnId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Flow_1</ex:bpmnId>
+    <ex:bpmnType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bpmn:sequenceFlow</ex:bpmnType>
+    <ex:hasSourceNode rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_StartEvent_Order_Received"/>
+    <ex:hasTargetNode rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_ServiceTask_Validate_Order"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Order-to-Cash_Orchestration_SequenceFlow_Flow_2">
+    <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+    <rdfs:label>Flow_2</rdfs:label>
+    <ex:bpmnId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Flow_2</ex:bpmnId>
+    <ex:bpmnType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bpmn:sequenceFlow</ex:bpmnType>
+    <ex:hasSourceNode rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_ServiceTask_Validate_Order"/>
+    <ex:hasTargetNode rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_ExclusiveGateway_Fulfillment_Path"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Order-to-Cash_Orchestration_SequenceFlow_Flow_3">
+    <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+    <rdfs:label>Flow_3</rdfs:label>
+    <ex:bpmnId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Flow_3</ex:bpmnId>
+    <ex:bpmnType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bpmn:sequenceFlow</ex:bpmnType>
+    <ex:hasSourceNode rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_ExclusiveGateway_Fulfillment_Path"/>
+    <ex:hasTargetNode rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_CallActivity_Call_Warehouse_Dispatch"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Order-to-Cash_Orchestration_SequenceFlow_Flow_4">
+    <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+    <rdfs:label>Flow_4</rdfs:label>
+    <ex:bpmnId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Flow_4</ex:bpmnId>
+    <ex:bpmnType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bpmn:sequenceFlow</ex:bpmnType>
+    <ex:hasSourceNode rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_CallActivity_Call_Warehouse_Dispatch"/>
+    <ex:hasTargetNode rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_EndEvent_Order_Completed"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Order-to-Cash_Orchestration_DataStoreReference_database">
+    <rdf:type rdf:resource="http://example.org/eka/process#DataStore"/>
+    <rdfs:label>database</rdfs:label>
+    <ex:bpmnId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">DataStoreReference_0chm1b6</ex:bpmnId>
+    <ex:bpmnType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bpmn:dataStoreReference</ex:bpmnType>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Order-to-Cash_Orchestration_Task_new_task">
+    <rdf:type rdf:resource="http://example.org/eka/process#FlowNode"/>
+    <rdfs:label>new task</rdfs:label>
+    <ex:bpmnId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Activity_0uz6r2n</ex:bpmnId>
+    <ex:bpmnType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bpmn:task</ex:bpmnType>
+    <ex:hasIncomingFlow rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_SequenceFlow_Flow_1pmr7k5"/>
+    <ex:flowsFrom rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_ServiceTask_Validate_Order"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Order-to-Cash_Orchestration_DataInputAssociation_DataInputAssociation_196bm1d">
+    <rdf:type rdf:resource="http://example.org/eka/process#AssociationFlow"/>
+    <rdfs:label>DataInputAssociation_196bm1d</rdfs:label>
+    <ex:bpmnId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">DataInputAssociation_196bm1d</ex:bpmnId>
+    <ex:bpmnType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bpmn:dataInputAssociation</ex:bpmnType>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Order-to-Cash_Orchestration_SequenceFlow_Flow_1pmr7k5">
+    <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+    <rdfs:label>Flow_1pmr7k5</rdfs:label>
+    <ex:bpmnId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Flow_1pmr7k5</ex:bpmnId>
+    <ex:bpmnType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bpmn:sequenceFlow</ex:bpmnType>
+    <ex:hasSourceNode rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_ServiceTask_Validate_Order"/>
+    <ex:hasTargetNode rdf:resource="http://example.org/eka/process#Order-to-Cash_Orchestration_Task_new_task"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Order-to-Cash_Orchestration_TextAnnotation_new_order">
+    <rdf:type rdf:resource="http://example.org/eka/process#TextAnnotation"/>
+    <rdfs:label>new order</rdfs:label>
+    <ex:bpmnId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TextAnnotation_1lgy0lq</ex:bpmnId>
+    <ex:bpmnType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bpmn:textAnnotation</ex:bpmnType>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Order-to-Cash_Orchestration_Association_Association_1a4wusn">
+    <rdf:type rdf:resource="http://example.org/eka/process#FlowNode"/>
+    <rdfs:label>Association_1a4wusn</rdfs:label>
+    <ex:bpmnId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Association_1a4wusn</ex:bpmnId>
+    <ex:bpmnType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bpmn:association</ex:bpmnType>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Process_WarehouseDispatch">
+    <rdf:type rdf:resource="http://example.org/eka/process#Process"/>
+    <rdfs:label>Warehouse Dispatch</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Warehouse_Dispatch_StartEvent_Dispatch_Requested">
+    <rdf:type rdf:resource="http://example.org/eka/process#Event"/>
+    <rdfs:label>Dispatch Requested</rdfs:label>
+    <ex:bpmnId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Start_WH</ex:bpmnId>
+    <ex:bpmnType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bpmn:startEvent</ex:bpmnType>
+    <ex:hasOutgoingFlow rdf:resource="http://example.org/eka/process#Warehouse_Dispatch_SequenceFlow_Flow_WH1"/>
+    <ex:flowsTo rdf:resource="http://example.org/eka/process#Warehouse_Dispatch_UserTask_Pick_Pack_Items"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Warehouse_Dispatch_UserTask_Pick_Pack_Items">
+    <rdf:type rdf:resource="http://example.org/eka/process#Activity"/>
+    <rdf:type rdf:resource="http://example.org/eka/process#FulfillmentTask"/>
+    <rdfs:label>Pick &amp; Pack Items</rdfs:label>
+    <ex:bpmnId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Task_PickPack</ex:bpmnId>
+    <ex:bpmnType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bpmn:userTask</ex:bpmnType>
+    <ex:hasIncomingFlow rdf:resource="http://example.org/eka/process#Warehouse_Dispatch_SequenceFlow_Flow_WH1"/>
+    <ex:flowsFrom rdf:resource="http://example.org/eka/process#Warehouse_Dispatch_StartEvent_Dispatch_Requested"/>
+    <ex:hasOutgoingFlow rdf:resource="http://example.org/eka/process#Warehouse_Dispatch_SequenceFlow_Flow_WH2"/>
+    <ex:flowsTo rdf:resource="http://example.org/eka/process#Warehouse_Dispatch_EndEvent_Shipment_Dispatched"/>
+    <rdfs:comment>Warehouse operators pick and pack items.</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Warehouse_Dispatch_EndEvent_Shipment_Dispatched">
+    <rdf:type rdf:resource="http://example.org/eka/process#Event"/>
+    <rdfs:label>Shipment Dispatched</rdfs:label>
+    <ex:bpmnId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">End_WH</ex:bpmnId>
+    <ex:bpmnType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bpmn:endEvent</ex:bpmnType>
+    <ex:hasIncomingFlow rdf:resource="http://example.org/eka/process#Warehouse_Dispatch_SequenceFlow_Flow_WH2"/>
+    <ex:flowsFrom rdf:resource="http://example.org/eka/process#Warehouse_Dispatch_UserTask_Pick_Pack_Items"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Warehouse_Dispatch_SequenceFlow_Flow_WH1">
+    <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+    <rdfs:label>Flow_WH1</rdfs:label>
+    <ex:bpmnId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Flow_WH1</ex:bpmnId>
+    <ex:bpmnType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bpmn:sequenceFlow</ex:bpmnType>
+    <ex:hasSourceNode rdf:resource="http://example.org/eka/process#Warehouse_Dispatch_StartEvent_Dispatch_Requested"/>
+    <ex:hasTargetNode rdf:resource="http://example.org/eka/process#Warehouse_Dispatch_UserTask_Pick_Pack_Items"/>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="http://example.org/eka/process#Warehouse_Dispatch_SequenceFlow_Flow_WH2">
+    <rdf:type rdf:resource="http://example.org/eka/process#SequenceFlow"/>
+    <rdfs:label>Flow_WH2</rdfs:label>
+    <ex:bpmnId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Flow_WH2</ex:bpmnId>
+    <ex:bpmnType rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bpmn:sequenceFlow</ex:bpmnType>
+    <ex:hasSourceNode rdf:resource="http://example.org/eka/process#Warehouse_Dispatch_UserTask_Pick_Pack_Items"/>
+    <ex:hasTargetNode rdf:resource="http://example.org/eka/process#Warehouse_Dispatch_EndEvent_Shipment_Dispatched"/>
+  </owl:NamedIndividual>
+
+</rdf:RDF>

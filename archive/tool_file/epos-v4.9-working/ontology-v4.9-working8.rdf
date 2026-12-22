@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#"
+         xmlns:ex="https://w3id.org/eka/ontology/process#">
+  <owl:Ontology rdf:about="https://w3id.org/eka/ontology/process#proc_root">
+    <rdfs:label>Order to Cash</rdfs:label>
+  </owl:Ontology>
+  <owl:NamedIndividual rdf:about="https://w3id.org/eka/ontology/process#StartEvent_1">
+    <rdf:type rdf:resource="https://w3id.org/eka/ontology/process#DomainEvent" />
+    <rdfs:label>Order Received</rdfs:label>
+    <rdfs:comment>Order intake trigger</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://w3id.org/eka/ontology/process#Task_ValidateOrder">
+    <rdf:type rdf:resource="https://w3id.org/eka/ontology/process#TaskActivity" />
+    <rdfs:label>Validate Order</rdfs:label>
+    <rdfs:comment>Manual or automated order check</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://w3id.org/eka/ontology/process#Gateway_CreditOk">
+    <rdf:type rdf:resource="https://w3id.org/eka/ontology/process#DecisionGateway" />
+    <rdfs:label>Credit Approved?</rdfs:label>
+    <rdfs:comment>Credit threshold evaluation</rdfs:comment>
+    <ex:hasDefaultFlow rdf:resource="https://w3id.org/eka/ontology/process#Flow_Default_Reject" />
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://w3id.org/eka/ontology/process#SubProcess_Fulfillment">
+    <rdf:type rdf:resource="https://w3id.org/eka/ontology/process#SubProcessModule" />
+    <rdfs:label>Fulfillment &amp; Billing</rdfs:label>
+    <rdfs:comment>Nested fulfillment workflow</rdfs:comment>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://w3id.org/eka/ontology/process#EndEvent_Done">
+    <rdf:type rdf:resource="https://w3id.org/eka/ontology/process#TaskActivity" />
+    <rdfs:label>Order Completed</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://w3id.org/eka/ontology/process#EndEvent_Rejected">
+    <rdf:type rdf:resource="https://w3id.org/eka/ontology/process#TaskActivity" />
+    <rdfs:label>Order Rejected</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://w3id.org/eka/ontology/process#SubProcess_Fulfillment_plane">
+    <rdf:type rdf:resource="https://w3id.org/eka/ontology/process#TaskActivity" />
+    <rdfs:label>Fulfillment &amp; Billing</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://w3id.org/eka/ontology/process#TextAnnotation_03dn9si">
+    <rdf:type rdf:resource="https://w3id.org/eka/ontology/process#TaskActivity" />
+    <rdfs:label>TextAnnotation_03dn9si</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="https://w3id.org/eka/ontology/process#Association_1xtxct4">
+    <rdf:type rdf:resource="https://w3id.org/eka/ontology/process#TaskActivity" />
+    <rdfs:label>Association_1xtxct4</rdfs:label>
+  </owl:NamedIndividual>
+</rdf:RDF>
