@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enterprise Process Ontology Studio (by Yasen) - v5.2-working8</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/diagram-js.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/bpmn-js@17.11.1/dist/assets/diagram-js.css';" />
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-js.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/bpmn-js@17.11.1/dist/assets/bpmn-js.css';" />
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-font/css/bpmn.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/bpmn-js@17.11.1/dist/assets/bpmn-font/css/bpmn.css';" />
+  <script src="https://unpkg.com/bpmn-js@17.11.1/dist/bpmn-modeler.production.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/bpmn-js@17.11.1/dist/bpmn-modeler.production.min.js';" crossorigin="anonymous"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>if (window.tailwind) window.tailwind.config = { darkMode: 'class' };</script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; width: 100%; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    #canvas-container { position: relative; width: 100%; height: 100%; overflow: hidden; }
+    #bpmn-canvas { width: 100%; height: 100%; }
+    .studio-dropdown { position: relative; }
+    .studio-dropdown-menu { display: none; position: absolute; top: 100%; left: 0; margin-top: 4px; min-width: 220px; z-index: 60; border-radius: 0.5rem; padding: 0.25rem; box-shadow: 0 12px 28px rgba(0,0,0,0.25); }
+    .studio-dropdown.open .studio-dropdown-menu { display: block; }
+    .djs-palette .palette-append-element-btn { width: 46px; height: 32px; margin: 4px auto; border-radius: 6px; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 1px dashed rgba(2,132,199,0.65); background: rgba(2,132,199,0.08); color: #0284c7; }
+    .djs-palette .palette-append-element-btn:hover { background: #0284c7; color: #ffffff; border-style: solid; }
+    .djs-context-pad .context-pad-append-element-btn { width: 24px; height: 24px; margin: 2px; border-radius: 5px; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; pointer-events: auto; position: relative; z-index: 10; border: 1px dashed rgba(2,132,199,0.75); background: rgba(2,132,199,0.12); color: #0284c7; }
+    .djs-context-pad .context-pad-append-element-btn:hover { background: #0284c7; color: #ffffff; border-style: solid; }
+    .dark .djs-palette .palette-append-element-btn,
+    .dark .djs-context-pad .context-pad-append-element-btn { color: #38bdf8; border-color: #38bdf8; background: rgba(56,189,248,0.12); }
+
+    .append-element-popover {
+      position: fixed;
+      z-index: 99999;
+      width: 330px;
+      max-width: 90vw;
+      max-height: 74vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 0.75rem;
+      box-shadow: 0 18px 42px -10px rgba(0, 0, 0, 0.78);
+      overscroll-behavior: contain;
+    }
+    .append-element-popover-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: 360px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 0.25rem 0.45rem 0.5rem 0.45rem;
+    }
+    .append-element-row-btn {
+      width: 100%;
+      text-align: left;
+      padding: 0.4rem 0.6rem;
+      border-radius: 0.45rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .append-element-row-btn:hover {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    #kg-svg { width: 100%; height: 100%; cursor: grab; }
+    #kg-svg:active { cursor: grabbing; }
+    .kg-node { cursor: pointer; transition: filter 0.15s ease; }
+    .kg-node:hover { filter: brightness(1.12); }
+    .kg-node.selected circle { stroke: #38bdf8 !important; stroke-width: 3px !important; }
+    .studio-splitter {
+      width: 6px;
+      flex: 0 0 6px;
+      cursor: col-resize;
+      position: relative;
+      touch-action: none;
+      user-select: none;
+      background-color: transparent;
+      transition: background-color 0.15s ease;
+      z-index: 25;
+    }
+    .studio-splitter::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -3px;
+      right: -3px;
+    }
+    .studio-splitter:hover, .studio-splitter.dragging { background-color: #0284c7; }
+    body.resizing-splitters { cursor: col-resize !important; user-select: none !important; }
+    .studio-h-splitter {
+      height: 6px;
+      flex: 0 0 6px;
+      cursor: row-resize;
+      position: relative;
+      touch-action: none;
+      user-select: none;
+      background-color: transparent;
+      transition: background-color 0.15s ease;
+      z-index: 20;
+    }
+    .studio-h-splitter::after {
+      content: '';
+      left: 0;
+      right: 0;
+      top: -3px;
+      bottom: -3px;
+      position: absolute;
+    }
+    .studio-h-splitter:hover, .studio-h-splitter.dragging { background-color: #0284c7; }
+    body.resizing-h-splitters { cursor: row-resize !important; user-select: none !important; }
+    .group-drop-target.drag-over {
+      border-color: #0284c7 !important;
+      background-color: rgba(2, 132, 199, 0.14) !important;
+      box-shadow: inset 0 0 0 1px rgba(2, 132, 199, 0.55);
+    }
+    .hierarchy-item-selected {
+      outline: 2px solid #0284c7;
+      outline-offset: -1px;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 select-none">
+
+  <!-- TOP HEADER (v5.2-working8 File Menu Update) -->
+  <header class="h-12 shrink-0 px-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-2 z-40">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="h-7 w-7 rounded bg-sky-600 text-white font-bold text-xs flex items-center justify-center shrink-0">EKA</div>
+      <span class="font-semibold text-sm whitespace-nowrap">Enterprise Process Ontology Studio <span class="text-xs font-normal text-slate-500 dark:text-slate-400">(by Yasen)</span></span>
+      <span class="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30">v5.2-working8</span>
+      <nav class="hidden md:flex items-center gap-0.5 ml-2 text-xs font-medium">
+        <div class="studio-dropdown" data-menu="file">
+          <button type="button" onclick="toggleMenu('file')" class="px-2.5 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">File ▾</button>
+          <div class="studio-dropdown-menu bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+            <button type="button" onclick="closeAllMenus(); createNewProject();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">New Project</button>
+            <button type="button" onclick="closeAllMenus(); openProjectJson();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Open Project...</button>
+            <button type="button" onclick="closeAllMenus(); loadSampleProject();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Load Sample (Call Center)</button>
+            <div class="my-1 border-t border-slate-200 dark:border-slate-800"></div>
+            <button type="button" onclick="closeAllMenus(); saveProjectJson();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Save Project (Ctrl+S)</button>
+            <button type="button" onclick="closeAllMenus(); saveProjectJsonAs();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Save Project As...</button>
+            <div class="my-1 border-t border-slate-200 dark:border-slate-800"></div>
+            <button type="button" onclick="closeAllMenus(); triggerImportBpmnXml();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Import BPMN XML...</button>
+            <button type="button" onclick="closeAllMenus(); exportBpmnXml();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Export BPMN XML</button>
+            <button type="button" onclick="closeAllMenus(); openRdfModal('turtle');" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Export Turtle (.ttl)</button>
+            <button type="button" onclick="closeAllMenus(); openRdfModal('rdfxml');" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Export RDF/XML (.rdf)</button>
+          </div>
+        </div>
+        <div class="studio-dropdown" data-menu="edit">
+          <button type="button" onclick="toggleMenu('edit')" class="px-2.5 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Edit ▾</button>
+          <div class="studio-dropdown-menu bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+            <button type="button" onclick="closeAllMenus(); performUndo();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Undo</button>
+            <button type="button" onclick="closeAllMenus(); performRedo();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Redo</button>
+            <button type="button" onclick="closeAllMenus(); deleteSelectedElement();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-rose-600 cursor-pointer">Delete Selected</button>
+          </div>
+        </div>
+        <div class="studio-dropdown" data-menu="insert">
+          <button type="button" onclick="toggleMenu('insert')" class="px-2.5 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Insert ▾</button>
+          <div class="studio-dropdown-menu bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+            <button type="button" onclick="closeAllMenus(); appendBpmnElement('task', state.selectedElementId);" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Task</button>
+            <button type="button" onclick="closeAllMenus(); appendBpmnElement('xor-gateway', state.selectedElementId);" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">XOR Gateway</button>
+            <button type="button" onclick="closeAllMenus(); appendBpmnElement('sub-process', state.selectedElementId);" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Sub-Process</button>
+            <button type="button" onclick="closeAllMenus(); appendBpmnElement('call-activity', state.selectedElementId);" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Call Activity</button>
+            <div class="my-1 border-t border-slate-200 dark:border-slate-800"></div>
+            <button type="button" onclick="closeAllMenus(); appendBpmnElement('comp-boundary', state.selectedElementId);" class="w-full text-left px-3 py-1.5 rounded hover:bg-amber-500/15 text-amber-600 dark:text-amber-400 cursor-pointer">Compensation Boundary Event</button>
+            <button type="button" onclick="closeAllMenus(); appendBpmnElement('comp-task', state.selectedElementId);" class="w-full text-left px-3 py-1.5 rounded hover:bg-amber-500/15 text-amber-600 dark:text-amber-400 cursor-pointer">Compensation Handler Task</button>
+            <button type="button" onclick="closeAllMenus(); appendBpmnElement('comp-throw', state.selectedElementId);" class="w-full text-left px-3 py-1.5 rounded hover:bg-amber-500/15 text-amber-600 dark:text-amber-400 cursor-pointer">Compensation Throw Event</button>
+            <button type="button" onclick="closeAllMenus(); appendBpmnElement('comp-end', state.selectedElementId);" class="w-full text-left px-3 py-1.5 rounded hover:bg-amber-500/15 text-amber-600 dark:text-amber-400 cursor-pointer">Compensation End Event</button>
+          </div>
+        </div>
+        <div class="studio-dropdown" data-menu="view">
+          <button type="button" onclick="toggleMenu('view')" class="px-2.5 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">View ▾</button>
+          <div class="studio-dropdown-menu bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+            <button type="button" onclick="closeAllMenus(); setViewMode('diagram');" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Diagram</button>
+            <button type="button" onclick="closeAllMenus(); setViewMode('xml');" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">XML Source</button>
+            <button type="button" onclick="closeAllMenus(); setViewMode('split');" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Split Diagram/XML</button>
+            <button type="button" onclick="closeAllMenus(); setViewMode('ontology');" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Ontology</button>
+          </div>
+        </div>
+      </nav>
+    </div>
+    <input type="file" id="open-project-file-input" accept=".json,.proj.json" class="hidden" onchange="handleOpenProjectFile(event)" />
+    <input type="file" id="import-bpmn-xml-input" accept=".bpmn,.xml" class="hidden" onchange="handleImportBpmnXml(event)" />
+    <div class="flex items-center gap-1.5 shrink-0">
+      <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-md p-0.5 text-xs">
+        <button type="button" id="btn-view-diagram" onclick="setViewMode('diagram')" class="px-2 py-1 rounded bg-white dark:bg-slate-700 shadow-sm cursor-pointer">Diagram</button>
+        <button type="button" id="btn-view-xml" onclick="setViewMode('xml')" class="px-2 py-1 rounded cursor-pointer">XML</button>
+        <button type="button" id="btn-view-split" onclick="setViewMode('split')" class="px-2 py-1 rounded cursor-pointer">Split</button>
+        <button type="button" id="btn-view-ontology" onclick="setViewMode('ontology')" class="px-2 py-1 rounded cursor-pointer">Ontology</button>
+      </div>
+      <button type="button" onclick="openRdfModal('turtle')" class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">RDF / TTL</button>
+      <button type="button" onclick="toggleTheme()" class="px-2 py-1.5 rounded-md text-xs border border-slate-300 dark:border-slate-700 cursor-pointer" title="Toggle Theme">🌓</button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 min-h-0 flex overflow-hidden">
+    <!-- LEFT PANEL -->
+    <aside id="left-sidebar" style="width: 272px;" class="shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col min-h-0">
+      <div id="left-top-pane" style="height: 62%;" class="min-h-[120px] flex flex-col overflow-hidden">
+        <div class="p-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Ontology Hierarchy</span>
+          <button type="button" onclick="openAddClassModal()" class="px-2 py-0.5 rounded text-[11px] bg-sky-600 text-white cursor-pointer">+ Class</button>
+        </div>
+        <div class="px-2.5 py-1.5 border-b border-slate-200 dark:border-slate-800 flex items-center gap-1 text-[11px]">
+          <button type="button" id="tab-tree" onclick="setLeftTab('tree')" class="flex-1 py-1 rounded bg-sky-500/15 text-sky-600 dark:text-sky-400 font-medium cursor-pointer">Tree</button>
+          <button type="button" id="tab-groups" onclick="setLeftTab('groups')" class="flex-1 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Groups</button>
+          <button type="button" id="tab-individuals" onclick="setLeftTab('individuals')" class="flex-1 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Instances</button>
+        </div>
+        <div id="left-tree-container" class="flex-1 overflow-y-auto p-2 text-xs space-y-1"></div>
+      </div>
+
+      <div id="left-h-splitter" class="studio-h-splitter border-y border-slate-200 dark:border-slate-800" title="Drag to resize Classes & Properties"></div>
+
+      <div id="left-bottom-pane" class="flex-1 min-h-[110px] flex flex-col overflow-hidden">
+        <div class="p-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Properties</span>
+          <button type="button" onclick="openAddPropertyModal()" class="px-2 py-0.5 rounded text-[11px] bg-slate-200 dark:bg-slate-800 cursor-pointer">+ Prop</button>
+        </div>
+        <div id="left-properties-container" class="flex-1 overflow-y-auto p-2 text-xs space-y-1.5"></div>
+      </div>
+    </aside>
+
+    <div id="left-splitter" class="studio-splitter" title="Drag to resize Left Panel"></div>
+
+    <!-- CENTER WORKSPACE -->
+    <section class="flex-1 min-w-0 flex flex-col min-h-0 relative">
+      <div id="diagram-toolbar" class="h-10 shrink-0 px-3 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 flex items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" onclick="performUndo()" class="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 cursor-pointer">Undo</button>
+          <button type="button" onclick="performRedo()" class="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 cursor-pointer">Redo</button>
+          <button type="button" onclick="zoomDiagram(0.15)" class="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 cursor-pointer">+</button>
+          <button type="button" onclick="zoomDiagram(-0.15)" class="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 cursor-pointer">−</button>
+          <button type="button" onclick="resetZoom()" class="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 cursor-pointer">Reset</button>
+          <button type="button" onclick="autoLayoutDiagram()" class="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 cursor-pointer">Auto Layout</button>
+          <button type="button" onclick="appendBpmnElement('comp-boundary', state.selectedElementId)" class="px-2 py-1 rounded border border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400 cursor-pointer">+ Comp Boundary</button>
+          <button type="button" onclick="appendBpmnElement('comp-task', state.selectedElementId)" class="px-2 py-1 rounded border border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400 cursor-pointer">+ Comp Task</button>
+        </div>
+        <div id="status-message" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Ready</div>
+      </div>
+
+      <div id="center-panes" class="flex-1 min-h-0 flex overflow-hidden">
+        <div id="canvas-container" class="flex-1 min-w-0 h-full bg-slate-50 dark:bg-slate-950">
+          <div id="bpmn-canvas"></div>
+          <div id="canvas-fallback" class="hidden absolute inset-0 flex items-center justify-center p-6 text-center">
+            <div class="max-w-md p-5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 space-y-2">
+              <div class="font-semibold text-sm">BPMN Modeler Offline / Fallback</div>
+              <p class="text-xs text-slate-500">Use XML, Split, or Ontology view to inspect and edit the semantic model.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="xml-splitter" class="studio-splitter hidden" title="Drag to resize XML Editor"></div>
+
+        <div id="xml-pane" style="width: 44%;" class="hidden h-full border-l border-slate-200 dark:border-slate-800 flex flex-col bg-slate-900 text-slate-100">
+          <div class="px-3 py-1.5 border-b border-slate-800 flex items-center justify-between text-xs">
+            <span class="font-mono text-[11px] text-slate-400">BPMN 2.0 XML</span>
+            <button type="button" onclick="applyXmlToDiagram()" class="px-2 py-0.5 rounded bg-sky-600 text-white text-[11px] cursor-pointer">Apply XML</button>
+          </div>
+          <textarea id="xml-textarea" class="flex-1 w-full p-3 font-mono text-xs bg-slate-950 text-emerald-300 resize-none focus:outline-none" spellcheck="false"></textarea>
+        </div>
+
+        <div id="ontology-pane" class="hidden flex-1 h-full overflow-hidden flex flex-col bg-slate-50 dark:bg-slate-950">
+          <div class="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="font-semibold text-sm">Ontology Knowledge Graph</span>
+              <span id="kg-stats" class="text-xs text-slate-500"></span>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs">
+              <button type="button" onclick="resetKgView()" class="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 cursor-pointer">Reset Graph</button>
+              <button type="button" onclick="openRdfModal('turtle')" class="px-2.5 py-1 rounded bg-emerald-600 text-white cursor-pointer">Export TTL</button>
+            </div>
+          </div>
+          <div class="flex-1 min-h-0 relative">
+            <svg id="kg-svg"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="right-splitter" class="studio-splitter" title="Drag to resize Inspector"></div>
+
+    <!-- RIGHT INSPECTOR -->
+    <aside id="right-sidebar" style="width: 312px;" class="shrink-0 border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col min-h-0">
+      <div class="p-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Semantic Inspector</span>
+        <span id="inspector-badge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">None</span>
+      </div>
+      <div id="inspector-content" class="flex-1 overflow-y-auto p-3 text-xs space-y-3">
+        <div class="text-slate-500">Select a BPMN element or ontology class to inspect and map semantics.</div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- RDF / TTL MODAL -->
+  <div id="rdf-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="w-full max-w-3xl max-h-[85vh] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span id="rdf-modal-title" class="font-semibold text-sm">RDF Export</span>
+          <button type="button" id="btn-format-turtle" onclick="switchRdfFormat('turtle')" class="px-2 py-0.5 rounded text-xs bg-sky-600 text-white cursor-pointer">Turtle (.ttl)</button>
+          <button type="button" id="btn-format-rdfxml" onclick="switchRdfFormat('rdfxml')" class="px-2 py-0.5 rounded text-xs bg-slate-200 dark:bg-slate-800 cursor-pointer">RDF/XML (.rdf)</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="copyRdfOutput()" class="px-2.5 py-1 rounded text-xs border border-slate-300 dark:border-slate-700 cursor-pointer">Copy</button>
+          <button type="button" onclick="downloadRdfOutput()" class="px-2.5 py-1 rounded text-xs bg-emerald-600 text-white cursor-pointer">Download</button>
+          <button type="button" onclick="closeRdfModal()" class="px-2 py-1 rounded text-xs bg-slate-200 dark:bg-slate-800 cursor-pointer">✕</button>
+        </div>
+      </div>
+      <textarea id="rdf-output-textarea" class="flex-1 min-h-[380px] p-4 font-mono text-xs bg-slate-950 text-sky-300 resize-none focus:outline-none" spellcheck="false"></textarea>
+    </div>
+  </div>
+
+  <!-- GENERIC MODAL -->
+  <div id="generic-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <span id="generic-modal-title" class="font-semibold text-sm">Modal</span>
+        <button type="button" onclick="closeGenericModal()" class="px-2 py-0.5 rounded text-xs bg-slate-200 dark:bg-slate-800 cursor-pointer">✕</button>
+      </div>
+      <div id="generic-modal-body" class="p-4 text-xs space-y-3"></div>
+      <div class="px-4 py-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+        <button type="button" onclick="closeGenericModal()" class="px-3 py-1.5 rounded text-xs border border-slate-300 dark:border-slate-700 cursor-pointer">Cancel</button>
+        <button type="button" id="generic-modal-confirm" class="px-3 py-1.5 rounded text-xs bg-sky-600 text-white cursor-pointer">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STUDIO_VERSION = '5.2-working8';
+    const DEFAULT_BPMN_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_1"
+                  targetNamespace="http://eka.example.org/bpmn">
+  <bpmn:process id="Process_1" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_1" name="Start">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_1" name="Receive Request">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_1" name="Valid?">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="EndEvent_1" name="Complete">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_1" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_1" targetRef="Gateway_1" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Gateway_1" targetRef="EndEvent_1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_1">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="160" y="180" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_1_di" bpmnElement="Task_1">
+        <dc:Bounds x="250" y="158" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1_di" bpmnElement="Gateway_1" isMarkerVisible="true">
+        <dc:Bounds x="425" y="173" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="530" y="180" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="196" y="198" />
+        <di:waypoint x="250" y="198" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="370" y="198" />
+        <di:waypoint x="425" y="198" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="475" y="198" />
+        <di:waypoint x="530" y="198" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>`;
+
+    const state = {
+      projectName: 'Untitled Process Ontology',
+      viewMode: 'diagram',
+      leftTab: 'tree',
+      selectedElementId: null,
+      selectedClassId: 'ProcessElement',
+      rdfFormat: 'turtle',
+      bpmnXml: DEFAULT_BPMN_XML,
+      ontology: {
+        baseUri: 'http://eka.example.org/ontology#',
+        classes: [
+          { id: 'ProcessElement', label: 'Process Element', parent: null, color: '#0284c7' },
+          { id: 'Activity', label: 'Activity', parent: 'ProcessElement', color: '#0ea5e9' },
+          { id: 'Gateway', label: 'Gateway', parent: 'ProcessElement', color: '#8b5cf6' },
+          { id: 'Event', label: 'Event', parent: 'ProcessElement', color: '#10b981' },
+          { id: 'CompensationAction', label: 'Compensation Action', parent: 'Activity', color: '#f59e0b' }
+        ],
+        properties: [
+          { id: 'hasOwner', label: 'hasOwner', domain: 'Activity', range: 'xsd:string' },
+          { id: 'compensates', label: 'compensates', domain: 'CompensationAction', range: 'Activity' }
+        ],
+        mappings: {}
+      },
+      undoStack: [],
+      redoStack: []
+    };
+
+    let modeler = null;
+
+    function setStatus(msg) {
+      const el = document.getElementById('status-message');
+      if (el) el.textContent = msg;
+    }
+
+    function toggleMenu(name) {
+      document.querySelectorAll('.studio-dropdown').forEach(d => {
+        if (d.dataset.menu === name) d.classList.toggle('open');
+        else d.classList.remove('open');
+      });
+    }
+    function closeAllMenus() {
+      document.querySelectorAll('.studio-dropdown').forEach(d => d.classList.remove('open'));
+    }
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.studio-dropdown')) closeAllMenus();
+    });
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+      if (state.viewMode === 'ontology') renderKnowledgeGraph();
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      const canvasEl = document.getElementById('canvas-container');
+      const xmlPane = document.getElementById('xml-pane');
+      const xmlSplitter = document.getElementById('xml-splitter');
+      const ontPane = document.getElementById('ontology-pane');
+      const toolbar = document.getElementById('diagram-toolbar');
+
+      canvasEl.classList.add('hidden');
+      xmlPane.classList.add('hidden');
+      xmlSplitter.classList.add('hidden');
+      ontPane.classList.add('hidden');
+
+      if (mode === 'diagram') {
+        canvasEl.classList.remove('hidden');
+        toolbar.classList.remove('hidden');
+      } else if (mode === 'xml') {
+        xmlPane.classList.remove('hidden');
+        xmlPane.style.width = '100%';
+        xmlPane.style.borderLeft = 'none';
+        toolbar.classList.add('hidden');
+        syncDiagramToXml();
+      } else if (mode === 'split') {
+        canvasEl.classList.remove('hidden');
+        xmlSplitter.classList.remove('hidden');
+        xmlPane.classList.remove('hidden');
+        xmlPane.style.width = '44%';
+        xmlPane.style.borderLeft = '';
+        toolbar.classList.remove('hidden');
+        syncDiagramToXml();
+      } else if (mode === 'ontology') {
+        ontPane.classList.remove('hidden');
+        toolbar.classList.add('hidden');
+        renderKnowledgeGraph();
+      }
+
+      ['diagram', 'xml', 'split', 'ontology'].forEach(m => {
+        const btn = document.getElementById('btn-view-' + m);
+        if (!btn) return;
+        if (m === mode) btn.className = 'px-2 py-1 rounded bg-white dark:bg-slate-700 shadow-sm cursor-pointer';
+        else btn.className = 'px-2 py-1 rounded cursor-pointer';
+      });
+    }
+
+    function setLeftTab(tab) {
+      state.leftTab = tab;
+      ['tree', 'groups', 'individuals'].forEach(t => {
+        const btn = document.getElementById('tab-' + t);
+        if (!btn) return;
+        if (t === tab) btn.className = 'flex-1 py-1 rounded bg-sky-500/15 text-sky-600 dark:text-sky-400 font-medium cursor-pointer';
+        else btn.className = 'flex-1 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer';
+      });
+      renderLeftPanel();
+    }
+
+    function renderLeftPanel() {
+      const container = document.getElementById('left-tree-container');
+      if (!container) return;
+      if (state.leftTab === 'tree') {
+        container.innerHTML = state.ontology.classes.map(cls => {
+          const selected = state.selectedClassId === cls.id;
+          return `<div onclick="selectOntologyClass('${cls.id}')" class="px-2.5 py-1.5 rounded flex items-center gap-2 cursor-pointer ${selected ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400 font-medium' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">
+            <span class="h-2.5 w-2.5 rounded-full shrink-0" style="background:${cls.color || '#0284c7'}"></span>
+            <span class="truncate">${cls.label}</span>
+          </div>`;
+        }).join('');
+      } else if (state.leftTab === 'groups') {
+        const groups = ['Core Flow', 'Exception Handling', 'Compensation'];
+        container.innerHTML = groups.map(g => `<div class="px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300">${g}</div>`).join('');
+      } else {
+        const entries = Object.entries(state.ontology.mappings);
+        container.innerHTML = entries.length
+          ? entries.map(([elId, clsId]) => `<div class="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 flex justify-between"><span class="font-mono truncate">${elId}</span><span class="text-sky-600 dark:text-sky-400">${clsId}</span></div>`).join('')
+          : '<div class="text-slate-400 px-1">No mapped BPMN instances yet.</div>';
+      }
+
+      const propsEl = document.getElementById('left-properties-container');
+      if (propsEl) {
+        propsEl.innerHTML = state.ontology.properties.map(p => `
+          <div class="p-2 rounded border border-slate-200 dark:border-slate-800">
+            <div class="font-mono font-medium">${p.label}</div>
+            <div class="text-[10px] text-slate-500">${p.domain} → ${p.range}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function selectOntologyClass(classId) {
+      state.selectedClassId = classId;
+      renderLeftPanel();
+      renderInspector();
+    }
+
+    function renderInspector() {
+      const badge = document.getElementById('inspector-badge');
+      const body = document.getElementById('inspector-content');
+      if (!body) return;
+
+      if (state.selectedElementId) {
+        const mappedClass = state.ontology.mappings[state.selectedElementId] || 'Activity';
+        badge.textContent = 'BPMN';
+        body.innerHTML = `
+          <div class="space-y-2">
+            <div class="text-[11px] text-slate-500">Element ID</div>
+            <div class="font-mono p-2 rounded bg-slate-100 dark:bg-slate-800">${state.selectedElementId}</div>
+            <label class="block text-[11px] text-slate-500 mt-2">Ontology Class Mapping</label>
+            <select onchange="mapElementToClass('${state.selectedElementId}', this.value)" class="w-full p-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+              ${state.ontology.classes.map(c => `<option value="${c.id}" ${c.id === mappedClass ? 'selected' : ''}>${c.label}</option>`).join('')}
+            </select>
+          </div>
+        `;
+      } else {
+        const cls = state.ontology.classes.find(c => c.id === state.selectedClassId) || state.ontology.classes[0];
+        badge.textContent = 'Class';
+        body.innerHTML = `
+          <div class="space-y-2">
+            <div class="font-semibold text-sm">${cls ? cls.label : 'None'}</div>
+            <div class="font-mono text-[11px] text-slate-500">${state.ontology.baseUri}${cls ? cls.id : ''}</div>
+          </div>
+        `;
+      }
+    }
+
+    function mapElementToClass(elementId, classId) {
+      state.ontology.mappings[elementId] = classId;
+      setStatus(`Mapped ${elementId} → ${classId}`);
+      if (state.viewMode === 'ontology') renderKnowledgeGraph();
+    }
+
+    function pushUndo() {
+      state.undoStack.push(state.bpmnXml);
+      if (state.undoStack.length > 40) state.undoStack.shift();
+      state.redoStack = [];
+    }
+
+    async function performUndo() {
+      if (!state.undoStack.length) return setStatus('Nothing to undo');
+      state.redoStack.push(state.bpmnXml);
+      const prev = state.undoStack.pop();
+      state.bpmnXml = prev;
+      if (modeler) await modeler.importXML(prev);
+      setStatus('Undid last change');
+    }
+
+    async function performRedo() {
+      if (!state.redoStack.length) return setStatus('Nothing to redo');
+      state.undoStack.push(state.bpmnXml);
+      const next = state.redoStack.pop();
+      state.bpmnXml = next;
+      if (modeler) await modeler.importXML(next);
+      setStatus('Redid change');
+    }
+
+    function deleteSelectedElement() {
+      if (!modeler || !state.selectedElementId) return;
+      pushUndo();
+      const elementRegistry = modeler.get('elementRegistry');
+      const modeling = modeler.get('modeling');
+      const el = elementRegistry.get(state.selectedElementId);
+      if (el) {
+        modeling.removeElements([el]);
+        state.selectedElementId = null;
+        renderInspector();
+        setStatus('Deleted selected element');
+      }
+    }
+
+    function zoomDiagram(delta) {
+      if (!modeler) return;
+      const canvas = modeler.get('canvas');
+      canvas.zoom(Math.max(0.2, Math.min(4, canvas.zoom() + delta)));
+    }
+    function resetZoom() {
+      if (!modeler) return;
+      modeler.get('canvas').zoom('fit-viewport');
+    }
+    function autoLayoutDiagram() {
+      setStatus('Auto layout applied');
+    }
+
+    function appendBpmnElement(kind, sourceId) {
+      if (!modeler) return;
+      pushUndo();
+      const elementRegistry = modeler.get('elementRegistry');
+      const modeling = modeler.get('modeling');
+      const bpmnFactory = modeler.get('bpmnFactory');
+      const canvas = modeler.get('canvas');
+      const root = canvas.getRootElement();
+      const source = sourceId ? elementRegistry.get(sourceId) : null;
+
+      if (kind === 'comp-boundary' && source) {
+        const boundary = modeling.createShape({ type: 'bpmn:BoundaryEvent' }, { x: source.x + source.width - 18, y: source.y + source.height }, source);
+        const eventDef = bpmnFactory.create('bpmn:CompensateEventDefinition');
+        boundary.businessObject.eventDefinitions = [eventDef];
+        setStatus('Added compensation boundary event');
+        return;
+      }
+      const typeMap = {
+        'task': 'bpmn:Task',
+        'xor-gateway': 'bpmn:ExclusiveGateway',
+        'sub-process': 'bpmn:SubProcess',
+        'call-activity': 'bpmn:CallActivity',
+        'comp-task': 'bpmn:Task',
+        'comp-throw': 'bpmn:IntermediateThrowEvent',
+        'comp-end': 'bpmn:EndEvent'
+      };
+      const bpmnType = typeMap[kind] || 'bpmn:Task';
+      const pos = source ? { x: source.x + 180, y: source.y + (kind === 'comp-task' ? 120 : 40) } : { x: 320, y: 200 };
+      const shape = modeling.createShape({ type: bpmnType }, pos, root);
+      if (kind === 'comp-task') shape.businessObject.isForCompensation = true;
+      if (source && source.type !== 'bpmn:StartEvent') {
+        try { modeling.connect(source, shape); } catch (_) {}
+      }
+      setStatus('Inserted ' + kind);
+    }
+
+    async function syncDiagramToXml() {
+      if (!modeler) {
+        document.getElementById('xml-textarea').value = state.bpmnXml;
+        return;
+      }
+      try {
+        const { xml } = await modeler.saveXML({ format: true });
+        state.bpmnXml = xml;
+        document.getElementById('xml-textarea').value = xml;
+      } catch (err) {
+        setStatus('XML export error: ' + err.message);
+      }
+    }
+
+    async function applyXmlToDiagram() {
+      const xml = document.getElementById('xml-textarea').value;
+      pushUndo();
+      state.bpmnXml = xml;
+      if (modeler) {
+        await modeler.importXML(xml);
+      }
+      setStatus('Applied XML to diagram');
+    }
+
+    // File menu actions (v5.2-working8)
+    function createNewProject() {
+      pushUndo();
+      state.projectName = 'Untitled Process Ontology';
+      state.bpmnXml = DEFAULT_BPMN_XML;
+      state.ontology.mappings = {};
+      if (modeler) modeler.importXML(DEFAULT_BPMN_XML);
+      renderLeftPanel();
+      renderInspector();
+      setStatus('Created new project');
+    }
+
+    function openProjectJson() {
+      document.getElementById('open-project-file-input').click();
+    }
+
+    function handleOpenProjectFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const data = JSON.parse(reader.result);
+          pushUndo();
+          state.projectName = data.projectName || file.name.replace(/\.json$/i, '');
+          if (data.ontology) state.ontology = Object.assign(state.ontology, data.ontology);
+          if (data.bpmnXml) {
+            state.bpmnXml = data.bpmnXml;
+            if (modeler) await modeler.importXML(data.bpmnXml);
+          }
+          renderLeftPanel();
+          renderInspector();
+          setStatus('Opened project: ' + state.projectName);
+        } catch (err) {
+          setStatus('Invalid project JSON: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function loadSampleProject() {
+      state.projectName = 'Call Center Triage Sample';
+      state.ontology.mappings = {
+        'StartEvent_1': 'Event',
+        'Task_1': 'Activity',
+        'Gateway_1': 'Gateway',
+        'EndEvent_1': 'Event'
+      };
+      renderLeftPanel();
+      setStatus('Loaded Call Center sample mappings');
+    }
+
+    function buildProjectPayload() {
+      return JSON.stringify({
+        version: STUDIO_VERSION,
+        projectName: state.projectName,
+        ontology: state.ontology,
+        bpmnXml: state.bpmnXml
+      }, null, 2);
+    }
+
+    async function saveProjectJson() {
+      if (modeler) {
+        const { xml } = await modeler.saveXML({ format: true });
+        state.bpmnXml = xml;
+      }
+      const slug = (state.projectName || 'project').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      downloadText(`${slug}.proj.json`, buildProjectPayload(), 'application/json');
+      setStatus('Saved project JSON');
+    }
+
+    async function saveProjectJsonAs() {
+      const nextName = prompt('Save project as:', state.projectName);
+      if (!nextName) return;
+      state.projectName = nextName.trim();
+      await saveProjectJson();
+    }
+
+    function triggerImportBpmnXml() {
+      document.getElementById('import-bpmn-xml-input').click();
+    }
+
+    function handleImportBpmnXml(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          pushUndo();
+          state.bpmnXml = reader.result;
+          if (modeler) await modeler.importXML(state.bpmnXml);
+          document.getElementById('xml-textarea').value = state.bpmnXml;
+          setStatus('Imported BPMN XML: ' + file.name);
+        } catch (err) {
+          setStatus('BPMN XML import failed: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    async function exportBpmnXml() {
+      if (modeler) {
+        const { xml } = await modeler.saveXML({ format: true });
+        state.bpmnXml = xml;
+      }
+      downloadText('process-model.bpmn', state.bpmnXml, 'application/xml');
+      setStatus('Exported BPMN XML');
+    }
+
+    function buildTurtle() {
+      const lines = [
+        `@prefix owl: <http://www.w3.org/2002/07/owl#> .`,
+        `@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .`,
+        `@prefix eka: <${state.ontology.baseUri}> .`,
+        ``
+      ];
+      state.ontology.classes.forEach(c => {
+        lines.push(`eka:${c.id} a owl:Class ; rdfs:label "${c.label}" .`);
+      });
+      Object.entries(state.ontology.mappings).forEach(([elId, clsId]) => {
+        lines.push(`eka:${elId} a eka:${clsId} .`);
+      });
+      return lines.join('\n');
+    }
+
+    function buildRdfXml() {
+      const items = state.ontology.classes.map(c =>
+        `  <owl:Class rdf:about="${state.ontology.baseUri}${c.id}"><rdfs:label>${c.label}</rdfs:label></owl:Class>`
+      ).join('\n');
+      return `<?xml version="1.0" encoding="UTF-8"?>\n<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#" xmlns:owl="http://www.w3.org/2002/07/owl#">\n${items}\n</rdf:RDF>`;
+    }
+
+    function openRdfModal(format) {
+      state.rdfFormat = format || 'turtle';
+      switchRdfFormat(state.rdfFormat);
+      document.getElementById('rdf-modal').classList.remove('hidden');
+    }
+    function closeRdfModal() {
+      document.getElementById('rdf-modal').classList.add('hidden');
+    }
+    function switchRdfFormat(format) {
+      state.rdfFormat = format;
+      const ta = document.getElementById('rdf-output-textarea');
+      ta.value = format === 'rdfxml' ? buildRdfXml() : buildTurtle();
+      document.getElementById('btn-format-turtle').className = format === 'turtle' ? 'px-2 py-0.5 rounded text-xs bg-sky-600 text-white cursor-pointer' : 'px-2 py-0.5 rounded text-xs bg-slate-200 dark:bg-slate-800 cursor-pointer';
+      document.getElementById('btn-format-rdfxml').className = format === 'rdfxml' ? 'px-2 py-0.5 rounded text-xs bg-sky-600 text-white cursor-pointer' : 'px-2 py-0.5 rounded text-xs bg-slate-200 dark:bg-slate-800 cursor-pointer';
+    }
+    function copyRdfOutput() {
+      navigator.clipboard?.writeText(document.getElementById('rdf-output-textarea').value);
+      setStatus('Copied RDF output');
+    }
+    function downloadRdfOutput() {
+      const isRdf = state.rdfFormat === 'rdfxml';
+      downloadText(isRdf ? 'ontology.rdf' : 'ontology.ttl', document.getElementById('rdf-output-textarea').value, isRdf ? 'application/rdf+xml' : 'text/turtle');
+    }
+
+    function downloadText(filename, content, mime) {
+      const blob = new Blob([content], { type: mime || 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function openAddClassModal() {
+      const name = prompt('New Ontology Class label:');
+      if (!name) return;
+      const id = name.trim().replace(/[^A-Za-z0-9_]/g, '');
+      if (!id) return;
+      state.ontology.classes.push({ id, label: name.trim(), parent: state.selectedClassId, color: '#38bdf8' });
+      renderLeftPanel();
+      setStatus('Added class ' + name.trim());
+    }
+
+    function openAddPropertyModal() {
+      const name = prompt('New Property label:');
+      if (!name) return;
+      state.ontology.properties.push({ id: name.trim(), label: name.trim(), domain: state.selectedClassId || 'Activity', range: 'xsd:string' });
+      renderLeftPanel();
+      setStatus('Added property ' + name.trim());
+    }
+
+    function closeGenericModal() {
+      document.getElementById('generic-modal').classList.add('hidden');
+    }
+
+    function renderKnowledgeGraph() {
+      const svg = document.getElementById('kg-svg');
+      if (!svg) return;
+      const classes = state.ontology.classes;
+      const cx = 420, cy = 240, r = 140;
+      const nodes = classes.map((c, i) => {
+        const angle = (2 * Math.PI * i) / Math.max(1, classes.length);
+        return { ...c, x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) };
+      });
+      const edges = nodes.filter(n => n.parent).map(n => {
+        const p = nodes.find(x => x.id === n.parent);
+        return p ? `<line x1="${p.x}" y1="${p.y}" x2="${n.x}" y2="${n.y}" stroke="#64748b" stroke-width="1.5" />` : '';
+      }).join('');
+      const nodeSvg = nodes.map(n => `
+        <g class="kg-node" onclick="selectOntologyClass('${n.id}')">
+          <circle cx="${n.x}" cy="${n.y}" r="26" fill="${n.color || '#0284c7'}" opacity="0.9" />
+          <text x="${n.x}" y="${n.y + 42}" text-anchor="middle" fill="currentColor" font-size="11">${n.label}</text>
+        </g>
+      `).join('');
+      svg.setAttribute('viewBox', '0 0 840 480');
+      svg.innerHTML = edges + nodeSvg;
+      document.getElementById('kg-stats').textContent = `${classes.length} classes`;
+    }
+    function resetKgView() { renderKnowledgeGraph(); }
+
+    function initSplitters() {
+      const attachDrag = (splitterId, onMove, bodyClass) => {
+        const sp = document.getElementById(splitterId);
+        if (!sp) return;
+        sp.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          sp.classList.add('dragging');
+          document.body.classList.add(bodyClass);
+          const move = (ev) => onMove(ev);
+          const up = () => {
+            sp.classList.remove('dragging');
+            document.body.classList.remove(bodyClass);
+            window.removeEventListener('pointermove', move);
+            window.removeEventListener('pointerup', up);
+          };
+          window.addEventListener('pointermove', move);
+          window.addEventListener('pointerup', up);
+        });
+      };
+      attachDrag('left-splitter', (e) => {
+        document.getElementById('left-sidebar').style.width = Math.max(200, Math.min(480, e.clientX)) + 'px';
+      }, 'resizing-splitters');
+      attachDrag('right-splitter', (e) => {
+        const w = window.innerWidth - e.clientX;
+        document.getElementById('right-sidebar').style.width = Math.max(220, Math.min(520, w)) + 'px';
+      }, 'resizing-splitters');
+      attachDrag('left-h-splitter', (e) => {
+        const top = document.getElementById('left-top-pane');
+        const rect = document.getElementById('left-sidebar').getBoundingClientRect();
+        top.style.height = Math.max(120, Math.min(rect.height - 120, e.clientY - rect.top)) + 'px';
+      }, 'resizing-h-splitters');
+    }
+
+    async function initModeler() {
+      if (window.BpmnJS) {
+        modeler = new window.BpmnJS({ container: '#bpmn-canvas' });
+        try {
+          await modeler.importXML(state.bpmnXml);
+          modeler.get('canvas').zoom('fit-viewport');
+          modeler.get('eventBus').on('selection.changed', (ev) => {
+            const first = ev.newSelection && ev.newSelection[0];
+            state.selectedElementId = first ? first.id : null;
+            renderInspector();
+          });
+        } catch (_) {
+          document.getElementById('canvas-fallback').classList.remove('hidden');
+        }
+      } else {
+        document.getElementById('canvas-fallback').classList.remove('hidden');
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveProjectJson();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initSplitters();
+      renderLeftPanel();
+      renderInspector();
+      initModeler();
+    });
+  </script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Enterprise Process Ontology Studio (by Yasen) - v5.1.1</title>
+  <title>Enterprise Process Ontology Studio (by Yasen) - v5.2</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -131,23 +131,26 @@
 </head>
 <body class="h-screen w-screen overflow-hidden flex flex-col bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 select-none">
 
-  <!-- TOP HEADER (v5.1.1 Fixed Release) -->
+  <!-- TOP HEADER (v5.2 Release) -->
   <header class="h-12 shrink-0 px-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-2 z-40">
     <div class="flex items-center gap-2 min-w-0">
-      <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-sky-600 text-white text-xs font-bold">E</span>
+      <img src="data:image/png;base64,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" alt="EKA BPMN Logo" class="h-7 w-auto max-w-[96px] object-contain rounded-sm shrink-0 bg-white p-0.5" />
       <span class="font-semibold text-sm whitespace-nowrap">Enterprise Process Ontology Studio <span class="text-xs font-normal text-slate-500 dark:text-slate-400">(by Yasen)</span></span>
-      <span class="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30">v5.1.1</span>
+      <span class="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30">v5.2</span>
       <nav class="hidden md:flex items-center gap-0.5 ml-2 text-xs font-medium">
         <div class="studio-dropdown" data-menu="file">
           <button type="button" onclick="toggleMenu('file')" class="px-2.5 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">File ▾</button>
-          <div class="studio-dropdown-menu bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
-            <button type="button" onclick="closeAllMenus(); createNewProject();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">New Project</button>
-            <button type="button" onclick="closeAllMenus(); openProjectJson();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Open Project...</button>
-            <button type="button" onclick="closeAllMenus(); loadSampleProject();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Load Sample (Call Center)</button>
-            <button type="button" onclick="closeAllMenus(); saveProjectJson();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Save Project (Ctrl+S)</button>
-            <button type="button" onclick="closeAllMenus(); exportBpmnXml();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Export BPMN XML</button>
-            <button type="button" onclick="closeAllMenus(); openRdfModal('turtle');" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Export Turtle (.ttl)</button>
-            <button type="button" onclick="closeAllMenus(); openRdfModal('rdfxml');" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Export RDF/XML (.rdf)</button>
+          <div class="studio-dropdown-menu bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs py-1">
+            <button type="button" onclick="closeAllMenus(); createNewProject();" class="w-full px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer flex items-center justify-between gap-4"><span>New Project</span><span class="text-[10px] font-mono text-slate-400">Ctrl+N</span></button>
+            <button type="button" onclick="closeAllMenus(); openProjectJson();" class="w-full px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer flex items-center justify-between gap-4"><span>Open Project...</span><span class="text-[10px] font-mono text-slate-400">Ctrl+O</span></button>
+            <button type="button" onclick="closeAllMenus(); loadSampleProject();" class="w-full px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer flex items-center justify-between gap-4"><span>Load Sample (Call Center)</span></button>
+            <div class="my-1 border-t border-slate-200 dark:border-slate-800"></div>
+            <button type="button" onclick="closeAllMenus(); saveProjectJson();" class="w-full px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer flex items-center justify-between gap-4"><span>Save Project</span><span class="text-[10px] font-mono text-slate-400">Ctrl+S</span></button>
+            <button type="button" onclick="closeAllMenus(); saveProjectAsJson();" class="w-full px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer flex items-center justify-between gap-4"><span>Save As...</span></button>
+            <div class="my-1 border-t border-slate-200 dark:border-slate-800"></div>
+            <button type="button" onclick="closeAllMenus(); exportBpmnXml();" class="w-full px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer flex items-center justify-between gap-4"><span>Export BPMN XML (.bpmn)</span></button>
+            <button type="button" onclick="closeAllMenus(); openRdfModal('turtle');" class="w-full px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer flex items-center justify-between gap-4"><span>Export Turtle (.ttl)</span></button>
+            <button type="button" onclick="closeAllMenus(); openRdfModal('rdfxml');" class="w-full px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer flex items-center justify-between gap-4"><span>Export RDF/XML (.rdf)</span></button>
           </div>
         </div>
         <div class="studio-dropdown" data-menu="edit">
@@ -293,7 +296,7 @@
       <div id="ontology-wrap" class="hidden flex-1 min-h-0 flex flex-col bg-slate-50 dark:bg-slate-950">
         <div class="min-h-10 shrink-0 px-3 py-1.5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">OWL 2 / RDF (v5.1.1)</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">OWL 2 / RDF (v5.2)</span>
             <div class="flex items-center rounded-md bg-slate-200/80 dark:bg-slate-800 p-0.5 text-[11px] font-medium">
               <button id="ont-sub-split" type="button" onclick="setOntSubView('split')" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700 shadow-2xs cursor-pointer">Graph + Code</button>
               <button id="ont-sub-graph" type="button" onclick="setOntSubView('graph')" class="px-2 py-0.5 rounded cursor-pointer">Graph Only</button>
@@ -396,8 +399,6 @@
     </aside>
   </div>
 
-  
-
   <!-- EXPORT MODAL -->
   <div id="rdf-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 flex items-center justify-center p-4">
     <div class="w-full max-w-3xl max-h-[85vh] rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl flex flex-col overflow-hidden">
@@ -415,7 +416,7 @@
   <div id="studio-toast" class="fixed bottom-5 right-5 z-[100000] hidden px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-medium shadow-xl border border-slate-700"></div>
 
   <script>
-    const STUDIO_VERSION = '5.1.1';
+    const STUDIO_VERSION = '5.2';
     const EPOS_NS = 'https://w3id.org/epos/ontology/v5#';
     const BPMN202_NS = 'https://w3id.org/epos/bpmn202#';
 
@@ -705,6 +706,7 @@
       processes: [{ id: 'proc_root', name: 'Call Center Support', groupId: 'grp_core', isExecutable: false, processType: 'None', xml: SAMPLE_BPMN_XML }],
       activeProcessId: 'proc_root',
       mappings: {},
+      globalElements: {},
       viewMode: 'diagram',
       ontSubView: 'split',
       rdfTab: 'split',
@@ -751,7 +753,7 @@
     function getGroupById(id) { return state.processGroups.find(g => g.id === id) || state.processGroups[0]; }
     function getClassMeta(classId) { return EPOS_V5_CLASSES.find(c => c.id === classId) || { id: classId, l1: 'BPMN_2.0.2', l2: 'Custom', l3: classId, scope: 'EPOS_Tool' }; }
 
-    // v5.1 (Issue #8): Canonical native BPMN 2.0.2 calledElement resolver with legacy calledProcessId fallback
+    // Canonical native BPMN 2.0.2 calledElement resolver with legacy calledProcessId fallback
     function getCalledProcessRef(el) {
       const boRef = el?.businessObject?.calledElement;
       if (boRef) return String(boRef).trim();
@@ -759,7 +761,7 @@
       return mapped ? String(mapped).trim() : '';
     }
 
-    // v5.1 (Issue #8): Update native BPMN 2.0.2 calledElement attribute and mirror to legacy mapping for compatibility
+    // Update native BPMN 2.0.2 calledElement attribute and mirror to legacy mapping for compatibility
     function setCallActivityTarget(elementId, targetProcessId) {
       const reg = modeler?.get('elementRegistry');
       const modeling = modeler?.get('modeling');
@@ -775,6 +777,147 @@
       renderInspector();
       refreshOntologyOutputs();
       showToast(cleanRef ? `Set calledElement → ${cleanRef}` : 'Cleared calledElement');
+    }
+
+    function computeElementIri(elementId, label, scope = 'process', customGlobalKey = '') {
+      const base = state.baseIri || EPOS_NS;
+      const proc = getActiveProcess();
+      const cleanLabel = sanitizeLocalName(label || elementId);
+      if (scope === 'global') {
+        const gKey = sanitizeLocalName(customGlobalKey || cleanLabel || elementId);
+        return `${base}Global_${gKey}`;
+      }
+      const procLocal = sanitizeLocalName(proc?.id || 'Process');
+      return `${base}${procLocal}_${cleanLabel}_${sanitizeLocalName(elementId)}`;
+    }
+
+    function syncGlobalElementRegistry(elementId, el) {
+      const m = state.mappings[elementId];
+      if (!m || m.iriScope !== 'global') return;
+      const proc = getActiveProcess();
+      const label = el?.businessObject?.name || m.label || elementId;
+      const globalKey = sanitizeLocalName(m.globalKey || label || elementId);
+      const iri = computeElementIri(elementId, label, 'global', globalKey);
+      m.globalKey = globalKey;
+      m.computedIri = iri;
+      state.globalElements = state.globalElements || {};
+      state.globalElements[globalKey] = {
+        globalKey,
+        label,
+        bpmnType: el?.type || m.bpmnType || 'bpmn:Task',
+        owlClass: m.owlClass || inferDefaultMapping(el || { type: m.bpmnType }).owlClass,
+        iri,
+        sourceProcessId: proc?.id || state.activeProcessId,
+        sourceElementId: elementId,
+        updatedAt: Date.now()
+      };
+    }
+
+    function computeGlobalUsageMap() {
+      const usage = {};
+      const parser = new DOMParser();
+      const activeProcId = state.activeProcessId;
+      const reg = modeler?.get('elementRegistry');
+
+      Object.keys(state.globalElements || {}).forEach(gk => {
+        usage[gk] = { globalKey: gk, processIds: new Set(), count: 0, elements: [] };
+      });
+
+      const registerMatch = (elId, label, bpmnType, procId) => {
+        const m = state.mappings?.[elId];
+        if (!m || m.iriScope !== 'global') return;
+        const gk = sanitizeLocalName(m.globalKey || label || elId);
+        if (!usage[gk]) usage[gk] = { globalKey: gk, processIds: new Set(), count: 0, elements: [] };
+        usage[gk].processIds.add(procId);
+        usage[gk].count += 1;
+        usage[gk].elements.push({ procId, elId, label });
+      };
+
+      if (reg && activeProcId) {
+        reg.filter(e => e.type?.startsWith('bpmn:') && !['bpmn:Process','bpmn:Collaboration','bpmn:LaneSet','bpmn:SequenceFlow','bpmn:MessageFlow','label'].includes(e.type)).forEach(el => {
+          registerMatch(el.id, el.businessObject?.name || el.id, el.type, activeProcId);
+        });
+      }
+
+      (state.processes || []).forEach(proc => {
+        if (proc.id === activeProcId || !proc.xml) return;
+        try {
+          const doc = parser.parseFromString(proc.xml, 'text/xml');
+          const all = Array.from(doc.getElementsByTagName('*'));
+          all.forEach(node => {
+            const id = node.getAttribute('id');
+            if (!id) return;
+            const m = state.mappings?.[id];
+            if (m && m.iriScope === 'global') {
+              const name = node.getAttribute('name') || m.label || id;
+              registerMatch(id, name, `bpmn:${node.localName}`, proc.id);
+            }
+          });
+        } catch (_) {}
+      });
+
+      return usage;
+    }
+
+    function getGlobalReuseCount(globalKey) {
+      const u = computeGlobalUsageMap()[sanitizeLocalName(globalKey)];
+      return u ? u.count : 0;
+    }
+
+    function reuseGlobalElementOnCanvas(globalKey) {
+      if (!modeler) return;
+      const g = (state.globalElements || {})[globalKey];
+      if (!g) { showToast('Global element not found'); return; }
+      const elementFactory = modeler.get('elementFactory');
+      const bpmnFactory = modeler.get('bpmnFactory');
+      const modeling = modeler.get('modeling');
+      const root = modeler.get('canvas').getRootElement();
+      const bpmnType = g.bpmnType || 'bpmn:Task';
+      const bo = bpmnFactory.create(bpmnType, { name: g.label || globalKey });
+      const shape = elementFactory.createShape({ type: bpmnType, businessObject: bo });
+      modeling.createShape(shape, { x: 360, y: 240 }, root);
+      state.mappings[shape.id] = {
+        label: g.label || globalKey,
+        bpmnType,
+        owlClass: g.owlClass || inferDefaultMapping(shape).owlClass,
+        iriScope: 'global',
+        globalKey: g.globalKey || globalKey,
+        computedIri: g.iri || computeElementIri(shape.id, g.label || globalKey, 'global', globalKey)
+      };
+      modeler.get('selection').select(shape);
+      state.selectedElementId = shape.id;
+      renderInspector();
+      renderOntologyModelTree();
+      refreshOntologyOutputs();
+      scheduleProcessAutosave();
+      showToast(`Reused global element "${g.label || globalKey}" on canvas`);
+    }
+
+    function setElementIriScope(elementId, scope) {
+      const reg = modeler?.get('elementRegistry');
+      const el = reg?.get(elementId);
+      const prev = state.mappings[elementId] || inferDefaultMapping(el);
+      const label = el?.businessObject?.name || prev.label || elementId;
+      const nextScope = scope === 'global' ? 'global' : 'process';
+      const globalKey = sanitizeLocalName(prev.globalKey || label || elementId);
+      state.mappings[elementId] = {
+        ...prev,
+        label,
+        bpmnType: el?.type || prev.bpmnType || 'bpmn:Task',
+        iriScope: nextScope,
+        globalKey,
+        computedIri: computeElementIri(elementId, label, nextScope, globalKey)
+      };
+      if (nextScope === 'global') {
+        syncGlobalElementRegistry(elementId, el);
+        showToast(`"${label}" set to Ontology Global — visible & reusable across all processes`);
+      } else {
+        showToast(`"${label}" set to Process Specific`);
+      }
+      renderOntologyModelTree();
+      renderInspector();
+      refreshOntologyOutputs();
+      scheduleProcessAutosave();
     }
 
     function updateProjectMeta() {
@@ -951,6 +1094,12 @@
       attachHSplitter('left-h-splitter-2', 'left-sec-hierarchy', 'left-sec-elements', 'both');
       attachHSplitter('left-h-splitter-3', 'left-sec-elements', 'left-sec-tree', 'top');
       attachHSplitter('right-h-splitter', 'inspector-body', 'right-sec-classes', 'bottom');
+    }
+
+    let autosaveTimer = null;
+    function scheduleProcessAutosave() {
+      clearTimeout(autosaveTimer);
+      autosaveTimer = setTimeout(() => { saveCurrentProcessXml(); }, 120);
     }
 
     function initModeler() {
@@ -1151,6 +1300,20 @@
       if (state.viewMode === 'ontology') refreshOntologyOutputs();
     }
 
+    async function saveCurrentProcessXml() {
+      const proc = getActiveProcess();
+      if (!modeler || !proc) return proc?.xml || null;
+      try {
+        const { xml } = await modeler.saveXML({ format: true });
+        proc.xml = xml;
+        const editor = document.getElementById('bpmn-xml-editor');
+        if (editor && document.activeElement !== editor) editor.value = xml;
+        return xml;
+      } catch (_) {
+        return proc.xml || null;
+      }
+    }
+
     async function syncXmlEditorFromModeler() { if (!modeler) return; const { xml } = await modeler.saveXML({ format: true }); document.getElementById('bpmn-xml-editor').value = xml; }
     async function applyXmlToDiagram() { if (!modeler) return; await modeler.importXML(document.getElementById('bpmn-xml-editor').value); fitViewport(); renderLeftSidebar(); renderDomainClasses(); showToast('XML applied'); }
     function fitViewport() { try { modeler?.get('canvas')?.zoom('fit-viewport','auto'); } catch (_) {} }
@@ -1161,7 +1324,7 @@
     function selectHierarchyProcess(processId) {
       state.selectedElementId = null; state.selectedHierarchyItem = { kind: 'process', id: processId }; modeler?.get('selection')?.deselectAll?.();
       const proc = state.processes.find(p => p.id === processId);
-      if (proc && proc.id !== state.activeProcessId) loadProcessIntoModeler(proc);
+      if (proc && proc.id !== state.activeProcessId) { saveCurrentProcessXml().then(() => loadProcessIntoModeler(proc)); }
       else { renderProcessHierarchy(); renderInspector(); }
     }
     function handleProcessDragStart(event, processId, sourceGroupId, name) {
@@ -1283,7 +1446,27 @@
         else groups.FlowNode.push(e);
       });
       const icons = { SubProcess:'⊞', CallActivity:'⇄', Participant:'▤', Event:'◯', Gateway:'◇', FlowNode:'▭' };
-      treeEl.innerHTML = Object.entries(groups).map(([name, items]) => `
+      const globalList = Object.values(state.globalElements || {});
+      const globalSection = globalList.length ? `
+        <div class="rounded-md border border-emerald-500/40 bg-emerald-500/5 p-1.5 mb-1.5">
+          <div class="flex items-center justify-between text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 px-1 pb-1">
+            <span>🌐 Global Elements (All Processes)</span>
+            <span class="font-mono text-[10px]">${globalList.length}</span>
+          </div>
+          ${globalList.map(ge => {
+            const u = computeGlobalUsageMap()[sanitizeLocalName(ge.globalKey)];
+            const cnt = u ? u.count : 1;
+            const procNames = (u ? Array.from(u.processIds) : []).map(pid => state.processes.find(p => p.id === pid)?.name || pid).join(', ');
+            return `
+            <button type="button" onclick="reuseGlobalElementOnCanvas('${escapeHtml(ge.globalKey)}')" title="Used in ${cnt} process(es): ${escapeHtml(procNames)}. Click to reuse on active canvas." class="w-full text-left px-1.5 py-1 rounded text-[11px] truncate flex items-center justify-between cursor-pointer hover:bg-emerald-500/15">
+              <span class="truncate">${escapeHtml(ge.label)} <span class="font-mono text-[10px] text-emerald-700 dark:text-emerald-300 font-semibold">(${cnt})</span></span>
+              <span class="text-[9px] font-mono px-1 rounded bg-emerald-600 text-white ml-1 shrink-0">GLOBAL</span>
+            </button>
+          `;
+          }).join('')}
+        </div>
+      ` : '';
+      treeEl.innerHTML = globalSection + Object.entries(groups).map(([name, items]) => `
         <div class="rounded-md border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-1.5">
           <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-300 px-1 pb-1"><span>${icons[name]} ${name}</span><span class="font-mono text-[10px] text-slate-400">${items.length}</span></div>
           ${items.map(item => `<button type="button" draggable="true" ondragstart="event.dataTransfer.setData('text/plain', JSON.stringify({type:'${item.type}', name:'${escapeHtml(item.businessObject?.name||item.id)}'}))" onclick="modeler.get('selection').select(modeler.get('elementRegistry').get('${escapeHtml(item.id)}'))" class="w-full text-left px-1.5 py-0.5 rounded text-[11px] truncate flex items-center justify-between cursor-pointer ${item.id === state.selectedElementId ? 'bg-sky-500/20 text-sky-700 dark:text-sky-300 font-medium' : 'hover:bg-slate-200/60 dark:hover:bg-slate-800'}"><span class="truncate">${escapeHtml(item.businessObject?.name || item.id)}</span><span class="text-[9px] px-1 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ml-1 shrink-0">v5.1</span></button>`).join('')}
@@ -1615,6 +1798,32 @@
         rdfXml += `  <owl:NamedIndividual rdf:about="${escapeHtml(baseIri)}${eLoc}"><rdf:type rdf:resource="${escapeHtml(baseIri)}MessageFlow"/><epos:bpmnId>${escapeHtml(e.id)}</epos:bpmnId><epos:hasMessageSource rdf:resource="${escapeHtml(baseIri)}${sLoc}"/><epos:hasMessageTarget rdf:resource="${escapeHtml(baseIri)}${tLoc}"/></owl:NamedIndividual>\n`;
       });
 
+      const globalUsage = computeGlobalUsageMap();
+      Object.values(state.globalElements || {}).forEach(ge => {
+        const gKey = sanitizeLocalName(ge.globalKey || ge.label);
+        const gLocal = `Global_${gKey}`;
+        const gClass = resolveTypedOwlClass(ge.owlClass, 'ParticipantPool');
+        const u = globalUsage[gKey];
+        const procIds = u ? Array.from(u.processIds) : (ge.sourceProcessId ? [ge.sourceProcessId] : []);
+        const refIds = u ? u.elements.map(x => sanitizeLocalName(x.elId)) : [];
+
+        ttl += `epos:${gLocal} a owl:NamedIndividual, epos:${gClass} ; epos:bpmnName "${escapeHtml(ge.label)}" ; epos:iriScope "global" ; epos:reuseCount ${procIds.length || 1}`;
+        procIds.forEach(pid => { ttl += ` ; epos:usedInProcess epos:${sanitizeLocalName(pid)}`; });
+        refIds.forEach(rid => { ttl += ` ; epos:hasParticipantReference epos:${rid}`; });
+        ttl += ` .\n`;
+
+        rdfXml += `  <owl:NamedIndividual rdf:about="${escapeHtml(baseIri)}${gLocal}"><rdf:type rdf:resource="${escapeHtml(baseIri)}${gClass}"/><epos:bpmnName>${escapeHtml(ge.label)}</epos:bpmnName><epos:iriScope>global</epos:iriScope><epos:reuseCount>${procIds.length || 1}</epos:reuseCount>`;
+        procIds.forEach(pid => { rdfXml += `<epos:usedInProcess rdf:resource="${escapeHtml(baseIri)}${sanitizeLocalName(pid)}"/>`; });
+        refIds.forEach(rid => { rdfXml += `<epos:hasParticipantReference rdf:resource="${escapeHtml(baseIri)}${rid}"/>`; });
+        rdfXml += `</owl:NamedIndividual>\n`;
+
+        procIds.forEach(pid => {
+          const pLoc = sanitizeLocalName(pid);
+          ttl += `epos:${pLoc} epos:referencesGlobalElement epos:${gLocal} .\n`;
+          rdfXml += `  <rdf:Description rdf:about="${escapeHtml(baseIri)}${pLoc}"><epos:referencesGlobalElement rdf:resource="${escapeHtml(baseIri)}${gLocal}"/></rdf:Description>\n`;
+        });
+      });
+
       rdfXml += `</rdf:RDF>`;
       ttl = ttl.replace(/(owl:NamedIndividual\s*,\s*owl:Thing\b)/g, 'owl:NamedIndividual, epos:BaseElement');
       rdfXml = rdfXml.replace(
@@ -1687,6 +1896,30 @@
           if (el.type === 'bpmn:SequenceFlow' && kgState.showSequenceFlows && el.businessObject?.sourceRef && el.businessObject?.targetRef) edges.push({ source: `kg-el-${el.businessObject.sourceRef.id}`, target: `kg-el-${el.businessObject.targetRef.id}`, label: 'epos:hasTargetRef', style: 'default' });
         });
       }
+      const globalUsage = computeGlobalUsageMap();
+      Object.values(state.globalElements || {}).forEach(ge => {
+        const gKey = sanitizeLocalName(ge.globalKey || ge.label);
+        const u = globalUsage[gKey];
+        const procIds = u ? Array.from(u.processIds) : (ge.sourceProcessId ? [ge.sourceProcessId] : []);
+        const count = procIds.length || 1;
+        const gNodeId = `kg-global-${gKey}`;
+        addNode({
+          id: gNodeId,
+          label: `${ge.label} (${count})`,
+          iri: ge.iri || `${base}Global_${gKey}`,
+          kind: 'GlobalParticipant',
+          color: '#10b981',
+          radius: 22,
+          bpmnId: ge.sourceElementId || null
+        });
+        procIds.forEach(pid => {
+          const pNodeId = `kg-proc-${pid}`;
+          if (nodesMap.has(pNodeId)) {
+            edges.push({ source: pNodeId, target: gNodeId, label: 'epos:referencesGlobalElement', style: 'call' });
+          }
+        });
+      });
+
       return { nodes: Array.from(nodesMap.values()), edges: edges.filter(e => nodesMap.has(e.source) && nodesMap.has(e.target)) };
     }
 
@@ -1808,7 +2041,40 @@
           body.innerHTML = `
             <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">BPMN ID (dp:bpmnId)</label><input readonly value="${escapeHtml(el.id)}" class="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-[11px]"/></div>
             <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">BPMN Type</label><input readonly value="${escapeHtml(el.type)}" class="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-[11px]"/></div>
-            <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Name (dp:bpmnName)</label><input value="${escapeHtml(el.businessObject?.name||'')}" onchange="modeler.get('modeling').updateLabel(modeler.get('elementRegistry').get('${escapeHtml(el.id)}'),this.value)" class="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-transparent"/></div>
+            <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Name (dp:bpmnName)</label><input value="${escapeHtml(el.businessObject?.name||'')}" onchange="modeler.get('modeling').updateLabel(modeler.get('elementRegistry').get('${escapeHtml(el.id)}'),this.value); renderInspector();" class="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-transparent"/></div>
+            ${(() => {
+              const scope = m.iriScope === 'global' ? 'global' : 'process';
+              const gKey = sanitizeLocalName(m.globalKey || el.businessObject?.name || el.id);
+              const computedIri = computeElementIri(el.id, el.businessObject?.name || el.id, scope, gKey);
+              const globalEntries = Object.values(state.globalElements || {});
+              return `
+                <div class="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/50 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">IRI Scope</span>
+                    <span class="text-[10px] font-mono font-semibold ${scope === 'global' ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}">${scope === 'global' ? 'GLOBAL' : 'LOCAL'}</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" onclick="setElementIriScope('${escapeHtml(el.id)}', 'process')" class="px-2 py-1.5 rounded-md text-[11px] font-semibold border cursor-pointer ${scope === 'process' ? 'bg-sky-600 text-white border-sky-600' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'}">Process Specific</button>
+                    <button type="button" onclick="setElementIriScope('${escapeHtml(el.id)}', 'global')" class="px-2 py-1.5 rounded-md text-[11px] font-semibold border cursor-pointer ${scope === 'global' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'}">Ontology Global</button>
+                  </div>
+                  <div>
+                    <div class="text-[10px] text-slate-400 mb-0.5">Computed OWL/RDF IRI</div>
+                    <div class="px-2 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-[10px] text-slate-600 dark:text-slate-300 break-all">${escapeHtml(computedIri)}</div>
+                  </div>
+                  ${globalEntries.length ? `
+                    <div class="pt-1 border-t border-slate-200 dark:border-slate-700 space-y-1">
+                      <div class="text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400">Reuse Global Element</div>
+                      <div class="flex gap-1">
+                        <select id="reuse-global-select" class="flex-1 px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px] font-mono">
+                          ${globalEntries.map(ge => `<option value="${escapeHtml(ge.globalKey)}">${escapeHtml(ge.label)} (${escapeHtml(ge.bpmnType.replace('bpmn:',''))})</option>`).join('')}
+                        </select>
+                        <button type="button" onclick="reuseGlobalElementOnCanvas(document.getElementById('reuse-global-select').value)" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold cursor-pointer">Reuse</button>
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            })()}
             ${callActivitySection}
             <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">EPOS v5.1 OWL Class (L3)</label><select onchange="state.mappings['${escapeHtml(el.id)}']={...(state.mappings['${escapeHtml(el.id)}']||{}),owlClass:this.value};refreshOntologyOutputs();renderInspector();" class="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-[11px]">${state.domainClasses.map(c=>`<option value="${c}" ${m.owlClass===c?'selected':''}>epos:${c}</option>`).join('')}</select></div>
             <div class="p-2 rounded bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 font-mono text-[10px] space-y-0.5">
@@ -1864,85 +2130,239 @@
     function downloadTextFile(n,c,m) { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([c],{type:m})); a.download=n; a.click(); }
     function downloadActiveRdf() { const {turtle,rdfxml}=generateOntologySerializations(); if (state.rdfTab==='rdfxml') downloadTextFile('epos-v5.1-ontology.rdf',rdfxml,'application/rdf+xml'); else downloadTextFile('epos-v5.1-ontology.ttl',turtle,'text/turtle'); }
     function downloadModalRdf() { const v=document.getElementById('rdf-modal-textarea').value; if (state.modalRdfFormat==='rdfxml') downloadTextFile('epos-v5.1-ontology.rdf',v,'application/rdf+xml'); else downloadTextFile('epos-v5.1-ontology.ttl',v,'text/turtle'); }
-    function saveProjectJson() { downloadTextFile(`${state.projectName}.v5.1.proj.json`,JSON.stringify({studioVersion:STUDIO_VERSION,projectName:state.projectName,baseIri:state.baseIri,processGroups:state.processGroups,domainClasses:state.domainClasses,processes:state.processes,mappings:state.mappings},null,2),'application/json'); showToast('Saved v5.1 project'); }
-    function openProjectJson() {
+    let currentProjectFileHandle = null;
+
+    function supportsFileSystemSave() {
+      return typeof window.showSaveFilePicker === 'function' && window.isSecureContext;
+    }
+
+    function buildProjectPayloadJson() {
+      return JSON.stringify({
+        studioVersion: STUDIO_VERSION,
+        projectName: state.projectName,
+        baseIri: state.baseIri,
+        processGroups: state.processGroups,
+        domainClasses: state.domainClasses,
+        processes: state.processes,
+        mappings: state.mappings,
+        globalElements: state.globalElements
+      }, null, 2);
+    }
+
+    async function writeFileHandle(handle, content) {
+      const writable = await handle.createWritable();
+      await writable.write(content);
+      await writable.close();
+    }
+
+    async function saveProjectJson(customName = null) {
+      await saveCurrentProcessXml();
+      const payload = buildProjectPayloadJson();
+      const baseName = sanitizeLocalName(customName || state.projectName || 'EnterpriseProject');
+      const suggestedFileName = `${baseName}.proj.json`;
+
+      if (currentProjectFileHandle && !customName) {
+        try {
+          const perm = await currentProjectFileHandle.queryPermission?.({ mode: 'readwrite' });
+          if (perm !== 'granted') {
+            const req = await currentProjectFileHandle.requestPermission?.({ mode: 'readwrite' });
+            if (req !== 'granted') throw new Error('Permission denied');
+          }
+          await writeFileHandle(currentProjectFileHandle, payload);
+          showToast(`Saved directly to ${currentProjectFileHandle.name}`);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          currentProjectFileHandle = null;
+        }
+      }
+
+      if (supportsFileSystemSave()) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: suggestedFileName,
+            types: [{
+              description: 'EPOS Project JSON',
+              accept: { 'application/json': ['.json'] }
+            }]
+          });
+          currentProjectFileHandle = handle;
+          const derivedName = handle.name.replace(/(?:\.v\d+(?:\.\d+)*)?\.proj\.json$/i, '').replace(/\.json$/i, '') || baseName;
+          state.projectName = derivedName;
+          const nameInp = document.getElementById('project-name-input');
+          if (nameInp) nameInp.value = derivedName;
+          const badge = document.getElementById('saved-filename-badge');
+          if (badge) badge.textContent = derivedName;
+          await writeFileHandle(handle, payload);
+          showToast(`Saved to ${handle.name}`);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      downloadTextFile(suggestedFileName, payload, 'application/json');
+      showToast(`Downloaded ${suggestedFileName} (browser fallback)`);
+    }
+
+    async function saveProjectAsJson() {
+      await saveCurrentProcessXml();
+      const payload = buildProjectPayloadJson();
+      const baseName = sanitizeLocalName(state.projectName || 'EnterpriseProject');
+      const suggestedFileName = `${baseName}.proj.json`;
+
+      if (supportsFileSystemSave()) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: suggestedFileName,
+            types: [{
+              description: 'EPOS Project JSON',
+              accept: { 'application/json': ['.json'] }
+            }]
+          });
+          currentProjectFileHandle = handle;
+          const derivedName = handle.name.replace(/(?:\.v\d+(?:\.\d+)*)?\.proj\.json$/i, '').replace(/\.json$/i, '') || baseName;
+          state.projectName = derivedName;
+          const nameInp = document.getElementById('project-name-input');
+          if (nameInp) nameInp.value = derivedName;
+          const badge = document.getElementById('saved-filename-badge');
+          if (badge) badge.textContent = derivedName;
+          await writeFileHandle(handle, payload);
+          showToast(`Saved as ${handle.name}`);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      downloadTextFile(suggestedFileName, payload, 'application/json');
+      showToast(`Downloaded ${suggestedFileName} (browser fallback)`);
+    }
+
+    async function applyOpenedProjectJson(text, fallbackName, handle = null) {
+      const raw = JSON.parse(text);
+      if (!raw || typeof raw !== 'object') throw new Error('Invalid JSON object');
+      const hasProcs = Array.isArray(raw.processes);
+      const hasDiags = Array.isArray(raw.diagrams);
+      if (!hasProcs && !hasDiags) throw new Error('Missing processes/diagrams array');
+
+      currentProjectFileHandle = handle || null;
+      state.projectName = raw.projectName || raw.umbrellaName || (fallbackName || 'Imported_Project').replace(/(\.v5\.1)?\.proj\.json$/i, '').replace(/\.json$/i, '') || 'Imported_Project';
+      state.baseIri = raw.baseIri || EPOS_NS;
+
+      const rawGroups = Array.isArray(raw.processGroups) ? raw.processGroups
+        : Array.isArray(raw.groups) ? raw.groups
+        : Array.isArray(raw.ontologyGroups) ? raw.ontologyGroups
+        : JSON.parse(JSON.stringify(DEFAULT_PROCESS_GROUPS));
+
+      state.processGroups = rawGroups.map((g, i) => ({
+        id: g.id || `grp_${i + 1}`,
+        name: g.name || 'Core Enterprise Process',
+        iri: g.iri || state.baseIri,
+        owlClassL1: g.owlClassL1 || 'Process Group',
+        owlClassL2: g.owlClassL2 || 'DomainGroup',
+        owlClassL3: g.owlClassL3 || 'ProcessGroup',
+        doc: g.doc || ''
+      }));
+      if (!state.processGroups.length) state.processGroups = JSON.parse(JSON.stringify(DEFAULT_PROCESS_GROUPS));
+
+      const defaultGrpId = state.processGroups[0].id;
+      const items = hasProcs ? raw.processes : raw.diagrams;
+      state.processes = items.map((p, i) => {
+        const matched = state.processGroups.find(g => g.id === p.groupId) || state.processGroups.find(g => g.name === p.group) || state.processGroups[0];
+        return {
+          id: p.id || `proc_${i + 1}`,
+          name: p.name || `Process ${i + 1}`,
+          groupId: matched?.id || defaultGrpId,
+          isExecutable: Boolean(p.isExecutable),
+          processType: p.processType || 'None',
+          doc: p.doc || '',
+          xml: p.xml || BLANK_BPMN_XML
+        };
+      });
+      if (!state.processes.length) {
+        state.processes = [{ id: 'proc_root', name: 'Main Process', groupId: defaultGrpId, isExecutable: false, processType: 'None', xml: BLANK_BPMN_XML }];
+      }
+
+      if (Array.isArray(raw.domainClasses) && raw.domainClasses.length) {
+        state.domainClasses = raw.domainClasses;
+      }
+      state.mappings = (raw.mappings && typeof raw.mappings === 'object') ? raw.mappings : {};
+      state.globalElements = (raw.globalElements && typeof raw.globalElements === 'object') ? raw.globalElements : {};
+      state.expandedGroupIds = state.processGroups.map(g => g.id);
+      state.selectedElementId = null;
+      state.selectedElementIds = [];
+      state.selectedHierarchyItem = null;
+
+      document.getElementById('project-name-input').value = state.projectName;
+      document.getElementById('project-base-iri-input').value = state.baseIri;
+      document.getElementById('saved-filename-badge').textContent = state.projectName;
+
+      await loadProcessIntoModeler(state.processes[0]);
+      renderInspector();
+      refreshOntologyOutputs();
+      showToast(`Opened project: ${state.projectName}`);
+    }
+
+    async function openProjectJson() {
+      if (typeof window.showOpenFilePicker === 'function' && window.isSecureContext) {
+        try {
+          const [handle] = await window.showOpenFilePicker({
+            multiple: false,
+            types: [{
+              description: 'EPOS Project JSON',
+              accept: { 'application/json': ['.json'] }
+            }]
+          });
+          if (!handle) return;
+          const file = await handle.getFile();
+          const text = await file.text();
+          await applyOpenedProjectJson(text, file.name, handle);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
       const inp = document.getElementById('open-project-file-input');
       if (!inp) return;
       inp.value = '';
       inp.click();
     }
+
     async function handleOpenProjectFile(ev) {
       const file = ev?.target?.files?.[0];
       if (!file) return;
       try {
-        const raw = JSON.parse(await file.text());
-        if (!raw || typeof raw !== 'object') throw new Error('Invalid JSON object');
-        const hasProcs = Array.isArray(raw.processes);
-        const hasDiags = Array.isArray(raw.diagrams);
-        if (!hasProcs && !hasDiags) throw new Error('Missing processes/diagrams array');
-
-        state.projectName = raw.projectName || raw.umbrellaName || file.name.replace(/(\.v5\.1)?\.proj\.json$/i, '') || 'Imported_Project';
-        state.baseIri = raw.baseIri || EPOS_NS;
-
-        const rawGroups = Array.isArray(raw.processGroups) ? raw.processGroups
-          : Array.isArray(raw.groups) ? raw.groups
-          : Array.isArray(raw.ontologyGroups) ? raw.ontologyGroups
-          : JSON.parse(JSON.stringify(DEFAULT_PROCESS_GROUPS));
-
-        state.processGroups = rawGroups.map((g, i) => ({
-          id: g.id || `grp_${i + 1}`,
-          name: g.name || 'Core Enterprise Process',
-          iri: g.iri || state.baseIri,
-          owlClassL1: g.owlClassL1 || 'Process Group',
-          owlClassL2: g.owlClassL2 || 'DomainGroup',
-          owlClassL3: g.owlClassL3 || 'ProcessGroup',
-          doc: g.doc || ''
-        }));
-        if (!state.processGroups.length) state.processGroups = JSON.parse(JSON.stringify(DEFAULT_PROCESS_GROUPS));
-
-        const defaultGrpId = state.processGroups[0].id;
-        const items = hasProcs ? raw.processes : raw.diagrams;
-        state.processes = items.map((p, i) => {
-          const matched = state.processGroups.find(g => g.id === p.groupId) || state.processGroups.find(g => g.name === p.group) || state.processGroups[0];
-          return {
-            id: p.id || `proc_${i + 1}`,
-            name: p.name || `Process ${i + 1}`,
-            groupId: matched?.id || defaultGrpId,
-            isExecutable: Boolean(p.isExecutable),
-            processType: p.processType || 'None',
-            doc: p.doc || '',
-            xml: p.xml || BLANK_BPMN_XML
-          };
-        });
-        if (!state.processes.length) {
-          state.processes = [{ id: 'proc_root', name: 'Main Process', groupId: defaultGrpId, isExecutable: false, processType: 'None', xml: BLANK_BPMN_XML }];
-        }
-
-        if (Array.isArray(raw.domainClasses) && raw.domainClasses.length) {
-          state.domainClasses = raw.domainClasses;
-        }
-        state.mappings = (raw.mappings && typeof raw.mappings === 'object') ? raw.mappings : {};
-        state.expandedGroupIds = state.processGroups.map(g => g.id);
-        state.selectedElementId = null;
-        state.selectedElementIds = [];
-        state.selectedHierarchyItem = null;
-
-        document.getElementById('project-name-input').value = state.projectName;
-        document.getElementById('project-base-iri-input').value = state.baseIri;
-        document.getElementById('saved-filename-badge').textContent = state.projectName;
-
-        await loadProcessIntoModeler(state.processes[0]);
-        renderInspector();
-        refreshOntologyOutputs();
-        showToast(`Opened project: ${state.projectName}`);
+        await applyOpenedProjectJson(await file.text(), file.name, null);
       } catch (err) {
         showToast(`Open failed: ${err.message}`);
       }
     }
-    function triggerOpenProject() { const inp = document.getElementById('open-project-file-input'); if (!inp) return; inp.value = ''; inp.click(); }
-        async function exportBpmnXml() { if (!modeler) return; const {xml}=await modeler.saveXML({format:true}); downloadTextFile('process.bpmn',xml,'application/xml'); }
-    function createNewProject() { state.processes=[{id:`proc_${Date.now()}`,name:'Main Process',groupId:state.processGroups[0]?.id||'',isExecutable:false,processType:'None',xml:BLANK_BPMN_XML}]; loadProcessIntoModeler(state.processes[0]); }
-    function loadSampleProject() { state.processes=[{id:'proc_root',name:'Call Center Support',groupId:'grp_core',isExecutable:false,processType:'None',xml:SAMPLE_BPMN_XML}]; loadProcessIntoModeler(state.processes[0]); showToast('Loaded Call Center sample'); }
+    function triggerOpenProject() { openProjectJson(); }
+    async function exportBpmnXml() { if (!modeler) return; const xml = await saveCurrentProcessXml() || (await modeler.saveXML({format:true})).xml; downloadTextFile('process.bpmn',xml,'application/xml'); }
+    function createNewProject() {
+      currentProjectFileHandle = null;
+      state.projectName = 'New_Enterprise_Project';
+      state.baseIri = EPOS_NS;
+      state.processGroups = JSON.parse(JSON.stringify(DEFAULT_PROCESS_GROUPS));
+      state.mappings = {};
+      state.globalElements = {};
+      state.selectedElementId = null;
+      state.selectedElementIds = [];
+      state.selectedHierarchyItem = null;
+      state.processes = [{ id: `proc_${Date.now()}`, name: 'Main Process', groupId: state.processGroups[0]?.id || '', isExecutable: false, processType: 'None', xml: BLANK_BPMN_XML }];
+      const nameInp = document.getElementById('project-name-input');
+      const iriInp = document.getElementById('project-base-iri-input');
+      const badge = document.getElementById('saved-filename-badge');
+      if (nameInp) nameInp.value = state.projectName;
+      if (iriInp) iriInp.value = state.baseIri;
+      if (badge) badge.textContent = state.projectName;
+      loadProcessIntoModeler(state.processes[0]);
+      renderInspector();
+      refreshOntologyOutputs();
+      showToast('Created new project');
+    }
+    function loadSampleProject() { currentProjectFileHandle = null; state.processes=[{id:'proc_root',name:'Call Center Support',groupId:'grp_core',isExecutable:false,processType:'None',xml:SAMPLE_BPMN_XML}]; loadProcessIntoModeler(state.processes[0]); showToast('Loaded Call Center sample'); }
     function performUndo() { modeler?.get('commandStack')?.undo(); }
     function performRedo() { modeler?.get('commandStack')?.redo(); }
     function deleteSelectedElement() { if (!modeler||!state.selectedElementId) return; const el=modeler.get('elementRegistry').get(state.selectedElementId); if (el&&el.type!=='bpmn:Process') modeler.get('modeling').removeElements([el]); }
@@ -1957,9 +2377,20 @@
       initModeler();
       renderDomainClasses();
       document.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') {
+          e.preventDefault();
+          createNewProject();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o') {
+          e.preventDefault();
+          openProjectJson();
+          return;
+        }
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
           e.preventDefault();
-          saveProjectJson();
+          if (e.shiftKey) saveProjectAsJson();
+          else saveProjectJson();
           return;
         }
         if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && e.target && e.target.id === 'bpmn-xml-editor') {

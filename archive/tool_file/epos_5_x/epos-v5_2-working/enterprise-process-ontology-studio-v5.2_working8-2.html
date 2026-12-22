@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Enterprise Process Ontology Studio — v5.2-working8</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --panel: #ffffff;
+    --border: #dce2ea;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --accent: #0284c7;
+    --accent-hover: #0369a1;
+    --accent-soft: #e0f2fe;
+    --purple: #7c3aed;
+    --purple-soft: #ede9fe;
+    --success: #059669;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    font-family: var(--font);
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg);
+    overflow: hidden;
+    user-select: none;
+  }
+  .app {
+    display: grid;
+    grid-template-rows: 46px 1fr;
+    height: 100vh;
+  }
+  /* Top Header */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    z-index: 30;
+  }
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .logo-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #0284c7, #0ea5e9);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  .title { font-weight: 600; font-size: 14px; white-space: nowrap; }
+  .byline { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .ver-pill {
+    background: var(--accent-soft);
+    color: var(--accent-hover);
+    border: 1px solid #bae6fd;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .menu-bar {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: 8px;
+  }
+  .menu-wrap { position: relative; }
+  .menu-btn {
+    background: transparent;
+    border: none;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 12.5px;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .menu-btn:hover, .menu-btn.open { background: #eef2f7; }
+  .menu-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 195px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+    padding: 4px;
+    z-index: 100;
+  }
+  .menu-dropdown.open { display: block; }
+  .menu-item {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    padding: 7px 10px;
+    border-radius: 5px;
+    font-size: 12.5px;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+  }
+  .menu-item:hover { background: var(--accent-soft); color: var(--accent-hover); }
+  .menu-sep { height: 1px; background: var(--border); margin: 4px 0; }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .seg-group {
+    display: flex;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: #f8fafc;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    padding: 5px 10px;
+    font-size: 12px;
+    color: var(--text);
+    cursor: pointer;
+    border-right: 1px solid var(--border);
+  }
+  .seg-btn:last-child { border-right: none; }
+  .seg-btn.active { background: var(--accent-soft); color: var(--accent-hover); font-weight: 600; }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .btn:hover { background: #f1f5f9; }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-purple {
+    background: var(--purple-soft);
+    border-color: #ddd6fe;
+    color: var(--purple);
+    font-weight: 600;
+  }
+  .btn-sm { padding: 3px 8px; font-size: 11.5px; }
+  .status-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #f59e0b;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+  .status-dot.saved { background: var(--success); }
+
+  /* Main 3-Pane Workspace */
+  .workspace {
+    display: grid;
+    grid-template-columns: 248px 1fr 310px;
+    height: 100%;
+    min-height: 0;
+  }
+  .left-pane, .right-pane {
+    background: var(--panel);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .left-pane { border-right: 1px solid var(--border); }
+  .right-pane { border-left: 1px solid var(--border); }
+  .section {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #334155;
+    text-transform: uppercase;
+    margin-bottom: 7px;
+  }
+  .sec-sub { color: var(--accent); font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .field-label { display: block; font-size: 11px; color: var(--muted); margin: 6px 0 3px; }
+  input[type="text"], textarea, select {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 6px 8px;
+    font-size: 12px;
+    font-family: inherit;
+    color: var(--text);
+    background: #fff;
+  }
+  input[type="text"]:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.14);
+  }
+  .pill-tag {
+    font-size: 10.5px;
+    font-family: var(--mono);
+    background: #f1f5f9;
+    color: #475569;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  .row-btns { display: flex; gap: 6px; margin-bottom: 6px; }
+  .hint { font-size: 11px; color: var(--muted); line-height: 1.35; }
+  .tree-list {
+    overflow-y: auto;
+    flex: 1;
+    padding: 6px 8px;
+  }
+  .tree-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    cursor: grab;
+    font-size: 12px;
+    margin-bottom: 4px;
+    background: #f8fafc;
+  }
+  .tree-item:hover { border-color: #bae6fd; background: var(--accent-soft); }
+  .tree-item.selected { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  .tree-item .meta { font-size: 10.5px; color: var(--muted); font-family: var(--mono); }
+
+  /* Center Pane */
+  .center-pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--bg);
+  }
+  .canvas-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 12px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .crumb {
+    background: #f1f5f9;
+    padding: 3px 8px;
+    border-radius: 4px;
+    color: #334155;
+    cursor: pointer;
+  }
+  .crumb.active { font-weight: 600; color: var(--text); background: transparent; padding: 0; }
+  .tool-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .view-container {
+    flex: 1;
+    display: grid;
+    min-height: 0;
+    position: relative;
+  }
+  .view-container.split { grid-template-columns: 1fr 1fr; }
+  .canvas-wrap {
+    position: relative;
+    overflow: hidden;
+    background-color: #ffffff;
+    background-image: radial-gradient(#d8e0ea 1px, transparent 1px);
+    background-size: 18px 18px;
+    height: 100%;
+  }
+  svg#diagramSvg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+  }
+  .connect-banner {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f172a;
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    z-index: 15;
+  }
+  .connect-banner.active { display: flex; }
+  .code-pane {
+    display: none;
+    flex-direction: column;
+    height: 100%;
+    border-left: 1px solid var(--border);
+    background: #0f172a;
+    color: #e2e8f0;
+  }
+  .code-pane.active { display: flex; }
+  .code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 12px;
+    background: #1e293b;
+    font-size: 11.5px;
+    color: #cbd5e1;
+  }
+  textarea.code-area {
+    flex: 1;
+    border: none;
+    border-radius: 0;
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 12px;
+    resize: none;
+  }
+  .ontology-pane {
+    display: none;
+    padding: 16px;
+    overflow-y: auto;
+    background: #fff;
+    height: 100%;
+  }
+  .ontology-pane.active { display: block; }
+  table.owl-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-top: 8px;
+  }
+  table.owl-table th, table.owl-table td {
+    border: 1px solid var(--border);
+    padding: 7px 9px;
+    text-align: left;
+  }
+  table.owl-table th { background: #f8fafc; font-weight: 600; }
+
+  /* Right Inspector */
+  .inspector-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .owl-pane {
+    height: 245px;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 12px;
+    background: #fcfdfe;
+  }
+  .owl-list {
+    overflow-y: auto;
+    flex: 1;
+    margin-top: 6px;
+  }
+  .owl-chip {
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: #fff;
+    margin-bottom: 5px;
+    cursor: pointer;
+  }
+  .owl-chip:hover { border-color: var(--accent); }
+  .owl-chip .name { font-weight: 600; font-size: 12px; color: #0f172a; }
+  .owl-chip .iri { font-size: 10.5px; color: var(--muted); font-family: var(--mono); word-break: break-all; }
+
+  /* SVG Shapes */
+  .node-group { cursor: move; }
+  .node-group.selected .node-shape { stroke: #0284c7; stroke-width: 2.6; filter: drop-shadow(0 0 0 rgba(2,132,199,0)); }
+  .node-label { font-size: 12px; font-weight: 600; fill: #0f172a; pointer-events: none; }
+  .node-sub { font-size: 9.5px; fill: #64748b; font-family: var(--mono); pointer-events: none; }
+  .edge-path { stroke: #475569; stroke-width: 1.8; fill: none; cursor: pointer; }
+  .edge-path:hover, .edge-path.selected { stroke: #0284c7; stroke-width: 2.6; }
+  .toast {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    background: #0f172a;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 7px;
+    font-size: 12px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.2s ease;
+    z-index: 200;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand-group">
+      <div class="logo-badge">EP</div>
+      <div class="title">Enterprise Process Ontology Studio</div>
+      <div class="byline">(by Yasen)</div>
+      <span class="ver-pill">v5.2-working8</span>
+      <nav class="menu-bar" id="menuBar">
+        <div class="menu-wrap">
+          <button class="menu-btn" data-menu="file">File ▾</button>
+          <div class="menu-dropdown" id="menu-file">
+            <button class="menu-item" id="actNew">New Project</button>
+            <button class="menu-item" id="actSample">Load Call Center Sample</button>
+            <div class="menu-sep"></div>
+            <button class="menu-item" id="actExportBpmn">Export BPMN 2.0 (.bpmn)</button>
+            <button class="menu-item" id="actExportTtl">Export Ontology (.ttl)</button>
+            <button class="menu-item" id="actImportJson">Import JSON Model…</button>
+          </div>
+        </div>
+        <div class="menu-wrap">
+          <button class="menu-btn" data-menu="edit">Edit ▾</button>
+          <div class="menu-dropdown" id="menu-edit">
+            <button class="menu-item" id="actUndo">Undo <span>Ctrl+Z</span></button>
+            <button class="menu-item" id="actDelete">Delete Selected <span>Del</span></button>
+            <button class="menu-item" id="actConnectMode">Connect Elements (Flow)</button>
+            <div class="menu-sep"></div>
+            <button class="menu-item" id="actClearCanvas">Clear Canvas</button>
+          </div>
+        </div>
+        <div class="menu-wrap">
+          <button class="menu-btn" data-menu="insert">Insert ▾</button>
+          <div class="menu-dropdown" id="menu-insert">
+            <button class="menu-item" data-insert="start">Start Event</button>
+            <button class="menu-item" data-insert="task">Task</button>
+            <button class="menu-item" data-insert="xor">XOR Gateway</button>
+            <button class="menu-item" data-insert="subprocess">SubProcess</button>
+            <button class="menu-item" data-insert="end">End Event</button>
+          </div>
+        </div>
+        <div class="menu-wrap">
+          <button class="menu-btn" data-menu="view">View ▾</button>
+          <div class="menu-dropdown" id="menu-view">
+            <button class="menu-item" data-mode="diagram">Diagram</button>
+            <button class="menu-item" data-mode="xml">XML Source</button>
+            <button class="menu-item" data-mode="split">Split Diagram/XML</button>
+            <button class="menu-item" data-mode="ontology">Ontology</button>
+            <div class="menu-sep"></div>
+            <button class="menu-item" id="actFitView">Fit to Screen</button>
+          </div>
+        </div>
+      </nav>
+    </div>
+    <div class="header-right">
+      <div class="seg-group" id="modeSeg">
+        <button class="seg-btn active" data-mode="diagram">Diagram</button>
+        <button class="seg-btn" data-mode="xml">XML Source</button>
+        <button class="seg-btn" data-mode="split">Split Diagram/XML</button>
+        <button class="seg-btn" data-mode="ontology">Ontology</button>
+      </div>
+      <button class="btn btn-primary" id="btnSave">Save</button>
+      <div class="status-dot" id="saveDot" title="Unsaved changes">!</div>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- Left Sidebar -->
+    <aside class="left-pane">
+      <div class="section">
+        <div class="sec-head">
+          <span>Project Umbrella (EPOS:PROJECTUMBRELLA)</span>
+          <span class="pill-tag" id="umbrellaBadge">CallCenter_S…</span>
+        </div>
+        <input type="text" id="projectName" value="CallCenter_Support" />
+        <label class="field-label" for="baseIri">Base Ontology IRI (epos:)</label>
+        <input type="text" id="baseIri" value="https://w3id.org/epos/ontology/v5#" />
+      </div>
+
+      <div class="section">
+        <div class="sec-head"><span>Process Hierarchy</span></div>
+        <div class="row-btns">
+          <button class="btn btn-purple btn-sm" id="btnAddGroup">+ Group</button>
+          <button class="btn btn-primary btn-sm" id="btnAddProcess">+ Process</button>
+        </div>
+        <div class="hint">Drag any process onto the canvas to create a CallActivity with native calledElement.</div>
+        <div id="hierarchyList" style="margin-top:7px;"></div>
+      </div>
+
+      <div class="section" style="max-height:175px; display:flex; flex-direction:column;">
+        <div class="sec-head">
+          <span>Active Diagram Elements</span>
+          <span id="activeCount">0</span>
+        </div>
+        <div class="tree-list" id="activeElementsList" style="padding:0;"></div>
+      </div>
+
+      <div class="section" style="flex:1; display:flex; flex-direction:column; border-bottom:none; min-height:0;">
+        <div class="sec-head">
+          <span>Ontology Model Tree</span>
+          <span class="sec-sub">Drag to Canvas / CallActivity</span>
+        </div>
+        <div class="hint">Drop onto canvas to reuse, onto SubProcess to nest, or onto CallActivity to link.</div>
+        <div class="tree-list" id="ontologyTreeList"></div>
+      </div>
+    </aside>
+
+    <!-- Center Canvas -->
+    <main class="center-pane">
+      <div class="canvas-toolbar">
+        <div class="breadcrumb">
+          <span class="crumb" id="crumbRoot">Core Enterprise Process</span>
+          <span>/</span>
+          <span class="crumb active" id="crumbCurrent">Call Center Support</span>
+        </div>
+        <div class="tool-actions">
+          <button class="btn btn-primary btn-sm" id="btnAppendElement">+ Append Element ▾</button>
+          <button class="btn btn-sm" data-add="start">○ Start</button>
+          <button class="btn btn-sm" data-add="task">□ Task</button>
+          <button class="btn btn-sm" data-add="xor">◇ XOR</button>
+          <button class="btn btn-sm" data-add="subprocess">⊞ SubProcess</button>
+          <button class="btn btn-sm" data-add="end">● End</button>
+          <button class="btn btn-sm" id="btnConnectToggle">⇢ Flow</button>
+          <button class="btn btn-sm" id="btnFit">Fit</button>
+        </div>
+      </div>
+
+      <div class="view-container" id="viewContainer">
+        <div class="canvas-wrap" id="canvasWrap">
+          <svg id="diagramSvg" viewBox="0 0 1200 760">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+              </marker>
+              <marker id="arrowActive" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+              </marker>
+            </defs>
+            <g id="viewport">
+              <g id="edgesLayer"></g>
+              <g id="nodesLayer"></g>
+            </g>
+          </svg>
+          <div class="connect-banner" id="connectBanner">
+            <span id="connectText">Flow mode: click source element, then target element.</span>
+            <button class="btn btn-sm" id="btnCancelConnect">Cancel</button>
+          </div>
+        </div>
+
+        <div class="code-pane" id="codePane">
+          <div class="code-head">
+            <span>BPMN 2.0 XML Source (Live)</span>
+            <div>
+              <button class="btn btn-sm" id="btnApplyXml">Apply to Diagram</button>
+              <button class="btn btn-sm" id="btnCopyXml">Copy</button>
+            </div>
+          </div>
+          <textarea class="code-area" id="xmlArea" spellcheck="false"></textarea>
+        </div>
+
+        <div class="ontology-pane" id="ontologyPane">
+          <h3 style="margin:0 0 6px;">EPOS V5.1 OWL / Turtle Ontology View</h3>
+          <div class="hint" id="ontologySummary"></div>
+          <table class="owl-table">
+            <thead>
+              <tr>
+                <th>Element / Concept</th>
+                <th>BPMN Type</th>
+                <th>OWL Class</th>
+                <th>IRI</th>
+              </tr>
+            </thead>
+            <tbody id="owlTableBody"></tbody>
+          </table>
+          <pre id="turtlePreview" style="margin-top:12px; background:#0f172a; color:#e2e8f0; padding:12px; border-radius:6px; font-size:11.5px; overflow:auto;"></pre>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right Inspector -->
+    <aside class="right-pane">
+      <div class="inspector-body">
+        <div class="sec-head">
+          <span>Element &amp; Semantics Inspector</span>
+          <span class="pill-tag" id="inspectorBadge">None</span>
+        </div>
+        <div id="inspectorEmpty" class="hint" style="margin-top:16px;">
+          Select an element on the canvas or graph.
+        </div>
+        <div id="inspectorForm" style="display:none;">
+          <label class="field-label" for="propName">Label / Name</label>
+          <input type="text" id="propName" />
+          <label class="field-label" for="propType">BPMN Type</label>
+          <select id="propType">
+            <option value="start">startEvent</option>
+            <option value="task">task</option>
+            <option value="callActivity">callActivity</option>
+            <option value="xor">exclusiveGateway</option>
+            <option value="subprocess">subProcess</option>
+            <option value="end">endEvent</option>
+          </select>
+          <label class="field-label" for="propOwlClass">Mapped EPOS OWL Class</label>
+          <select id="propOwlClass"></select>
+          <label class="field-label" for="propCalled">Called Element / IRI</label>
+          <input type="text" id="propCalled" />
+          <label class="field-label" for="propDoc">Semantic Notes / Documentation</label>
+          <textarea id="propDoc" rows="4"></textarea>
+          <div class="row-btns" style="margin-top:10px;">
+            <button class="btn btn-sm" id="btnStartLink">Link Flow →</button>
+            <button class="btn btn-sm" id="btnDeleteNode" style="color:#b91c1c;">Delete</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="owl-pane">
+        <div class="sec-head">
+          <span>EPOS V5.1 OWL Classes</span>
+          <button class="btn btn-sm" id="btnAddOwlClass" style="color:var(--accent); border:none; background:none; padding:0;">+ Class</button>
+        </div>
+        <input type="text" id="owlFilter" placeholder="Filter OWL classes…" />
+        <div class="owl-list" id="owlList"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<input type="file" id="jsonFileInput" accept=".json" style="display:none;" />
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const DEFAULT_OWL_CLASSES = [
+    { name: 'epos:BusinessProcess', iri: 'https://w3id.org/epos/ontology/v5#BusinessProcess' },
+    { name: 'epos:Activity', iri: 'https://w3id.org/epos/ontology/v5#Activity' },
+    { name: 'epos:CallActivity', iri: 'https://w3id.org/epos/ontology/v5#CallActivity' },
+    { name: 'epos:Gateway', iri: 'https://w3id.org/epos/ontology/v5#Gateway' },
+    { name: 'epos:StartEvent', iri: 'https://w3id.org/epos/ontology/v5#StartEvent' },
+    { name: 'epos:EndEvent', iri: 'https://w3id.org/epos/ontology/v5#EndEvent' },
+    { name: 'epos:SubProcess', iri: 'https://w3id.org/epos/ontology/v5#SubProcess' },
+    { name: 'epos:AgentRole', iri: 'https://w3id.org/epos/ontology/v5#AgentRole' }
+  ];
+
+  const MODEL_TREE = [
+    { label: 'IntakeCallTask', type: 'task', owl: 'epos:Activity' },
+    { label: 'VerifyEntitlement', type: 'task', owl: 'epos:Activity' },
+    { label: 'Tier2Escalation', type: 'callActivity', owl: 'epos:CallActivity' },
+    { label: 'ResolutionDecision', type: 'xor', owl: 'epos:Gateway' },
+    { label: 'ClosureSubProcess', type: 'subprocess', owl: 'epos:SubProcess' }
+  ];
+
+  const state = {
+    projectName: 'CallCenter_Support',
+    baseIri: 'https://w3id.org/epos/ontology/v5#',
+    mode: 'diagram',
+    dirty: false,
+    processes: [
+      { id: 'proc_1', name: 'Call Center Support', kind: 'process' },
+      { id: 'proc_2', name: 'Tier 2 Escalation', kind: 'process' }
+    ],
+    owlClasses: [...DEFAULT_OWL_CLASSES],
+    nodes: [],
+    edges: [],
+    selectedNodeId: null,
+    selectedEdgeId: null,
+    connectMode: false,
+    connectSourceId: null,
+    undoStack: [],
+    zoom: 1,
+    pan: { x: 0, y: 0 },
+    drag: null
+  };
+
+  const $ = id => document.getElementById(id);
+  const toastEl = $('toast');
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  function markDirty(dirty = true) {
+    state.dirty = dirty;
+    const dot = $('saveDot');
+    dot.classList.toggle('saved', !dirty);
+    dot.textContent = dirty ? '!' : '✓';
+    dot.title = dirty ? 'Unsaved changes' : 'Saved';
+  }
+
+  function pushUndo() {
+    state.undoStack.push(JSON.stringify({ nodes: state.nodes, edges: state.edges }));
+    if (state.undoStack.length > 30) state.undoStack.shift();
+  }
+
+  function undo() {
+    if (!state.undoStack.length) return showToast('Nothing to undo');
+    const prev = JSON.parse(state.undoStack.pop());
+    state.nodes = prev.nodes;
+    state.edges = prev.edges;
+    state.selectedNodeId = null;
+    state.selectedEdgeId = null;
+    markDirty(true);
+    renderAll();
+    showToast('Undid last change');
+  }
+
+  function defaultOwlForType(type) {
+    const map = {
+      start: 'epos:StartEvent',
+      end: 'epos:EndEvent',
+      task: 'epos:Activity',
+      callActivity: 'epos:CallActivity',
+      xor: 'epos:Gateway',
+      subprocess: 'epos:SubProcess'
+    };
+    return map[type] || 'epos:Activity';
+  }
+
+  function addNode(type, opts = {}) {
+    pushUndo();
+    const idx = state.nodes.length + 1;
+    const id = 'el_' + Date.now().toString(36) + '_' + idx;
+    const labels = {
+      start: 'Start',
+      task: 'Task ' + idx,
+      callActivity: opts.name || 'Call Process ' + idx,
+      xor: 'XOR ' + idx,
+      subprocess: 'SubProcess ' + idx,
+      end: 'End'
+    };
+    const node = {
+      id,
+      type,
+      name: opts.name || labels[type] || ('Element ' + idx),
+      x: opts.x ?? (140 + ((idx - 1) % 5) * 185),
+      y: opts.y ?? (160 + Math.floor((idx - 1) / 5) * 145),
+      owlClass: opts.owlClass || defaultOwlForType(type),
+      calledElement: opts.calledElement || '',
+      doc: opts.doc || ''
+    };
+    state.nodes.push(node);
+    state.selectedNodeId = id;
+    state.selectedEdgeId = null;
+    markDirty(true);
+    renderAll();
+    return node;
+  }
+
+  function loadSample() {
+    pushUndo();
+    state.nodes = [
+      { id: 'n1', type: 'start', name: 'Call Received', x: 110, y: 240, owlClass: 'epos:StartEvent', calledElement: '', doc: 'Inbound customer call arrives.' },
+      { id: 'n2', type: 'task', name: 'Verify Entitlement', x: 260, y: 210, owlClass: 'epos:Activity', calledElement: '', doc: 'Check SLA & warranty status.' },
+      { id: 'n3', type: 'xor', name: 'Tier 1 Resolved?', x: 470, y: 215, owlClass: 'epos:Gateway', calledElement: '', doc: 'Exclusive gateway on resolution.' },
+      { id: 'n4', type: 'callActivity', name: 'Tier 2 Escalation', x: 640, y: 120, owlClass: 'epos:CallActivity', calledElement: 'Tier_2_Escalation', doc: 'Native calledElement reference.' },
+      { id: 'n5', type: 'subprocess', name: 'Log & Survey', x: 640, y: 310, owlClass: 'epos:SubProcess', calledElement: '', doc: 'Record CRM ticket and CSAT.' },
+      { id: 'n6', type: 'end', name: 'Call Closed', x: 890, y: 240, owlClass: 'epos:EndEvent', calledElement: '', doc: 'Process completed.' }
+    ];
+    state.edges = [
+      { id: 'e1', from: 'n1', to: 'n2' },
+      { id: 'e2', from: 'n2', to: 'n3' },
+      { id: 'e3', from: 'n3', to: 'n4' },
+      { id: 'e4', from: 'n3', to: 'n5' },
+      { id: 'e5', from: 'n4', to: 'n6' },
+      { id: 'e6', from: 'n5', to: 'n6' }
+    ];
+    state.selectedNodeId = 'n2';
+    state.selectedEdgeId = null;
+    markDirty(true);
+    renderAll();
+    showToast('Loaded Call Center Support sample');
+  }
+
+  function getAnchor(node, side) {
+    if (node.type === 'start' || node.type === 'end') {
+      return { x: node.x + (side === 'right' ? 40 : 0), y: node.y + 20 };
+    }
+    if (node.type === 'xor') {
+      return { x: node.x + (side === 'right' ? 56 : 0), y: node.y + 28 };
+    }
+    if (node.type === 'subprocess') {
+      return { x: node.x + (side === 'right' ? 170 : 0), y: node.y + 48 };
+    }
+    return { x: node.x + (side === 'right' ? 140 : 0), y: node.y + 32 };
+  }
+
+  function renderCanvas() {
+    const edgesLayer = $('edgesLayer');
+    const nodesLayer = $('nodesLayer');
+    edgesLayer.innerHTML = '';
+    nodesLayer.innerHTML = '';
+
+    $('viewport').setAttribute('transform', `translate(${state.pan.x},${state.pan.y}) scale(${state.zoom})`);
+
+    for (const edge of state.edges) {
+      const src = state.nodes.find(n => n.id === edge.from);
+      const dst = state.nodes.find(n => n.id === edge.to);
+      if (!src || !dst) continue;
+      const a = getAnchor(src, 'right');
+      const b = getAnchor(dst, 'left');
+      const mx = (a.x + b.x) / 2;
+      const d = `M ${a.x} ${a.y} C ${mx} ${a.y}, ${mx} ${b.y}, ${b.x} ${b.y}`;
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', d);
+      const sel = state.selectedEdgeId === edge.id;
+      path.setAttribute('class', 'edge-path' + (sel ? ' selected' : ''));
+      path.setAttribute('marker-end', sel ? 'url(#arrowActive)' : 'url(#arrow)');
+      path.addEventListener('click', e => {
+        e.stopPropagation();
+        state.selectedEdgeId = edge.id;
+        state.selectedNodeId = null;
+        renderInspector();
+        renderCanvas();
+      });
+      edgesLayer.appendChild(path);
+    }
+
+    for (const node of state.nodes) {
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('class', 'node-group' + (state.selectedNodeId === node.id ? ' selected' : ''));
+      g.setAttribute('transform', `translate(${node.x},${node.y})`);
+
+      if (node.type === 'start' || node.type === 'end') {
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('cx', 20); c.setAttribute('cy', 20); c.setAttribute('r', 19);
+        c.setAttribute('class', 'node-shape');
+        c.setAttribute('fill', node.type === 'start' ? '#ecfdf5' : '#fef2f2');
+        c.setAttribute('stroke', node.type === 'start' ? '#059669' : '#dc2626');
+        c.setAttribute('stroke-width', node.type === 'end' ? '3.5' : '2');
+        g.appendChild(c);
+      } else if (node.type === 'xor') {
+        const p = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        p.setAttribute('points', '28,2 54,28 28,54 2,28');
+        p.setAttribute('class', 'node-shape');
+        p.setAttribute('fill', '#fffbeb');
+        p.setAttribute('stroke', '#d97706');
+        p.setAttribute('stroke-width', '2');
+        g.appendChild(p);
+        const xTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        xTxt.setAttribute('x', 28); xTxt.setAttribute('y', 33);
+        xTxt.setAttribute('text-anchor', 'middle');
+        xTxt.setAttribute('font-size', '16'); xTxt.setAttribute('font-weight', '700');
+        xTxt.setAttribute('fill', '#b45309');
+        xTxt.textContent = '×';
+        g.appendChild(xTxt);
+      } else if (node.type === 'subprocess') {
+        const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        r.setAttribute('width', 170); r.setAttribute('height', 96); r.setAttribute('rx', 10);
+        r.setAttribute('class', 'node-shape');
+        r.setAttribute('fill', '#f8fafc'); r.setAttribute('stroke', '#475569'); r.setAttribute('stroke-width', '1.8');
+        g.appendChild(r);
+        const plus = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        plus.setAttribute('x', 77); plus.setAttribute('y', 74); plus.setAttribute('width', 16); plus.setAttribute('height', 16); plus.setAttribute('rx', 2);
+        plus.setAttribute('fill', '#fff'); plus.setAttribute('stroke', '#475569');
+        g.appendChild(plus);
+      } else {
+        const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        r.setAttribute('width', 140); r.setAttribute('height', 64); r.setAttribute('rx', 8);
+        r.setAttribute('class', 'node-shape');
+        r.setAttribute('fill', node.type === 'callActivity' ? '#f5f3ff' : '#ffffff');
+        r.setAttribute('stroke', node.type === 'callActivity' ? '#7c3aed' : '#334155');
+        r.setAttribute('stroke-width', node.type === 'callActivity' ? '2.6' : '1.8');
+        g.appendChild(r);
+      }
+
+      const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      const lx = (node.type === 'start' || node.type === 'end') ? 20 : (node.type === 'xor' ? 28 : (node.type === 'subprocess' ? 85 : 70));
+      const ly = (node.type === 'start' || node.type === 'end') ? 56 : (node.type === 'xor' ? 72 : 30);
+      label.setAttribute('x', lx); label.setAttribute('y', ly);
+      label.setAttribute('text-anchor', 'middle');
+      label.setAttribute('class', 'node-label');
+      label.textContent = node.name;
+      g.appendChild(label);
+
+      if (node.owlClass && node.type !== 'start' && node.type !== 'end' && node.type !== 'xor') {
+        const sub = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        sub.setAttribute('x', lx); sub.setAttribute('y', ly + 16);
+        sub.setAttribute('text-anchor', 'middle');
+        sub.setAttribute('class', 'node-sub');
+        sub.textContent = node.owlClass;
+        g.appendChild(sub);
+      }
+
+      g.addEventListener('mousedown', e => {
+        e.stopPropagation();
+        if (state.connectMode) {
+          if (!state.connectSourceId) {
+            state.connectSourceId = node.id;
+            $('connectText').textContent = `Source: ${node.name} — now click target element.`;
+          } else if (state.connectSourceId !== node.id) {
+            pushUndo();
+            state.edges.push({ id: 'e_' + Date.now().toString(36), from: state.connectSourceId, to: node.id });
+            state.connectMode = false;
+            state.connectSourceId = null;
+            $('connectBanner').classList.remove('active');
+            markDirty(true);
+            renderAll();
+            showToast('Sequence flow added');
+          }
+          return;
+        }
+        state.selectedNodeId = node.id;
+        state.selectedEdgeId = null;
+        const pt = clientToSvg(e.clientX, e.clientY);
+        state.drag = { type: 'node', id: node.id, dx: pt.x - node.x, dy: pt.y - node.y, moved: false };
+        renderInspector();
+        renderCanvas();
+      });
+
+      nodesLayer.appendChild(g);
+    }
+  }
+
+  function clientToSvg(clientX, clientY) {
+    const svg = $('diagramSvg');
+    const rect = svg.getBoundingClientRect();
+    const vb = svg.viewBox.baseVal;
+    const x = ((clientX - rect.left) / rect.width) * vb.width;
+    const y = ((clientY - rect.top) / rect.height) * vb.height;
+    return { x: (x - state.pan.x) / state.zoom, y: (y - state.pan.y) / state.zoom };
+  }
+
+  function renderSidebars() {
+    $('umbrellaBadge').textContent = (state.projectName || 'Project').slice(0, 13) + (state.projectName.length > 13 ? '…' : '');
+    $('crumbCurrent').textContent = state.projectName || 'Call Center Support';
+
+    const hList = $('hierarchyList');
+    hList.innerHTML = '';
+    for (const p of state.processes) {
+      const div = document.createElement('div');
+      div.className = 'tree-item';
+      div.draggable = true;
+      div.innerHTML = `<span>${p.kind === 'group' ? '📁' : '⚙'} ${escapeHtml(p.name)}</span><span class="meta">${p.kind}</span>`;
+      div.addEventListener('dragstart', e => {
+        e.dataTransfer.setData('text/plain', JSON.stringify({ kind: 'process', name: p.name }));
+      });
+      hList.appendChild(div);
+    }
+
+    const activeList = $('activeElementsList');
+    activeList.innerHTML = '';
+    $('activeCount').textContent = String(state.nodes.length);
+    for (const n of state.nodes) {
+      const div = document.createElement('div');
+      div.className = 'tree-item' + (state.selectedNodeId === n.id ? ' selected' : '');
+      div.innerHTML = `<span>${escapeHtml(n.name)}</span><span class="meta">${n.type}</span>`;
+      div.addEventListener('click', () => {
+        state.selectedNodeId = n.id;
+        state.selectedEdgeId = null;
+        renderInspector();
+        renderCanvas();
+      });
+      activeList.appendChild(div);
+    }
+
+    const treeList = $('ontologyTreeList');
+    treeList.innerHTML = '';
+    for (const item of MODEL_TREE) {
+      const div = document.createElement('div');
+      div.className = 'tree-item';
+      div.draggable = true;
+      div.innerHTML = `<span>${escapeHtml(item.label)}</span><span class="meta">${item.owl.replace('epos:', '')}</span>`;
+      div.addEventListener('dragstart', e => {
+        e.dataTransfer.setData('text/plain', JSON.stringify({ kind: 'ontology', ...item }));
+      });
+      treeList.appendChild(div);
+    }
+
+    const filter = ($('owlFilter').value || '').toLowerCase();
+    const owlSelect = $('propOwlClass');
+    owlSelect.innerHTML = '';
+    const owlList = $('owlList');
+    owlList.innerHTML = '';
+    for (const cls of state.owlClasses) {
+      const opt = document.createElement('option');
+      opt.value = cls.name;
+      opt.textContent = cls.name;
+      owlSelect.appendChild(opt);
+      if (!filter || cls.name.toLowerCase().includes(filter) || cls.iri.toLowerCase().includes(filter)) {
+        const chip = document.createElement('div');
+        chip.className = 'owl-chip';
+        chip.innerHTML = `<div class="name">${escapeHtml(cls.name)}</div><div class="iri">${escapeHtml(cls.iri)}</div>`;
+        chip.addEventListener('click', () => {
+          if (state.selectedNodeId) {
+            const node = state.nodes.find(n => n.id === state.selectedNodeId);
+            if (node) {
+              pushUndo();
+              node.owlClass = cls.name;
+              markDirty(true);
+              renderAll();
+              showToast(`Mapped to ${cls.name}`);
+            }
+          }
+        });
+        owlList.appendChild(chip);
+      }
+    }
+  }
+
+  function renderInspector() {
+    const node = state.nodes.find(n => n.id === state.selectedNodeId);
+    if (!node) {
+      $('inspectorBadge').textContent = 'None';
+      $('inspectorEmpty').style.display = 'block';
+      $('inspectorForm').style.display = 'none';
+      return;
+    }
+    $('inspectorBadge').textContent = node.type;
+    $('inspectorEmpty').style.display = 'none';
+    $('inspectorForm').style.display = 'block';
+    $('propName').value = node.name;
+    $('propType').value = node.type;
+    $('propOwlClass').value = node.owlClass || defaultOwlForType(node.type);
+    $('propCalled').value = node.calledElement || '';
+    $('propDoc').value = node.doc || '';
+  }
+
+  function buildBpmnXml() {
+    const pid = sanitizeId(state.projectName || 'Process_1');
+    const lines = [
+      `<?xml version="1.0" encoding="UTF-8"?>`,
+      `<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"`,
+      `  xmlns:epos="${escapeXml(state.baseIri)}"`,
+      `  id="Definitions_${pid}" targetNamespace="${escapeXml(state.baseIri)}">`,
+      `  <bpmn:process id="${pid}" name="${escapeXml(state.projectName)}" isExecutable="true">`
+    ];
+    for (const n of state.nodes) {
+      const tag = {
+        start: 'bpmn:startEvent',
+        end: 'bpmn:endEvent',
+        task: 'bpmn:task',
+        callActivity: 'bpmn:callActivity',
+        xor: 'bpmn:exclusiveGateway',
+        subprocess: 'bpmn:subProcess'
+      }[n.type] || 'bpmn:task';
+      const attrs = [
+        `id="${n.id}"`,
+        `name="${escapeXml(n.name)}"`,
+        `epos:owlClass="${escapeXml(n.owlClass || '')}"`
+      ];
+      if (n.type === 'callActivity' && n.calledElement) {
+        attrs.push(`calledElement="${escapeXml(n.calledElement)}"`);
+      }
+      lines.push(`    <${tag} ${attrs.join(' ')}>`);
+      if (n.doc) lines.push(`      <bpmn:documentation>${escapeXml(n.doc)}</bpmn:documentation>`);
+      lines.push(`    </${tag}>`);
+    }
+    for (const e of state.edges) {
+      lines.push(`    <bpmn:sequenceFlow id="${e.id}" sourceRef="${e.from}" targetRef="${e.to}" />`);
+    }
+    lines.push(`  </bpmn:process>`, `</bpmn:definitions>`);
+    return lines.join('\n');
+  }
+
+  function renderCodeAndOntology() {
+    $('xmlArea').value = buildBpmnXml();
+    const tbody = $('owlTableBody');
+    tbody.innerHTML = '';
+    const ttlLines = [
+      `@prefix epos: <${state.baseIri}> .`,
+      `@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .`,
+      ``
+    ];
+    for (const n of state.nodes) {
+      const iri = state.baseIri + sanitizeId(n.name);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${escapeHtml(n.name)}</td><td>${n.type}</td><td>${escapeHtml(n.owlClass || '')}</td><td style="font-family:var(--mono);font-size:11px;">${escapeHtml(iri)}</td>`;
+      tbody.appendChild(tr);
+      ttlLines.push(`<${iri}> a ${n.owlClass || 'epos:Activity'} ; rdfs:label "${escapeAttr(n.name)}" .`);
+    }
+    $('turtlePreview').textContent = ttlLines.join('\n');
+    $('ontologySummary').textContent = `Project: ${state.projectName} | Elements: ${state.nodes.length} | Sequence Flows: ${state.edges.length}`;
+  }
+
+  function setMode(mode) {
+    state.mode = mode;
+    document.querySelectorAll('#modeSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    const vc = $('viewContainer');
+    const cw = $('canvasWrap');
+    const cp = $('codePane');
+    const op = $('ontologyPane');
+    vc.classList.remove('split');
+    cw.style.display = 'block';
+    cp.classList.remove('active');
+    op.classList.remove('active');
+    if (mode === 'xml') {
+      cw.style.display = 'none';
+      cp.classList.add('active');
+    } else if (mode === 'split') {
+      vc.classList.add('split');
+      cp.classList.add('active');
+    } else if (mode === 'ontology') {
+      cw.style.display = 'none';
+      op.classList.add('active');
+    }
+    renderCodeAndOntology();
+  }
+
+  function renderAll() {
+    renderSidebars();
+    renderCanvas();
+    renderInspector();
+    renderCodeAndOntology();
+  }
+
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  const escapeXml = escapeHtml;
+  const escapeAttr = s => String(s).replace(/"/g, '\\"');
+  const sanitizeId = s => String(s).replace(/[^A-Za-z0-9_]/g, '_') || 'Element';
+
+  // Wire events
+  document.querySelectorAll('.menu-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const target = $('menu-' + btn.dataset.menu);
+      const isOpen = target.classList.contains('open');
+      document.querySelectorAll('.menu-dropdown').forEach(d => d.classList.remove('open'));
+      if (!isOpen) target.classList.add('open');
+    });
+  });
+  document.addEventListener('click', () => document.querySelectorAll('.menu-dropdown').forEach(d => d.classList.remove('open')));
+
+  document.querySelectorAll('#modeSeg .seg-btn, [data-mode]').forEach(el => {
+    el.addEventListener('click', () => setMode(el.dataset.mode));
+  });
+
+  document.querySelectorAll('[data-add], [data-insert]').forEach(el => {
+    el.addEventListener('click', () => {
+      const t = el.dataset.add || el.dataset.insert;
+      addNode(t);
+      showToast(`Added ${t}`);
+    });
+  });
+
+  $('btnAppendElement').addEventListener('click', () => {
+    addNode('task');
+    showToast('Appended Task element');
+  });
+
+  $('btnFit').addEventListener('click', () => { state.zoom = 1; state.pan = { x: 0, y: 0 }; renderCanvas(); });
+  $('actFitView').addEventListener('click', () => { state.zoom = 1; state.pan = { x: 0, y: 0 }; renderCanvas(); });
+
+  function toggleConnect() {
+    state.connectMode = !state.connectMode;
+    state.connectSourceId = null;
+    $('connectBanner').classList.toggle('active', state.connectMode);
+    $('connectText').textContent = 'Flow mode: click source element, then target element.';
+  }
+  $('btnConnectToggle').addEventListener('click', toggleConnect);
+  $('actConnectMode').addEventListener('click', toggleConnect);
+  $('btnStartLink').addEventListener('click', () => {
+    if (!state.selectedNodeId) return;
+    state.connectMode = true;
+    state.connectSourceId = state.selectedNodeId;
+    const src = state.nodes.find(n => n.id === state.connectSourceId);
+    $('connectBanner').classList.add('active');
+    $('connectText').textContent = `Source: ${src?.name || ''} — click target element.`;
+  });
+  $('btnCancelConnect').addEventListener('click', () => {
+    state.connectMode = false;
+    state.connectSourceId = null;
+    $('connectBanner').classList.remove('active');
+  });
+
+  function deleteSelected() {
+    if (!state.selectedNodeId && !state.selectedEdgeId) return;
+    pushUndo();
+    if (state.selectedNodeId) {
+      const id = state.selectedNodeId;
+      state.nodes = state.nodes.filter(n => n.id !== id);
+      state.edges = state.edges.filter(e => e.from !== id && e.to !== id);
+      state.selectedNodeId = null;
+    } else if (state.selectedEdgeId) {
+      state.edges = state.edges.filter(e => e.id !== state.selectedEdgeId);
+      state.selectedEdgeId = null;
+    }
+    markDirty(true);
+    renderAll();
+    showToast('Deleted selection');
+  }
+  $('btnDeleteNode').addEventListener('click', deleteSelected);
+  $('actDelete').addEventListener('click', deleteSelected);
+  $('actUndo').addEventListener('click', undo);
+
+  $('projectName').addEventListener('input', e => { state.projectName = e.target.value; markDirty(true); renderSidebars(); renderCodeAndOntology(); });
+  $('baseIri').addEventListener('input', e => { state.baseIri = e.target.value; markDirty(true); renderCodeAndOntology(); });
+
+  ['propName', 'propType', 'propOwlClass', 'propCalled', 'propDoc'].forEach(id => {
+    $(id).addEventListener('input', () => {
+      const node = state.nodes.find(n => n.id === state.selectedNodeId);
+      if (!node) return;
+      node.name = $('propName').value;
+      node.type = $('propType').value;
+      node.owlClass = $('propOwlClass').value;
+      node.calledElement = $('propCalled').value;
+      node.doc = $('propDoc').value;
+      markDirty(true);
+      renderCanvas();
+      renderSidebars();
+      renderCodeAndOntology();
+    });
+  });
+
+  $('btnAddGroup').addEventListener('click', () => {
+    const name = prompt('Group name:', 'Support Group');
+    if (!name) return;
+    state.processes.push({ id: 'grp_' + Date.now().toString(36), name, kind: 'group' });
+    markDirty(true);
+    renderSidebars();
+  });
+  $('btnAddProcess').addEventListener('click', () => {
+    const name = prompt('Process name:', 'Billing Inquiry');
+    if (!name) return;
+    state.processes.push({ id: 'proc_' + Date.now().toString(36), name, kind: 'process' });
+    markDirty(true);
+    renderSidebars();
+  });
+  $('btnAddOwlClass').addEventListener('click', () => {
+    const name = prompt('New OWL class (e.g. epos:EscalationPolicy):');
+    if (!name) return;
+    const local = name.includes(':') ? name.split(':')[1] : name;
+    state.owlClasses.push({ name: name.includes(':') ? name : 'epos:' + name, iri: state.baseIri + local });
+    markDirty(true);
+    renderSidebars();
+  });
+  $('owlFilter').addEventListener('input', renderSidebars);
+
+  // Drag & drop from sidebars onto SVG
+  const canvasWrap = $('canvasWrap');
+  canvasWrap.addEventListener('dragover', e => e.preventDefault());
+  canvasWrap.addEventListener('drop', e => {
+    e.preventDefault();
+    const raw = e.dataTransfer.getData('text/plain');
+    if (!raw) return;
+    let payload;
+    try { payload = JSON.parse(raw); } catch { return; }
+    const pt = clientToSvg(e.clientX, e.clientY);
+    if (payload.kind === 'process') {
+      addNode('callActivity', { name: payload.name, calledElement: sanitizeId(payload.name), owlClass: 'epos:CallActivity', x: pt.x - 70, y: pt.y - 32 });
+      showToast(`Created CallActivity: ${payload.name}`);
+    } else if (payload.kind === 'ontology') {
+      addNode(payload.type || 'task', { name: payload.label, owlClass: payload.owl, x: pt.x - 70, y: pt.y - 32 });
+      showToast(`Reused ${payload.label}`);
+    }
+  });
+
+  // Pan & node drag
+  $('diagramSvg').addEventListener('mousedown', e => {
+    if (e.target === $('diagramSvg') || e.target === $('viewport')) {
+      state.selectedNodeId = null;
+      state.selectedEdgeId = null;
+      renderInspector();
+      renderCanvas();
+      state.drag = { type: 'pan', startX: e.clientX - state.pan.x, startY: e.clientY - state.pan.y };
+    }
+  });
+  window.addEventListener('mousemove', e => {
+    if (!state.drag) return;
+    if (state.drag.type === 'pan') {
+      state.pan.x = e.clientX - state.drag.startX;
+      state.pan.y = e.clientY - state.drag.startY;
+      renderCanvas();
+    } else if (state.drag.type === 'node') {
+      const node = state.nodes.find(n => n.id === state.drag.id);
+      if (!node) return;
+      if (!state.drag.moved) { pushUndo(); state.drag.moved = true; }
+      const pt = clientToSvg(e.clientX, e.clientY);
+      node.x = Math.round(pt.x - state.drag.dx);
+      node.y = Math.round(pt.y - state.drag.dy);
+      markDirty(true);
+      renderCanvas();
+    }
+  });
+  window.addEventListener('mouseup', () => { state.drag = null; });
+
+  // Save / Export / Import
+  $('btnSave').addEventListener('click', () => {
+    const payload = JSON.stringify({
+      version: 'v5.2-working8',
+      projectName: state.projectName,
+      baseIri: state.baseIri,
+      processes: state.processes,
+      owlClasses: state.owlClasses,
+      nodes: state.nodes,
+      edges: state.edges
+    }, null, 2);
+    try { localStorage.setItem('epos_v5_2_working8_state', payload); } catch {}
+    downloadFile(`${sanitizeId(state.projectName)}_v5.2-working8.json`, payload, 'application/json');
+    markDirty(false);
+    showToast('Saved project JSON & browser state');
+  });
+  $('actExportBpmn').addEventListener('click', () => {
+    downloadFile(`${sanitizeId(state.projectName)}.bpmn`, buildBpmnXml(), 'application/xml');
+    showToast('Exported BPMN 2.0 XML');
+  });
+  $('actExportTtl').addEventListener('click', () => {
+    downloadFile(`${sanitizeId(state.projectName)}.ttl`, $('turtlePreview').textContent, 'text/turtle');
+    showToast('Exported Turtle ontology');
+  });
+  $('actImportJson').addEventListener('click', () => $('jsonFileInput').click());
+  $('jsonFileInput').addEventListener('change', e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    file.text().then(txt => {
+      const data = JSON.parse(txt);
+      state.projectName = data.projectName || state.projectName;
+      state.baseIri = data.baseIri || state.baseIri;
+      state.processes = data.processes || state.processes;
+      state.owlClasses = data.owlClasses || state.owlClasses;
+      state.nodes = data.nodes || [];
+      state.edges = data.edges || [];
+      $('projectName').value = state.projectName;
+      $('baseIri').value = state.baseIri;
+      markDirty(false);
+      renderAll();
+      showToast('Imported JSON model');
+    });
+  });
+
+  $('actNew').addEventListener('click', () => {
+    pushUndo();
+    state.nodes = [];
+    state.edges = [];
+    state.selectedNodeId = null;
+    markDirty(true);
+    renderAll();
+    showToast('Started new diagram');
+  });
+  $('actClearCanvas').addEventListener('click', () => {
+    pushUndo();
+    state.nodes = [];
+    state.edges = [];
+    state.selectedNodeId = null;
+    markDirty(true);
+    renderAll();
+    showToast('Cleared canvas');
+  });
+  $('actSample').addEventListener('click', loadSample);
+
+  $('btnCopyXml').addEventListener('click', () => {
+    navigator.clipboard?.writeText($('xmlArea').value);
+    showToast('Copied BPMN XML');
+  });
+  $('btnApplyXml').addEventListener('click', () => {
+    const doc = new DOMParser().parseFromString($('xmlArea').value, 'text/xml');
+    if (doc.querySelector('parsererror')) return showToast('Invalid XML');
+    const parsedNodes = [];
+    const tagMap = { startEvent: 'start', endEvent: 'end', task: 'task', callActivity: 'callActivity', exclusiveGateway: 'xor', subProcess: 'subprocess' };
+    let i = 0;
+    for (const [tag, type] of Object.entries(tagMap)) {
+      doc.getElementsByTagNameNS('*', tag);
+      for (const el of doc.getElementsByTagName(tag)) {
+        parsedNodes.push({
+          id: el.getAttribute('id') || ('n_' + (++i)),
+          type,
+          name: el.getAttribute('name') || type,
+          x: 120 + (i % 4) * 190,
+          y: 140 + Math.floor(i / 4) * 140,
+          owlClass: el.getAttribute('epos:owlClass') || defaultOwlForType(type),
+          calledElement: el.getAttribute('calledElement') || '',
+          doc: el.querySelector('documentation')?.textContent || ''
+        });
+        i++;
+      }
+    }
+    const parsedEdges = [];
+    for (const sf of doc.getElementsByTagName('sequenceFlow')) {
+      parsedEdges.push({
+        id: sf.getAttribute('id') || ('e_' + parsedEdges.length),
+        from: sf.getAttribute('sourceRef'),
+        to: sf.getAttribute('targetRef')
+      });
+    }
+    pushUndo();
+    state.nodes = parsedNodes;
+    state.edges = parsedEdges;
+    markDirty(true);
+    renderAll();
+    showToast('Applied XML to diagram');
+  });
+
+  window.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+    if (e.key === 'Delete' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+      deleteSelected();
+    }
+  });
+
+  // Restore saved state or load sample
+  try {
+    const saved = localStorage.getItem('epos_v5_2_working8_state');
+    if (saved) {
+      const data = JSON.parse(saved);
+      state.projectName = data.projectName || state.projectName;
+      state.baseIri = data.baseIri || state.baseIri;
+      state.processes = data.processes || state.processes;
+      state.owlClasses = data.owlClasses || state.owlClasses;
+      state.nodes = data.nodes || [];
+      state.edges = data.edges || [];
+      $('projectName').value = state.projectName;
+      $('baseIri').value = state.baseIri;
+      markDirty(false);
+      renderAll();
+    } else {
+      loadSample();
+      markDirty(false);
+    }
+  } catch {
+    loadSample();
+    markDirty(false);
+  }
+})();
+</script>
+</body>
+</html>
