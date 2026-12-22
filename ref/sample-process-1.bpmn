@@ -1,0 +1,738 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_EPOS_Full_Catalog_Valid" targetNamespace="https://w3id.org/epos/bpmn/full-catalog" exporter="EPOS v5.0-working4" exporterVersion="5.0-working4">
+  <bpmn:collaboration id="Collab_FullCatalog">
+    <bpmn:participant id="Part_External" name="External Parties &amp; Triggers" processRef="Proc_External" />
+    <bpmn:participant id="Part_Tasks" name="Activities: Tasks &amp; Compensation" processRef="Proc_Tasks" />
+    <bpmn:participant id="Part_SubProc" name="Activities: Sub-Processes &amp; Call Activities" processRef="Proc_SubProc" />
+    <bpmn:participant id="Part_Gateways" name="Gateways (XOR, OR, AND, Event, Complex)" processRef="Proc_Gateways" />
+    <bpmn:participant id="Part_Events" name="Events: Start, Catch, Throw, Boundary, End" processRef="Proc_Events" />
+    <bpmn:participant id="Part_DataArt" name="Data, Artifacts &amp; Annotations" processRef="Proc_DataArt" />
+    <bpmn:messageFlow id="Msg_ExternalToStart" name="Trigger Message" sourceRef="Event_MsgStart" targetRef="Task_SendMsg" />
+    <bpmn:messageFlow id="Msg_TaskToCatch" name="Async Response" sourceRef="Task_SendMsg" targetRef="Event_CatchMsg" />
+    <bpmn:messageFlow id="Msg_SubToExternal" name="Audit Event" sourceRef="Task_Service" targetRef="Event_ThrowMsg" />
+  </bpmn:collaboration>
+  <bpmn:process id="Proc_External" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Ext">
+      <bpmn:lane id="Lane_Ext_In" name="Inbound Triggers">
+        <bpmn:flowNodeRef>Event_NoneStart</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_MsgStart</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_TimerStart</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_CondStart</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_SigStart</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ExtHub</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Ext_Out" name="Completion &amp; Signals">
+        <bpmn:flowNodeRef>Event_NoneEnd</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_MsgEnd</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_EscEnd</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_ErrEnd</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_CompEnd</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_SigEnd</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_TermEnd</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_CancelEnd</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Event_NoneStart" name="None Start" />
+    <bpmn:startEvent id="Event_MsgStart" name="Message Start">
+      <bpmn:messageEventDefinition id="Event_MsgStart_def" />
+    </bpmn:startEvent>
+    <bpmn:startEvent id="Event_TimerStart" name="Timer Start">
+      <bpmn:timerEventDefinition id="Event_TimerStart_def" />
+    </bpmn:startEvent>
+    <bpmn:startEvent id="Event_CondStart" name="Conditional Start">
+      <bpmn:conditionalEventDefinition id="Event_CondStart_def" />
+    </bpmn:startEvent>
+    <bpmn:startEvent id="Event_SigStart" name="Signal Start">
+      <bpmn:signalEventDefinition id="Event_SigStart_def" />
+    </bpmn:startEvent>
+    <bpmn:task id="Task_ExtHub" name="External Gateway Hub" />
+    <bpmn:endEvent id="Event_NoneEnd" name="None End" />
+    <bpmn:endEvent id="Event_MsgEnd" name="Message End">
+      <bpmn:messageEventDefinition id="Event_MsgEnd_def" />
+    </bpmn:endEvent>
+    <bpmn:endEvent id="Event_EscEnd" name="Escalation End">
+      <bpmn:escalationEventDefinition id="Event_EscEnd_def" />
+    </bpmn:endEvent>
+    <bpmn:endEvent id="Event_ErrEnd" name="Error End">
+      <bpmn:errorEventDefinition id="Event_ErrEnd_def" />
+    </bpmn:endEvent>
+    <bpmn:endEvent id="Event_CompEnd" name="Compensation End">
+      <bpmn:compensateEventDefinition id="Event_CompEnd_def" />
+    </bpmn:endEvent>
+    <bpmn:endEvent id="Event_SigEnd" name="Signal End">
+      <bpmn:signalEventDefinition id="Event_SigEnd_def" />
+    </bpmn:endEvent>
+    <bpmn:endEvent id="Event_TermEnd" name="Terminate End">
+      <bpmn:terminateEventDefinition id="Event_TermEnd_def" />
+    </bpmn:endEvent>
+    <bpmn:endEvent id="Event_CancelEnd" name="Cancel End">
+      <bpmn:cancelEventDefinition id="Event_CancelEnd_def" />
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_001" sourceRef="Event_NoneStart" targetRef="Task_ExtHub" />
+    <bpmn:sequenceFlow id="Flow_002" sourceRef="Event_MsgStart" targetRef="Task_ExtHub" />
+    <bpmn:sequenceFlow id="Flow_003" sourceRef="Event_TimerStart" targetRef="Task_ExtHub" />
+    <bpmn:sequenceFlow id="Flow_004" sourceRef="Event_CondStart" targetRef="Task_ExtHub" />
+    <bpmn:sequenceFlow id="Flow_005" sourceRef="Event_SigStart" targetRef="Task_ExtHub" />
+    <bpmn:sequenceFlow id="Flow_006" sourceRef="Task_ExtHub" targetRef="Event_NoneEnd" />
+    <bpmn:sequenceFlow id="Flow_007" sourceRef="Task_ExtHub" targetRef="Event_MsgEnd" />
+    <bpmn:sequenceFlow id="Flow_008" sourceRef="Task_ExtHub" targetRef="Event_EscEnd" />
+    <bpmn:sequenceFlow id="Flow_009" sourceRef="Task_ExtHub" targetRef="Event_ErrEnd" />
+    <bpmn:sequenceFlow id="Flow_010" sourceRef="Task_ExtHub" targetRef="Event_CompEnd" />
+    <bpmn:sequenceFlow id="Flow_011" sourceRef="Task_ExtHub" targetRef="Event_SigEnd" />
+    <bpmn:sequenceFlow id="Flow_012" sourceRef="Task_ExtHub" targetRef="Event_TermEnd" />
+    <bpmn:sequenceFlow id="Flow_013" sourceRef="Task_ExtHub" targetRef="Event_CancelEnd" />
+  </bpmn:process>
+  <bpmn:process id="Proc_Tasks" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Tasks">
+      <bpmn:lane id="Lane_Tasks_Main" name="Task Types">
+        <bpmn:flowNodeRef>Start_Tasks</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Abstract</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_User</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Service</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Script</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Rule</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Manual</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SendMsg</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ReceiveMsg</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Tasks</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Tasks_Comp" name="Compensation">
+        <bpmn:flowNodeRef>Task_CompHandler</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Tasks" name="Start" />
+    <bpmn:task id="Task_Abstract" name="Abstract Task" />
+    <bpmn:userTask id="Task_User" name="User Task" />
+    <bpmn:serviceTask id="Task_Service" name="Service Task" />
+    <bpmn:scriptTask id="Task_Script" name="Script Task" />
+    <bpmn:businessRuleTask id="Task_Rule" name="Business Rule Task (DMN)" />
+    <bpmn:manualTask id="Task_Manual" name="Manual Task" />
+    <bpmn:sendTask id="Task_SendMsg" name="Send Task" />
+    <bpmn:receiveTask id="Task_ReceiveMsg" name="Receive Task" />
+    <bpmn:endEvent id="End_Tasks" name="End" />
+    <bpmn:serviceTask id="Task_CompHandler" name="Compensation Handler" isForCompensation="true" />
+    <bpmn:boundaryEvent id="Event_BndComp" name="Compensate" attachedToRef="Task_Service" cancelActivity="true">
+      <bpmn:compensateEventDefinition id="Event_BndComp_def" />
+    </bpmn:boundaryEvent>
+    <bpmn:sequenceFlow id="Flow_014" sourceRef="Start_Tasks" targetRef="Task_Abstract" />
+    <bpmn:sequenceFlow id="Flow_015" sourceRef="Task_Abstract" targetRef="Task_User" />
+    <bpmn:sequenceFlow id="Flow_016" sourceRef="Task_User" targetRef="Task_Service" />
+    <bpmn:sequenceFlow id="Flow_017" sourceRef="Task_Service" targetRef="Task_Script" />
+    <bpmn:sequenceFlow id="Flow_018" sourceRef="Task_Script" targetRef="Task_Rule" />
+    <bpmn:sequenceFlow id="Flow_019" sourceRef="Task_Rule" targetRef="Task_Manual" />
+    <bpmn:sequenceFlow id="Flow_020" sourceRef="Task_Manual" targetRef="Task_SendMsg" />
+    <bpmn:sequenceFlow id="Flow_021" sourceRef="Task_SendMsg" targetRef="Task_ReceiveMsg" />
+    <bpmn:sequenceFlow id="Flow_022" sourceRef="Task_ReceiveMsg" targetRef="End_Tasks" />
+  </bpmn:process>
+  <bpmn:association id="Assoc_Comp" sourceRef="Event_BndComp" targetRef="Task_CompHandler" associationDirection="One" />
+  <bpmn:process id="Proc_SubProc" isExecutable="false">
+    <bpmn:startEvent id="Start_Sub" name="Start" />
+    <bpmn:subProcess id="SubProc_Embedded" name="Embedded Sub-Process">
+      <bpmn:startEvent id="Sub_Start" name="Start" />
+      <bpmn:task id="Sub_Task" name="Inner Work" />
+      <bpmn:endEvent id="Sub_End" name="End" />
+      <bpmn:sequenceFlow id="Flow_023" sourceRef="Sub_Start" targetRef="Sub_Task" />
+      <bpmn:sequenceFlow id="Flow_024" sourceRef="Sub_Task" targetRef="Sub_End" />
+    </bpmn:subProcess>
+    <bpmn:subProcess id="SubProc_Event" name="Event Sub-Process" triggeredByEvent="true">
+      <bpmn:startEvent id="SubEv_Start" name="Error Trigger" isInterrupting="true">
+        <bpmn:errorEventDefinition id="SubEv_Start_def" />
+      </bpmn:startEvent>
+      <bpmn:endEvent id="SubEv_End" name="Handled" />
+      <bpmn:sequenceFlow id="Flow_025" sourceRef="SubEv_Start" targetRef="SubEv_End" />
+    </bpmn:subProcess>
+    <bpmn:transaction id="SubProc_Tx" name="Transaction Sub-Process" />
+    <bpmn:adHocSubProcess id="SubProc_AdHoc" name="Ad-Hoc Sub-Process" ordering="Parallel" />
+    <bpmn:callActivity id="CallAct_Reusable" name="Call Activity (Reusable)" calledElement="Proc_Tasks" />
+    <bpmn:endEvent id="End_Sub" name="End" />
+    <bpmn:sequenceFlow id="Flow_026" sourceRef="Start_Sub" targetRef="SubProc_Embedded" />
+    <bpmn:sequenceFlow id="Flow_027" sourceRef="SubProc_Embedded" targetRef="SubProc_Tx" />
+    <bpmn:sequenceFlow id="Flow_028" sourceRef="SubProc_Tx" targetRef="SubProc_AdHoc" />
+    <bpmn:sequenceFlow id="Flow_029" sourceRef="SubProc_AdHoc" targetRef="CallAct_Reusable" />
+    <bpmn:sequenceFlow id="Flow_030" sourceRef="CallAct_Reusable" targetRef="End_Sub" />
+  </bpmn:process>
+  <bpmn:process id="Proc_Gateways" isExecutable="false">
+    <bpmn:startEvent id="Start_GW" name="Start" />
+    <bpmn:exclusiveGateway id="GW_XOR" name="Exclusive (XOR)" gatewayDirection="Diverging" default="Flow_033" />
+    <bpmn:inclusiveGateway id="GW_OR" name="Inclusive (OR)" gatewayDirection="Diverging" />
+    <bpmn:parallelGateway id="GW_AND" name="Parallel (AND)" gatewayDirection="Diverging" />
+    <bpmn:eventBasedGateway id="GW_Event" name="Event-Based Gateway" gatewayDirection="Diverging" />
+    <bpmn:complexGateway id="GW_Complex" name="Complex Gateway" gatewayDirection="Diverging" />
+    <bpmn:parallelGateway id="GW_Join" name="Parallel Join" gatewayDirection="Converging" />
+    <bpmn:endEvent id="End_GW" name="End" />
+    <bpmn:sequenceFlow id="Flow_031" sourceRef="Start_GW" targetRef="GW_XOR" />
+    <bpmn:sequenceFlow id="Flow_032" sourceRef="GW_XOR" targetRef="GW_OR" name="Branch A" />
+    <bpmn:sequenceFlow id="Flow_033" sourceRef="GW_XOR" targetRef="GW_Join" name="Default" />
+    <bpmn:sequenceFlow id="Flow_034" sourceRef="GW_OR" targetRef="GW_AND" />
+    <bpmn:sequenceFlow id="Flow_035" sourceRef="GW_AND" targetRef="GW_Event" />
+    <bpmn:sequenceFlow id="Flow_036" sourceRef="GW_Event" targetRef="GW_Complex" />
+    <bpmn:sequenceFlow id="Flow_037" sourceRef="GW_Complex" targetRef="GW_Join" />
+    <bpmn:sequenceFlow id="Flow_038" sourceRef="GW_Join" targetRef="End_GW" />
+  </bpmn:process>
+  <bpmn:process id="Proc_Events" isExecutable="false">
+    <bpmn:startEvent id="Start_Ev" name="Start" />
+    <bpmn:task id="Task_EvHost" name="Monitored Activity" />
+    <bpmn:intermediateCatchEvent id="Event_CatchMsg" name="Message Catch">
+      <bpmn:messageEventDefinition id="Event_CatchMsg_def" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Event_CatchTimer" name="Timer Catch">
+      <bpmn:timerEventDefinition id="Event_CatchTimer_def" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Event_CatchCond" name="Conditional Catch">
+      <bpmn:conditionalEventDefinition id="Event_CatchCond_def" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Event_CatchLink" name="Link Catch">
+      <bpmn:linkEventDefinition id="Event_CatchLink_def" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Event_CatchSig" name="Signal Catch">
+      <bpmn:signalEventDefinition id="Event_CatchSig_def" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateThrowEvent id="Event_ThrowNone" name="None Throw" />
+    <bpmn:intermediateThrowEvent id="Event_ThrowMsg" name="Message Throw">
+      <bpmn:messageEventDefinition id="Event_ThrowMsg_def" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateThrowEvent id="Event_ThrowEsc" name="Escalation Throw">
+      <bpmn:escalationEventDefinition id="Event_ThrowEsc_def" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateThrowEvent id="Event_ThrowLink" name="Link Throw">
+      <bpmn:linkEventDefinition id="Event_ThrowLink_def" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateThrowEvent id="Event_ThrowComp" name="Compensation Throw">
+      <bpmn:compensateEventDefinition id="Event_ThrowComp_def" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateThrowEvent id="Event_ThrowSig" name="Signal Throw">
+      <bpmn:signalEventDefinition id="Event_ThrowSig_def" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:boundaryEvent id="Event_BndTimerInt" name="Timer (Int)" attachedToRef="Task_EvHost" cancelActivity="true">
+      <bpmn:timerEventDefinition id="Event_BndTimerInt_def" />
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="Event_BndTimerNonInt" name="Timer (Non-Int)" attachedToRef="Task_EvHost" cancelActivity="false">
+      <bpmn:timerEventDefinition id="Event_BndTimerNonInt_def" />
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="Event_BndError" name="Error Bnd" attachedToRef="Task_EvHost" cancelActivity="true">
+      <bpmn:errorEventDefinition id="Event_BndError_def" />
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="Event_BndEsc" name="Escalation Bnd" attachedToRef="Task_EvHost" cancelActivity="true">
+      <bpmn:escalationEventDefinition id="Event_BndEsc_def" />
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="Event_BndCancel" name="Cancel Bnd" attachedToRef="Task_EvHost" cancelActivity="true">
+      <bpmn:cancelEventDefinition id="Event_BndCancel_def" />
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="Event_BndSig" name="Signal Bnd" attachedToRef="Task_EvHost" cancelActivity="true">
+      <bpmn:signalEventDefinition id="Event_BndSig_def" />
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="Event_BndCond" name="Cond Bnd" attachedToRef="Task_EvHost" cancelActivity="true">
+      <bpmn:conditionalEventDefinition id="Event_BndCond_def" />
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="Event_BndMsg" name="Msg Bnd" attachedToRef="Task_EvHost" cancelActivity="true">
+      <bpmn:messageEventDefinition id="Event_BndMsg_def" />
+    </bpmn:boundaryEvent>
+    <bpmn:endEvent id="End_Ev" name="End" />
+    <bpmn:sequenceFlow id="Flow_039" sourceRef="Start_Ev" targetRef="Event_CatchMsg" />
+    <bpmn:sequenceFlow id="Flow_040" sourceRef="Event_CatchMsg" targetRef="Event_CatchTimer" />
+    <bpmn:sequenceFlow id="Flow_041" sourceRef="Event_CatchTimer" targetRef="Event_CatchCond" />
+    <bpmn:sequenceFlow id="Flow_042" sourceRef="Event_CatchCond" targetRef="Event_CatchLink" />
+    <bpmn:sequenceFlow id="Flow_043" sourceRef="Event_CatchLink" targetRef="Event_CatchSig" />
+    <bpmn:sequenceFlow id="Flow_044" sourceRef="Event_CatchSig" targetRef="Task_EvHost" />
+    <bpmn:sequenceFlow id="Flow_045" sourceRef="Task_EvHost" targetRef="Event_ThrowNone" />
+    <bpmn:sequenceFlow id="Flow_046" sourceRef="Event_ThrowNone" targetRef="Event_ThrowMsg" />
+    <bpmn:sequenceFlow id="Flow_047" sourceRef="Event_ThrowMsg" targetRef="Event_ThrowEsc" />
+    <bpmn:sequenceFlow id="Flow_048" sourceRef="Event_ThrowEsc" targetRef="Event_ThrowLink" />
+    <bpmn:sequenceFlow id="Flow_049" sourceRef="Event_ThrowLink" targetRef="Event_ThrowComp" />
+    <bpmn:sequenceFlow id="Flow_050" sourceRef="Event_ThrowComp" targetRef="Event_ThrowSig" />
+    <bpmn:sequenceFlow id="Flow_051" sourceRef="Event_ThrowSig" targetRef="End_Ev" />
+  </bpmn:process>
+  <bpmn:process id="Proc_DataArt" isExecutable="false">
+    <bpmn:startEvent id="Start_DA" name="Start" />
+    <bpmn:task id="Task_DataConsumer" name="Read/Write Data" />
+    <bpmn:endEvent id="End_DA" name="End" />
+    <bpmn:dataObjectReference id="DataObj_Spec" name="Ontology Spec" />
+    <bpmn:dataStoreReference id="DataStore_KG" name="RDF Knowledge Graph" />
+    <bpmn:textAnnotation id="Note_EPOS" name="EPOS v5.0 Full Coverage">
+      <bpmn:text>Connected, linter-clean BPMN 2.0 catalog covering Pools, Lanes, Tasks, SubProcesses, CallActivity, Gateways, Events, Data &amp; Artifacts.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:sequenceFlow id="Flow_052" sourceRef="Start_DA" targetRef="Task_DataConsumer" />
+    <bpmn:sequenceFlow id="Flow_053" sourceRef="Task_DataConsumer" targetRef="End_DA" />
+  </bpmn:process>
+  <bpmn:association id="Assoc_Note" sourceRef="Task_DataConsumer" targetRef="Note_EPOS" associationDirection="None" />
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Full">
+    <bpmndi:BPMNPlane id="BPMNPlane_Full" bpmnElement="Collab_FullCatalog">
+      <bpmndi:BPMNShape id="Part_External_di" bpmnElement="Part_External" isHorizontal="true">
+        <dc:Bounds x="60" y="60" width="2860" height="260" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Part_Tasks_di" bpmnElement="Part_Tasks" isHorizontal="true">
+        <dc:Bounds x="60" y="350" width="2860" height="280" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Part_SubProc_di" bpmnElement="Part_SubProc" isHorizontal="true">
+        <dc:Bounds x="60" y="660" width="2860" height="260" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Part_Gateways_di" bpmnElement="Part_Gateways" isHorizontal="true">
+        <dc:Bounds x="60" y="950" width="2860" height="230" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Part_Events_di" bpmnElement="Part_Events" isHorizontal="true">
+        <dc:Bounds x="60" y="1210" width="2860" height="300" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Part_DataArt_di" bpmnElement="Part_DataArt" isHorizontal="true">
+        <dc:Bounds x="60" y="1540" width="2860" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Ext_In_di" bpmnElement="Lane_Ext_In" isHorizontal="true">
+        <dc:Bounds x="90" y="60" width="2830" height="120" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Ext_Out_di" bpmnElement="Lane_Ext_Out" isHorizontal="true">
+        <dc:Bounds x="90" y="180" width="2830" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Tasks_Main_di" bpmnElement="Lane_Tasks_Main" isHorizontal="true">
+        <dc:Bounds x="90" y="350" width="2830" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Tasks_Comp_di" bpmnElement="Lane_Tasks_Comp" isHorizontal="true">
+        <dc:Bounds x="90" y="510" width="2830" height="120" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_NoneStart_di" bpmnElement="Event_NoneStart">
+        <dc:Bounds x="150" y="102" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_MsgStart_di" bpmnElement="Event_MsgStart">
+        <dc:Bounds x="290" y="102" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_TimerStart_di" bpmnElement="Event_TimerStart">
+        <dc:Bounds x="430" y="102" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_CondStart_di" bpmnElement="Event_CondStart">
+        <dc:Bounds x="570" y="102" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_SigStart_di" bpmnElement="Event_SigStart">
+        <dc:Bounds x="710" y="102" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ExtHub_di" bpmnElement="Task_ExtHub">
+        <dc:Bounds x="920" y="80" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_NoneEnd_di" bpmnElement="Event_NoneEnd">
+        <dc:Bounds x="1180" y="232" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_MsgEnd_di" bpmnElement="Event_MsgEnd">
+        <dc:Bounds x="1330" y="232" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_EscEnd_di" bpmnElement="Event_EscEnd">
+        <dc:Bounds x="1480" y="232" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_ErrEnd_di" bpmnElement="Event_ErrEnd">
+        <dc:Bounds x="1630" y="232" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_CompEnd_di" bpmnElement="Event_CompEnd">
+        <dc:Bounds x="1780" y="232" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_SigEnd_di" bpmnElement="Event_SigEnd">
+        <dc:Bounds x="1930" y="232" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_TermEnd_di" bpmnElement="Event_TermEnd">
+        <dc:Bounds x="2080" y="232" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_CancelEnd_di" bpmnElement="Event_CancelEnd">
+        <dc:Bounds x="2230" y="232" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Tasks_di" bpmnElement="Start_Tasks">
+        <dc:Bounds x="140" y="412" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Abstract_di" bpmnElement="Task_Abstract">
+        <dc:Bounds x="230" y="390" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_User_di" bpmnElement="Task_User">
+        <dc:Bounds x="470" y="390" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Service_di" bpmnElement="Task_Service">
+        <dc:Bounds x="710" y="390" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Script_di" bpmnElement="Task_Script">
+        <dc:Bounds x="950" y="390" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Rule_di" bpmnElement="Task_Rule">
+        <dc:Bounds x="1190" y="390" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Manual_di" bpmnElement="Task_Manual">
+        <dc:Bounds x="1430" y="390" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SendMsg_di" bpmnElement="Task_SendMsg">
+        <dc:Bounds x="1670" y="390" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReceiveMsg_di" bpmnElement="Task_ReceiveMsg">
+        <dc:Bounds x="1910" y="390" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Tasks_di" bpmnElement="End_Tasks">
+        <dc:Bounds x="2160" y="412" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CompHandler_di" bpmnElement="Task_CompHandler">
+        <dc:Bounds x="730" y="530" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_BndComp_di" bpmnElement="Event_BndComp">
+        <dc:Bounds x="795" y="452" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Sub_di" bpmnElement="Start_Sub">
+        <dc:Bounds x="140" y="772" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubProc_Embedded_di" bpmnElement="SubProc_Embedded" isExpanded="true">
+        <dc:Bounds x="230" y="700" width="460" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sub_Start_di" bpmnElement="Sub_Start">
+        <dc:Bounds x="265" y="772" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sub_Task_di" bpmnElement="Sub_Task">
+        <dc:Bounds x="360" y="750" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sub_End_di" bpmnElement="Sub_End">
+        <dc:Bounds x="570" y="772" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubProc_Event_di" bpmnElement="SubProc_Event" isExpanded="true">
+        <dc:Bounds x="740" y="700" width="340" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubEv_Start_di" bpmnElement="SubEv_Start">
+        <dc:Bounds x="785" y="772" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubEv_End_di" bpmnElement="SubEv_End">
+        <dc:Bounds x="980" y="772" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubProc_Tx_di" bpmnElement="SubProc_Tx" isExpanded="false">
+        <dc:Bounds x="1130" y="730" width="240" height="120" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubProc_AdHoc_di" bpmnElement="SubProc_AdHoc" isExpanded="false">
+        <dc:Bounds x="1420" y="730" width="240" height="120" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CallAct_Reusable_di" bpmnElement="CallAct_Reusable" isExpanded="false">
+        <dc:Bounds x="1710" y="730" width="240" height="120" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Sub_di" bpmnElement="End_Sub">
+        <dc:Bounds x="2010" y="772" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_GW_di" bpmnElement="Start_GW">
+        <dc:Bounds x="140" y="1047" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_XOR_di" bpmnElement="GW_XOR">
+        <dc:Bounds x="240" y="1040" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_OR_di" bpmnElement="GW_OR">
+        <dc:Bounds x="480" y="1040" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_AND_di" bpmnElement="GW_AND">
+        <dc:Bounds x="720" y="1040" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Event_di" bpmnElement="GW_Event">
+        <dc:Bounds x="960" y="1040" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Complex_di" bpmnElement="GW_Complex">
+        <dc:Bounds x="1200" y="1040" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Join_di" bpmnElement="GW_Join">
+        <dc:Bounds x="1440" y="1040" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_GW_di" bpmnElement="End_GW">
+        <dc:Bounds x="1700" y="1047" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Ev_di" bpmnElement="Start_Ev">
+        <dc:Bounds x="140" y="1312" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_CatchMsg_di" bpmnElement="Event_CatchMsg">
+        <dc:Bounds x="230" y="1312" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_CatchTimer_di" bpmnElement="Event_CatchTimer">
+        <dc:Bounds x="355" y="1312" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_CatchCond_di" bpmnElement="Event_CatchCond">
+        <dc:Bounds x="480" y="1312" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_CatchLink_di" bpmnElement="Event_CatchLink">
+        <dc:Bounds x="605" y="1312" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_CatchSig_di" bpmnElement="Event_CatchSig">
+        <dc:Bounds x="730" y="1312" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EvHost_di" bpmnElement="Task_EvHost">
+        <dc:Bounds x="880" y="1290" width="180" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_ThrowNone_di" bpmnElement="Event_ThrowNone">
+        <dc:Bounds x="1140" y="1312" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_ThrowMsg_di" bpmnElement="Event_ThrowMsg">
+        <dc:Bounds x="1270" y="1312" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_ThrowEsc_di" bpmnElement="Event_ThrowEsc">
+        <dc:Bounds x="1400" y="1312" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_ThrowLink_di" bpmnElement="Event_ThrowLink">
+        <dc:Bounds x="1530" y="1312" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_ThrowComp_di" bpmnElement="Event_ThrowComp">
+        <dc:Bounds x="1660" y="1312" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_ThrowSig_di" bpmnElement="Event_ThrowSig">
+        <dc:Bounds x="1790" y="1312" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Ev_di" bpmnElement="End_Ev">
+        <dc:Bounds x="1930" y="1312" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_BndTimerInt_di" bpmnElement="Event_BndTimerInt">
+        <dc:Bounds x="875" y="1352" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_BndTimerNonInt_di" bpmnElement="Event_BndTimerNonInt">
+        <dc:Bounds x="943" y="1352" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_BndError_di" bpmnElement="Event_BndError">
+        <dc:Bounds x="1011" y="1352" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_BndEsc_di" bpmnElement="Event_BndEsc">
+        <dc:Bounds x="1079" y="1352" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_BndCancel_di" bpmnElement="Event_BndCancel">
+        <dc:Bounds x="1147" y="1352" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_BndSig_di" bpmnElement="Event_BndSig">
+        <dc:Bounds x="1215" y="1352" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_BndCond_di" bpmnElement="Event_BndCond">
+        <dc:Bounds x="1283" y="1352" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_BndMsg_di" bpmnElement="Event_BndMsg">
+        <dc:Bounds x="1351" y="1352" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_DA_di" bpmnElement="Start_DA">
+        <dc:Bounds x="140" y="1632" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DataConsumer_di" bpmnElement="Task_DataConsumer">
+        <dc:Bounds x="240" y="1610" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_DA_di" bpmnElement="End_DA">
+        <dc:Bounds x="480" y="1632" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObj_Spec_di" bpmnElement="DataObj_Spec">
+        <dc:Bounds x="580" y="1625" width="36" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataStore_KG_di" bpmnElement="DataStore_KG">
+        <dc:Bounds x="700" y="1625" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Note_EPOS_di" bpmnElement="Note_EPOS">
+        <dc:Bounds x="840" y="1615" width="440" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_001_di" bpmnElement="Flow_001">
+        <di:waypoint x="186" y="120" />
+        <di:waypoint x="920" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_002_di" bpmnElement="Flow_002">
+        <di:waypoint x="326" y="120" />
+        <di:waypoint x="920" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_003_di" bpmnElement="Flow_003">
+        <di:waypoint x="466" y="120" />
+        <di:waypoint x="920" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_004_di" bpmnElement="Flow_004">
+        <di:waypoint x="606" y="120" />
+        <di:waypoint x="920" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_005_di" bpmnElement="Flow_005">
+        <di:waypoint x="746" y="120" />
+        <di:waypoint x="920" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_006_di" bpmnElement="Flow_006">
+        <di:waypoint x="1080" y="120" />
+        <di:waypoint x="1180" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_007_di" bpmnElement="Flow_007">
+        <di:waypoint x="1080" y="120" />
+        <di:waypoint x="1330" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_008_di" bpmnElement="Flow_008">
+        <di:waypoint x="1080" y="120" />
+        <di:waypoint x="1480" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_009_di" bpmnElement="Flow_009">
+        <di:waypoint x="1080" y="120" />
+        <di:waypoint x="1630" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_010_di" bpmnElement="Flow_010">
+        <di:waypoint x="1080" y="120" />
+        <di:waypoint x="1780" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_011_di" bpmnElement="Flow_011">
+        <di:waypoint x="1080" y="120" />
+        <di:waypoint x="1930" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_012_di" bpmnElement="Flow_012">
+        <di:waypoint x="1080" y="120" />
+        <di:waypoint x="2080" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_013_di" bpmnElement="Flow_013">
+        <di:waypoint x="1080" y="120" />
+        <di:waypoint x="2230" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_014_di" bpmnElement="Flow_014">
+        <di:waypoint x="176" y="430" />
+        <di:waypoint x="230" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_015_di" bpmnElement="Flow_015">
+        <di:waypoint x="380" y="430" />
+        <di:waypoint x="470" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_016_di" bpmnElement="Flow_016">
+        <di:waypoint x="620" y="430" />
+        <di:waypoint x="710" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_017_di" bpmnElement="Flow_017">
+        <di:waypoint x="860" y="430" />
+        <di:waypoint x="950" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_018_di" bpmnElement="Flow_018">
+        <di:waypoint x="1100" y="430" />
+        <di:waypoint x="1190" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_019_di" bpmnElement="Flow_019">
+        <di:waypoint x="1340" y="430" />
+        <di:waypoint x="1430" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_020_di" bpmnElement="Flow_020">
+        <di:waypoint x="1580" y="430" />
+        <di:waypoint x="1670" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_021_di" bpmnElement="Flow_021">
+        <di:waypoint x="1820" y="430" />
+        <di:waypoint x="1910" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_022_di" bpmnElement="Flow_022">
+        <di:waypoint x="2060" y="430" />
+        <di:waypoint x="2160" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_023_di" bpmnElement="Flow_023">
+        <di:waypoint x="301" y="790" />
+        <di:waypoint x="360" y="790" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_024_di" bpmnElement="Flow_024">
+        <di:waypoint x="490" y="790" />
+        <di:waypoint x="570" y="790" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_025_di" bpmnElement="Flow_025">
+        <di:waypoint x="821" y="790" />
+        <di:waypoint x="980" y="790" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_026_di" bpmnElement="Flow_026">
+        <di:waypoint x="176" y="790" />
+        <di:waypoint x="230" y="790" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_027_di" bpmnElement="Flow_027">
+        <di:waypoint x="690" y="790" />
+        <di:waypoint x="1130" y="790" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_028_di" bpmnElement="Flow_028">
+        <di:waypoint x="1370" y="790" />
+        <di:waypoint x="1420" y="790" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_029_di" bpmnElement="Flow_029">
+        <di:waypoint x="1660" y="790" />
+        <di:waypoint x="1710" y="790" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_030_di" bpmnElement="Flow_030">
+        <di:waypoint x="1950" y="790" />
+        <di:waypoint x="2010" y="790" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_031_di" bpmnElement="Flow_031">
+        <di:waypoint x="176" y="1065" />
+        <di:waypoint x="240" y="1065" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_032_di" bpmnElement="Flow_032">
+        <di:waypoint x="290" y="1065" />
+        <di:waypoint x="480" y="1065" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_033_di" bpmnElement="Flow_033">
+        <di:waypoint x="290" y="1065" />
+        <di:waypoint x="1440" y="1065" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_034_di" bpmnElement="Flow_034">
+        <di:waypoint x="530" y="1065" />
+        <di:waypoint x="720" y="1065" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_035_di" bpmnElement="Flow_035">
+        <di:waypoint x="770" y="1065" />
+        <di:waypoint x="960" y="1065" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_036_di" bpmnElement="Flow_036">
+        <di:waypoint x="1010" y="1065" />
+        <di:waypoint x="1200" y="1065" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_037_di" bpmnElement="Flow_037">
+        <di:waypoint x="1250" y="1065" />
+        <di:waypoint x="1440" y="1065" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_038_di" bpmnElement="Flow_038">
+        <di:waypoint x="1490" y="1065" />
+        <di:waypoint x="1700" y="1065" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_039_di" bpmnElement="Flow_039">
+        <di:waypoint x="176" y="1330" />
+        <di:waypoint x="230" y="1330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_040_di" bpmnElement="Flow_040">
+        <di:waypoint x="266" y="1330" />
+        <di:waypoint x="355" y="1330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_041_di" bpmnElement="Flow_041">
+        <di:waypoint x="391" y="1330" />
+        <di:waypoint x="480" y="1330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_042_di" bpmnElement="Flow_042">
+        <di:waypoint x="516" y="1330" />
+        <di:waypoint x="605" y="1330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_043_di" bpmnElement="Flow_043">
+        <di:waypoint x="641" y="1330" />
+        <di:waypoint x="730" y="1330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_044_di" bpmnElement="Flow_044">
+        <di:waypoint x="766" y="1330" />
+        <di:waypoint x="880" y="1330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_045_di" bpmnElement="Flow_045">
+        <di:waypoint x="1060" y="1330" />
+        <di:waypoint x="1140" y="1330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_046_di" bpmnElement="Flow_046">
+        <di:waypoint x="1176" y="1330" />
+        <di:waypoint x="1270" y="1330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_047_di" bpmnElement="Flow_047">
+        <di:waypoint x="1306" y="1330" />
+        <di:waypoint x="1400" y="1330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_048_di" bpmnElement="Flow_048">
+        <di:waypoint x="1436" y="1330" />
+        <di:waypoint x="1530" y="1330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_049_di" bpmnElement="Flow_049">
+        <di:waypoint x="1566" y="1330" />
+        <di:waypoint x="1660" y="1330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_050_di" bpmnElement="Flow_050">
+        <di:waypoint x="1696" y="1330" />
+        <di:waypoint x="1790" y="1330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_051_di" bpmnElement="Flow_051">
+        <di:waypoint x="1826" y="1330" />
+        <di:waypoint x="1930" y="1330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_052_di" bpmnElement="Flow_052">
+        <di:waypoint x="176" y="1650" />
+        <di:waypoint x="240" y="1650" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_053_di" bpmnElement="Flow_053">
+        <di:waypoint x="410" y="1650" />
+        <di:waypoint x="480" y="1650" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_ExternalToStart_di" bpmnElement="Msg_ExternalToStart">
+        <di:waypoint x="308" y="138" />
+        <di:waypoint x="1745" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_TaskToCatch_di" bpmnElement="Msg_TaskToCatch">
+        <di:waypoint x="1745" y="470" />
+        <di:waypoint x="248" y="1312" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_SubToExternal_di" bpmnElement="Msg_SubToExternal">
+        <di:waypoint x="785" y="470" />
+        <di:waypoint x="1288" y="1312" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

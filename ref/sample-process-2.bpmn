@@ -1,0 +1,607 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_OrderProcess" targetNamespace="http://example.com/order-process" exporter="Grok" exporterVersion="1.4">
+  <process id="OrderProcess" name="Order Fulfillment Process" isExecutable="false">
+    <dataStoreReference id="DS_OrderDB" name="Order DB" />
+    <dataObject id="DataObject_Confirmation" name="Confirmation" />
+    <dataObject id="DataObject_Invoice" name="Invoice" />
+    <dataObject id="DataObject_Assemblies" name="Assemblies" />
+    <dataObject id="DataObject_OrderRejected" name="Order Rejected" />
+    <dataObject id="DataObject_PartReq" name="Part Requisition" />
+    <startEvent id="Start_OrderArrives" name="Order Arrives">
+      <outgoing>SF_01</outgoing>
+      <outgoing>Flow_1f56yas</outgoing>
+      <dataOutputAssociation id="DataOutputAssociation_0332uhe">
+        <targetRef>DataObjectReference_1s1trdq</targetRef>
+      </dataOutputAssociation>
+      <messageEventDefinition />
+    </startEvent>
+    <exclusiveGateway id="GW_CanFulfill" name="Can Fulfill Order?" gatewayDirection="Diverging">
+      <incoming>SF_03</incoming>
+      <outgoing>SF_No_Capacity</outgoing>
+      <outgoing>SF_Need_Parts</outgoing>
+    </exclusiveGateway>
+    <task id="Task_RetrieveOrder" name="Retrieve Order">
+      <incoming>SF_LinkA</incoming>
+      <outgoing>SF_05</outgoing>
+    </task>
+    <task id="Task_UpdatePartsList" name="Update Parts List">
+      <incoming>SF_05</incoming>
+      <outgoing>SF_06</outgoing>
+    </task>
+    <task id="Task_CreateOrderConfirmation" name="Create Order Confirmation">
+      <incoming>SF_06</incoming>
+      <outgoing>SF_07</outgoing>
+    </task>
+    <task id="Task_SendConfirmation" name="Send Confirmation to Customer">
+      <incoming>SF_07</incoming>
+      <outgoing>SF_08a</outgoing>
+      <outgoing>SF_08b</outgoing>
+    </task>
+    <task id="Task_ProduceAssemblies" name="Produce Assemblies">
+      <incoming>SF_08a</incoming>
+      <outgoing>SF_09a</outgoing>
+    </task>
+    <dataObjectReference id="DO_Assemblies" name="Assemblies (1..n)" dataObjectRef="DataObject_Assemblies" />
+    <task id="Task_CreateInvoice" name="Create Invoice">
+      <incoming>SF_08b</incoming>
+      <outgoing>SF_09b</outgoing>
+    </task>
+    <dataObjectReference id="DO_Invoice" name="Invoice" dataObjectRef="DataObject_Invoice" />
+    <dataObjectReference id="DO_Confirmation" name="Confirmation" dataObjectRef="DataObject_Confirmation" />
+    <parallelGateway id="GW_Join_Send" name="Join" gatewayDirection="Converging">
+      <incoming>SF_09a</incoming>
+      <incoming>SF_09b</incoming>
+      <outgoing>SF_10</outgoing>
+    </parallelGateway>
+    <task id="Task_SendAssembliesInvoice" name="Send Assemblies &#38; Invoice to Customer">
+      <incoming>SF_10</incoming>
+      <outgoing>SF_11</outgoing>
+    </task>
+    <endEvent id="End_OrderSent" name="Order Sent to Customer">
+      <incoming>SF_11</incoming>
+    </endEvent>
+    <task id="Task_SendRejection" name="Send Rejection to Customer">
+      <incoming>SF_No_Capacity</incoming>
+      <incoming>SF_SomePartsUnavailable</incoming>
+      <outgoing>SF_12</outgoing>
+    </task>
+    <dataObjectReference id="DO_OrderRejected" name="Order [Rejected]" dataObjectRef="DataObject_OrderRejected" />
+    <endEvent id="End_Rejected" name="Rejected">
+      <incoming>SF_12</incoming>
+    </endEvent>
+    <subProcess id="Sub_ProcureParts" name="Procure Parts">
+      <incoming>SF_Need_Parts</incoming>
+      <outgoing>SF_Procure_OK</outgoing>
+      <outgoing>SF_SomePartsUnavailable</outgoing>
+      <startEvent id="Start_Procure" name="Start Procure">
+        <outgoing>SF_P1</outgoing>
+      </startEvent>
+      <task id="Task_ProcurePreferred" name="Procure Part from Preferred Supplier">
+        <incoming>SF_P1</incoming>
+        <outgoing>SF_P2</outgoing>
+      </task>
+      <exclusiveGateway id="GW_AllPartsAvailable" name="All Parts Available?" gatewayDirection="Diverging">
+        <incoming>SF_P2</incoming>
+        <outgoing>SF_P3_Yes</outgoing>
+        <outgoing>SF_P3_No</outgoing>
+      </exclusiveGateway>
+      <endEvent id="End_ProcureSuccess" name="Parts Obtained">
+        <incoming>SF_P3_Yes</incoming>
+        <incoming>SF_P6_Yes</incoming>
+      </endEvent>
+      <task id="Task_PartAuction" name="Part Auction">
+        <incoming>SF_P3_No</incoming>
+        <outgoing>SF_P5</outgoing>
+      </task>
+      <boundaryEvent id="Timer_OneDay" name="One Day" attachedToRef="Task_PartAuction">
+        <outgoing>SF_P8</outgoing>
+        <timerEventDefinition>
+          <timeDuration xsi:type="tFormalExpression">P1D</timeDuration>
+        </timerEventDefinition>
+      </boundaryEvent>
+      <intermediateThrowEvent id="Event_StopAuction" name="Stop Auction">
+        <incoming>SF_P8</incoming>
+        <terminateEventDefinition />
+      </intermediateThrowEvent>
+      <exclusiveGateway id="GW_AllPartsObtained" name="All Parts Obtained?" gatewayDirection="Diverging">
+        <incoming>SF_P5</incoming>
+        <outgoing>SF_P6_Yes</outgoing>
+        <outgoing>SF_P6_No</outgoing>
+      </exclusiveGateway>
+      <endEvent id="End_AuctionFail" name="Auction Failed">
+        <incoming>SF_P6_No</incoming>
+      </endEvent>
+      <startEvent id="Start_UpdateFromSupplier" name="Update from Supplier" isInterrupting="false">
+        <outgoing>SF_P9</outgoing>
+        <messageEventDefinition />
+      </startEvent>
+      <task id="Task_DetermineAvailability" name="Determine if Part Will Be Available on Time">
+        <incoming>SF_P9</incoming>
+        <outgoing>SF_P10</outgoing>
+      </task>
+      <exclusiveGateway id="GW_PartAvailable" name="Part Available?" gatewayDirection="Diverging">
+        <incoming>SF_P10</incoming>
+        <outgoing>SF_P11_Yes</outgoing>
+        <outgoing>SF_P11_No</outgoing>
+      </exclusiveGateway>
+      <endEvent id="End_StopAuctionFromUpdate" name="Stop Auction">
+        <incoming>SF_P11_Yes</incoming>
+        <terminateEventDefinition />
+      </endEvent>
+      <endEvent id="End_UpdateNo" name="Not Available">
+        <incoming>SF_P11_No</incoming>
+      </endEvent>
+      <sequenceFlow id="SF_P1" sourceRef="Start_Procure" targetRef="Task_ProcurePreferred" />
+      <sequenceFlow id="SF_P2" sourceRef="Task_ProcurePreferred" targetRef="GW_AllPartsAvailable" />
+      <sequenceFlow id="SF_P3_Yes" name="Yes" sourceRef="GW_AllPartsAvailable" targetRef="End_ProcureSuccess" />
+      <sequenceFlow id="SF_P3_No" name="No" sourceRef="GW_AllPartsAvailable" targetRef="Task_PartAuction" />
+      <sequenceFlow id="SF_P5" sourceRef="Task_PartAuction" targetRef="GW_AllPartsObtained" />
+      <sequenceFlow id="SF_P6_Yes" name="Yes" sourceRef="GW_AllPartsObtained" targetRef="End_ProcureSuccess" />
+      <sequenceFlow id="SF_P6_No" name="No" sourceRef="GW_AllPartsObtained" targetRef="End_AuctionFail" />
+      <sequenceFlow id="SF_P8" sourceRef="Timer_OneDay" targetRef="Event_StopAuction" />
+      <sequenceFlow id="SF_P9" sourceRef="Start_UpdateFromSupplier" targetRef="Task_DetermineAvailability" />
+      <sequenceFlow id="SF_P10" sourceRef="Task_DetermineAvailability" targetRef="GW_PartAvailable" />
+      <sequenceFlow id="SF_P11_Yes" name="Yes" sourceRef="GW_PartAvailable" targetRef="End_StopAuctionFromUpdate" />
+      <sequenceFlow id="SF_P11_No" name="No" sourceRef="GW_PartAvailable" targetRef="End_UpdateNo" />
+    </subProcess>
+    <intermediateThrowEvent id="LinkThrow_A" name="A">
+      <incoming>SF_Procure_OK</incoming>
+      <linkEventDefinition name="A" />
+    </intermediateThrowEvent>
+    <intermediateCatchEvent id="LinkCatch_A" name="A">
+      <outgoing>SF_LinkA</outgoing>
+      <linkEventDefinition name="A" />
+    </intermediateCatchEvent>
+    <sequenceFlow id="SF_01" sourceRef="Start_OrderArrives" targetRef="Task_RetrievePartsList" />
+    <sequenceFlow id="SF_02" sourceRef="Task_RetrievePartsList" targetRef="Task_CheckCapacityParts" />
+    <sequenceFlow id="SF_03" sourceRef="Task_CheckCapacityParts" targetRef="GW_CanFulfill" />
+    <sequenceFlow id="SF_05" sourceRef="Task_RetrieveOrder" targetRef="Task_UpdatePartsList" />
+    <sequenceFlow id="SF_06" sourceRef="Task_UpdatePartsList" targetRef="Task_CreateOrderConfirmation" />
+    <sequenceFlow id="SF_07" sourceRef="Task_CreateOrderConfirmation" targetRef="Task_SendConfirmation" />
+    <sequenceFlow id="SF_08a" sourceRef="Task_SendConfirmation" targetRef="Task_ProduceAssemblies" />
+    <sequenceFlow id="SF_08b" sourceRef="Task_SendConfirmation" targetRef="Task_CreateInvoice" />
+    <sequenceFlow id="SF_09a" sourceRef="Task_ProduceAssemblies" targetRef="GW_Join_Send" />
+    <sequenceFlow id="SF_09b" sourceRef="Task_CreateInvoice" targetRef="GW_Join_Send" />
+    <sequenceFlow id="SF_10" sourceRef="GW_Join_Send" targetRef="Task_SendAssembliesInvoice" />
+    <sequenceFlow id="SF_11" sourceRef="Task_SendAssembliesInvoice" targetRef="End_OrderSent" />
+    <sequenceFlow id="SF_No_Capacity" name="Capacity not Available" sourceRef="GW_CanFulfill" targetRef="Task_SendRejection" />
+    <sequenceFlow id="SF_12" sourceRef="Task_SendRejection" targetRef="End_Rejected" />
+    <sequenceFlow id="SF_Need_Parts" name="Capacity OK, Parts Must be Ordered" sourceRef="GW_CanFulfill" targetRef="Sub_ProcureParts" />
+    <sequenceFlow id="SF_Procure_OK" sourceRef="Sub_ProcureParts" targetRef="LinkThrow_A" />
+    <sequenceFlow id="SF_LinkA" sourceRef="LinkCatch_A" targetRef="Task_RetrieveOrder" />
+    <sequenceFlow id="SF_SomePartsUnavailable" name="Some Parts Unavailable" sourceRef="Sub_ProcureParts" targetRef="Task_SendRejection" />
+    <sequenceFlow id="SF_Timer" sourceRef="Timer_4Hours" targetRef="Task_ResetSystem" />
+    <serviceTask id="Task_StoreOrder" name="Store Order">
+      <incoming>Flow_1f56yas</incoming>
+      <outgoing>Flow_1onhqlu</outgoing>
+      <property id="Property_0i1d4bq" name="__targetRef_placeholder" />
+      <dataInputAssociation id="DataInputAssociation_01jduto">
+        <sourceRef>DataObjectReference_1s1trdq</sourceRef>
+        <targetRef>Property_0i1d4bq</targetRef>
+      </dataInputAssociation>
+      <dataOutputAssociation id="DataOutputAssociation_1kal3wh">
+        <targetRef>DS_OrderDB</targetRef>
+      </dataOutputAssociation>
+    </serviceTask>
+    <serviceTask id="Task_RetrievePartsList" name="Retrieve Parts List">
+      <incoming>SF_01</incoming>
+      <outgoing>SF_02</outgoing>
+      <property id="Property_1u8o37h" name="__targetRef_placeholder" />
+      <dataInputAssociation id="DataInputAssociation_05j3y2s">
+        <sourceRef>DataObjectReference_1clcik0</sourceRef>
+        <targetRef>Property_1u8o37h</targetRef>
+      </dataInputAssociation>
+      <dataInputAssociation id="DataInputAssociation_14r8ku5">
+        <sourceRef>DataObjectReference_1s1trdq</sourceRef>
+        <targetRef>Property_1u8o37h</targetRef>
+      </dataInputAssociation>
+    </serviceTask>
+    <endEvent id="Event_1n54y7e">
+      <incoming>Flow_1onhqlu</incoming>
+    </endEvent>
+    <sequenceFlow id="Flow_1onhqlu" sourceRef="Task_StoreOrder" targetRef="Event_1n54y7e" />
+    <dataObjectReference id="DataObjectReference_1s1trdq" name="Order (Submitted)" dataObjectRef="DataObject_1qvpgi0" />
+    <dataObject id="DataObject_1qvpgi0" />
+    <sequenceFlow id="Flow_1f56yas" sourceRef="Start_OrderArrives" targetRef="Task_StoreOrder" />
+    <dataObjectReference id="DataObjectReference_1clcik0" name="Parts (1..m)" dataObjectRef="DataObject_1d2e76s" />
+    <dataObject id="DataObject_1d2e76s" />
+    <userTask id="Task_CheckCapacityParts" name="Check if Manuf. Capacity &#38; Parts Available">
+      <incoming>SF_02</incoming>
+      <outgoing>SF_03</outgoing>
+    </userTask>
+    <boundaryEvent id="Timer_4Hours" name="4 Hours" attachedToRef="Task_CheckCapacityParts">
+      <outgoing>SF_Timer</outgoing>
+      <timerEventDefinition id="TimerEventDefinition_060ip9q">
+        <timeDuration xsi:type="tFormalExpression">PT4H</timeDuration>
+      </timerEventDefinition>
+    </boundaryEvent>
+    <serviceTask id="Task_ResetSystem" name="Reset System">
+      <incoming>SF_Timer</incoming>
+      <outgoing>Flow_0cpnnab</outgoing>
+    </serviceTask>
+    <endEvent id="Event_0fqftuy">
+      <incoming>Flow_0cpnnab</incoming>
+    </endEvent>
+    <sequenceFlow id="Flow_0cpnnab" sourceRef="Task_ResetSystem" targetRef="Event_0fqftuy" />
+  </process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="OrderProcess">
+      <bpmndi:BPMNShape id="Shape_Start_OrderArrives" bpmnElement="Start_OrderArrives">
+        <dc:Bounds x="42" y="300" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="27" y="336" width="66" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_11um4hl_di" bpmnElement="Task_RetrievePartsList">
+        <dc:Bounds x="140" y="278" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0xbqhbk_di" bpmnElement="Task_CheckCapacityParts">
+        <dc:Bounds x="340" y="278" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0z551ba_di" bpmnElement="Timer_4Hours">
+        <dc:Bounds x="342" y="340" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="341" y="376" width="39" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectReference_1clcik0_di" bpmnElement="DataObjectReference_1clcik0">
+        <dc:Bounds x="272" y="195" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="261" y="252" width="58" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_CanFulfill" bpmnElement="GW_CanFulfill" isMarkerVisible="true">
+        <dc:Bounds x="530" y="293" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="511.5" y="269" width="87" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DS_OrderDB" bpmnElement="DS_OrderDB">
+        <dc:Bounds x="175" y="-55" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="176" y="-79" width="47" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0qkiocb_di" bpmnElement="Task_StoreOrder">
+        <dc:Bounds x="150" y="40" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1n54y7e_di" bpmnElement="Event_1n54y7e">
+        <dc:Bounds x="302" y="62" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectReference_1s1trdq_di" bpmnElement="DataObjectReference_1s1trdq">
+        <dc:Bounds x="172" y="175" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="145" y="151" width="89" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_RetrieveOrder" bpmnElement="Task_RetrieveOrder">
+        <dc:Bounds x="650" y="120" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_UpdatePartsList" bpmnElement="Task_UpdatePartsList">
+        <dc:Bounds x="800" y="50" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_CreateOrderConfirmation" bpmnElement="Task_CreateOrderConfirmation">
+        <dc:Bounds x="950" y="120" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_SendConfirmation" bpmnElement="Task_SendConfirmation">
+        <dc:Bounds x="1130" y="120" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DO_Confirmation" bpmnElement="DO_Confirmation">
+        <dc:Bounds x="990" y="40" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_ProduceAssemblies" bpmnElement="Task_ProduceAssemblies">
+        <dc:Bounds x="1320" y="50" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DO_Assemblies" bpmnElement="DO_Assemblies">
+        <dc:Bounds x="1350" y="-20" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_CreateInvoice" bpmnElement="Task_CreateInvoice">
+        <dc:Bounds x="1320" y="180" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DO_Invoice" bpmnElement="DO_Invoice">
+        <dc:Bounds x="1350" y="280" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_Join_Send" bpmnElement="GW_Join_Send">
+        <dc:Bounds x="1480" y="145" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_SendAssembliesInvoice" bpmnElement="Task_SendAssembliesInvoice">
+        <dc:Bounds x="1580" y="130" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_OrderSent" bpmnElement="End_OrderSent">
+        <dc:Bounds x="1780" y="152" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_SendRejection" bpmnElement="Task_SendRejection">
+        <dc:Bounds x="700" y="380" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DO_OrderRejected" bpmnElement="DO_OrderRejected">
+        <dc:Bounds x="740" y="480" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Rejected" bpmnElement="End_Rejected">
+        <dc:Bounds x="880" y="402" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0his3xy_di" bpmnElement="Task_ResetSystem">
+        <dc:Bounds x="310" y="450" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0fqftuy_di" bpmnElement="Event_0fqftuy">
+        <dc:Bounds x="342" y="572" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_LinkThrow_A" bpmnElement="LinkThrow_A">
+        <dc:Bounds x="550" y="520" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_LinkCatch_A" bpmnElement="LinkCatch_A">
+        <dc:Bounds x="502" y="-78" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="516" y="-42" width="8" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Sub_ProcureParts" bpmnElement="Sub_ProcureParts" isExpanded="true">
+        <dc:Bounds x="740" y="640" width="720" height="420" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_Procure" bpmnElement="Start_Procure">
+        <dc:Bounds x="770" y="730" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="756" y="766" width="65" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_ProcurePreferred" bpmnElement="Task_ProcurePreferred">
+        <dc:Bounds x="840" y="708" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_AllPartsAvailable" bpmnElement="GW_AllPartsAvailable" isMarkerVisible="true">
+        <dc:Bounds x="1030" y="723" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1030" y="773" width="51" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_ProcureSuccess" bpmnElement="End_ProcureSuccess">
+        <dc:Bounds x="1120" y="730" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1101" y="766" width="74" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_PartAuction" bpmnElement="Task_PartAuction">
+        <dc:Bounds x="1010" y="820" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Timer_OneDay" bpmnElement="Timer_OneDay">
+        <dc:Bounds x="1092" y="790" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1088" y="826" width="44" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_AllPartsObtained" bpmnElement="GW_AllPartsObtained" isMarkerVisible="true">
+        <dc:Bounds x="1160" y="835" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1160" y="885" width="51" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_AuctionFail" bpmnElement="End_AuctionFail">
+        <dc:Bounds x="1260" y="842" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1243" y="878" width="70" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Event_StopAuction" bpmnElement="Event_StopAuction">
+        <dc:Bounds x="1060" y="930" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1047" y="966" width="63" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_UpdateFromSupplier" bpmnElement="Start_UpdateFromSupplier">
+        <dc:Bounds x="780" y="980" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="768" y="1016" width="61" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_DetermineAvailability" bpmnElement="Task_DetermineAvailability">
+        <dc:Bounds x="850" y="958" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_PartAvailable" bpmnElement="GW_PartAvailable" isMarkerVisible="true">
+        <dc:Bounds x="1060" y="973" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1048" y="1023" width="74" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_StopAuctionFromUpdate" bpmnElement="End_StopAuctionFromUpdate">
+        <dc:Bounds x="1160" y="980" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1147" y="1016" width="63" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_UpdateNo" bpmnElement="End_UpdateNo">
+        <dc:Bounds x="1060" y="1050" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1046" y="1086" width="65" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_SF_01" bpmnElement="SF_01">
+        <di:waypoint x="78" y="318" />
+        <di:waypoint x="140" y="318" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_02" bpmnElement="SF_02">
+        <di:waypoint x="240" y="318" />
+        <di:waypoint x="340" y="318" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_03" bpmnElement="SF_03">
+        <di:waypoint x="440" y="318" />
+        <di:waypoint x="530" y="318" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_05" bpmnElement="SF_05">
+        <di:waypoint x="750" y="160" />
+        <di:waypoint x="800" y="90" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_06" bpmnElement="SF_06">
+        <di:waypoint x="900" y="90" />
+        <di:waypoint x="950" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_07" bpmnElement="SF_07">
+        <di:waypoint x="1080" y="160" />
+        <di:waypoint x="1130" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_08a" bpmnElement="SF_08a">
+        <di:waypoint x="1260" y="140" />
+        <di:waypoint x="1320" y="90" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_08b" bpmnElement="SF_08b">
+        <di:waypoint x="1260" y="180" />
+        <di:waypoint x="1320" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_09a" bpmnElement="SF_09a">
+        <di:waypoint x="1430" y="90" />
+        <di:waypoint x="1505" y="145" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_09b" bpmnElement="SF_09b">
+        <di:waypoint x="1430" y="220" />
+        <di:waypoint x="1505" y="195" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_10" bpmnElement="SF_10">
+        <di:waypoint x="1530" y="170" />
+        <di:waypoint x="1580" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_11" bpmnElement="SF_11">
+        <di:waypoint x="1730" y="170" />
+        <di:waypoint x="1780" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_No_Capacity" bpmnElement="SF_No_Capacity">
+        <di:waypoint x="555" y="343" />
+        <di:waypoint x="555" y="420" />
+        <di:waypoint x="700" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_12" bpmnElement="SF_12">
+        <di:waypoint x="830" y="420" />
+        <di:waypoint x="880" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_Need_Parts" bpmnElement="SF_Need_Parts">
+        <di:waypoint x="580" y="318" />
+        <di:waypoint x="660" y="318" />
+        <di:waypoint x="660" y="850" />
+        <di:waypoint x="740" y="850" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="670" y="815" width="68" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_Timer" bpmnElement="SF_Timer">
+        <di:waypoint x="360" y="376" />
+        <di:waypoint x="360" y="450" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssociation_1kal3wh_di" bpmnElement="DataOutputAssociation_1kal3wh">
+        <di:waypoint x="202" y="40" />
+        <di:waypoint x="204" y="-5" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1onhqlu_di" bpmnElement="Flow_1onhqlu">
+        <di:waypoint x="250" y="80" />
+        <di:waypoint x="302" y="80" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataInputAssociation_01jduto_di" bpmnElement="DataInputAssociation_01jduto">
+        <di:waypoint x="192" y="175" />
+        <di:waypoint x="197" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1f56yas_di" bpmnElement="Flow_1f56yas">
+        <di:waypoint x="50" y="300" />
+        <di:waypoint x="50" y="80" />
+        <di:waypoint x="150" y="80" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssociation_0332uhe_di" bpmnElement="DataOutputAssociation_0332uhe">
+        <di:waypoint x="60" y="300" />
+        <di:waypoint x="60" y="205" />
+        <di:waypoint x="172" y="205" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataInputAssociation_05j3y2s_di" bpmnElement="DataInputAssociation_05j3y2s">
+        <di:waypoint x="275" y="245" />
+        <di:waypoint x="240" y="302" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataInputAssociation_14r8ku5_di" bpmnElement="DataInputAssociation_14r8ku5">
+        <di:waypoint x="190" y="225" />
+        <di:waypoint x="190" y="278" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0cpnnab_di" bpmnElement="Flow_0cpnnab">
+        <di:waypoint x="360" y="530" />
+        <di:waypoint x="360" y="572" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_Procure_OK" bpmnElement="SF_Procure_OK">
+        <di:waypoint x="740" y="850" />
+        <di:waypoint x="663" y="850" />
+        <di:waypoint x="663" y="538" />
+        <di:waypoint x="586" y="538" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_LinkA" bpmnElement="SF_LinkA">
+        <di:waypoint x="538" y="-60" />
+        <di:waypoint x="594" y="-60" />
+        <di:waypoint x="594" y="160" />
+        <di:waypoint x="650" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_SomePartsUnavailable" bpmnElement="SF_SomePartsUnavailable">
+        <di:waypoint x="791" y="640" />
+        <di:waypoint x="791" y="460" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="756" y="522" width="58" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_P1" bpmnElement="SF_P1">
+        <di:waypoint x="806" y="748" />
+        <di:waypoint x="840" y="748" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_P2" bpmnElement="SF_P2">
+        <di:waypoint x="990" y="748" />
+        <di:waypoint x="1030" y="748" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_P3_Yes" bpmnElement="SF_P3_Yes">
+        <di:waypoint x="1080" y="748" />
+        <di:waypoint x="1120" y="748" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1091" y="723" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_P3_No" bpmnElement="SF_P3_No">
+        <di:waypoint x="1055" y="773" />
+        <di:waypoint x="1055" y="820" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1063" y="787" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_P5" bpmnElement="SF_P5">
+        <di:waypoint x="1110" y="860" />
+        <di:waypoint x="1160" y="860" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_P6_Yes" bpmnElement="SF_P6_Yes">
+        <di:waypoint x="1185" y="835" />
+        <di:waypoint x="1185" y="766" />
+        <di:waypoint x="1120" y="748" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1191" y="791" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_P6_No" bpmnElement="SF_P6_No">
+        <di:waypoint x="1210" y="860" />
+        <di:waypoint x="1260" y="860" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1228" y="835" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_P8" bpmnElement="SF_P8">
+        <di:waypoint x="1110" y="826" />
+        <di:waypoint x="1110" y="930" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_P9" bpmnElement="SF_P9">
+        <di:waypoint x="816" y="998" />
+        <di:waypoint x="850" y="998" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_P10" bpmnElement="SF_P10">
+        <di:waypoint x="1020" y="998" />
+        <di:waypoint x="1060" y="998" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_P11_Yes" bpmnElement="SF_P11_Yes">
+        <di:waypoint x="1110" y="998" />
+        <di:waypoint x="1160" y="998" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1126" y="973" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_P11_No" bpmnElement="SF_P11_No">
+        <di:waypoint x="1085" y="1023" />
+        <di:waypoint x="1085" y="1050" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1093" y="1027" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>
