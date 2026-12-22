@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enterprise Process Ontology Studio (v5.0-working6)</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --panel: #ffffff;
+    --border: #e2e8f0;
+    --accent: #0284c7;
+    --accent-soft: #e0f2fe;
+    --text: #0f172a;
+    --muted: #64748b;
+    --splitter: #e2e8f0;
+    --splitter-hover: #0284c7;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; width: 100%; overflow: hidden; font-family: var(--font); font-size: 12px; color: var(--text); background: var(--bg); }
+
+  /* Header */
+  .header {
+    height: 44px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    flex-shrink: 0;
+  }
+  .header-left { display: flex; align-items: center; gap: 8px; }
+  .app-title { font-weight: 600; font-size: 13px; color: var(--text); }
+  .byline { color: var(--muted); font-size: 11px; }
+  .ver-pill { background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f766e; font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 4px; }
+  .menu-btn { background: transparent; border: none; font-size: 12px; color: #334155; padding: 4px 6px; cursor: pointer; border-radius: 4px; }
+  .menu-btn:hover { background: #f1f5f9; }
+  .header-right { display: flex; align-items: center; gap: 4px; }
+  .mode-btn { height: 28px; padding: 0 10px; border: 1px solid var(--border); background: #fff; color: #334155; font-size: 11px; border-radius: 4px; cursor: pointer; }
+  .mode-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .save-btn { height: 28px; padding: 0 12px; border: none; background: #0284c7; color: #fff; font-weight: 600; font-size: 11px; border-radius: 4px; cursor: pointer; }
+
+  /* Workspace */
+  .main { display: flex; height: calc(100% - 44px); width: 100%; overflow: hidden; }
+
+  /* Left Sidebar */
+  .left-sidebar {
+    width: 240px;
+    min-width: 180px;
+    max-width: 420px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .left-top {
+    height: 330px;
+    min-height: 120px;
+    padding: 10px 12px;
+    overflow-y: auto;
+  }
+  .left-mid {
+    height: 170px;
+    min-height: 70px;
+    padding: 8px 12px;
+    overflow-y: auto;
+  }
+  .left-bottom {
+    flex: 1;
+    min-height: 80px;
+    padding: 8px 12px;
+    overflow-y: auto;
+  }
+
+  .sec-hdr { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; color: #334155; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .lbl { font-size: 10px; color: var(--muted); margin: 6px 0 3px; }
+  .inp { width: 100%; height: 28px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 0 8px; font-size: 11px; color: var(--text); }
+  .mini-btn { height: 22px; padding: 0 7px; border: 1px solid #cbd5e1; background: #fff; border-radius: 4px; font-size: 10px; cursor: pointer; }
+  .mini-btn.primary { background: #0284c7; color: #fff; border-color: #0284c7; font-weight: 600; }
+
+  .group-card { border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; margin-bottom: 6px; background: #fff; }
+  .group-title { font-size: 11px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+  .proc-item { margin-top: 5px; padding: 5px 8px; border-radius: 4px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 11px; display: flex; justify-content: space-between; align-items: center; }
+  .drop-hint { margin-top: 5px; border: 1px dashed #cbd5e1; border-radius: 4px; padding: 7px; text-align: center; font-size: 10px; color: #94a3b8; }
+
+  .elem-row { display: flex; justify-content: space-between; font-size: 11px; padding: 3px 2px; color: #334155; }
+  .elem-type { font-size: 10px; color: #94a3b8; }
+  .tree-cat { font-size: 11px; font-weight: 600; padding: 5px 2px; display: flex; justify-content: space-between; color: #1e293b; }
+  .tree-sub { font-size: 11px; padding: 2px 4px 2px 14px; display: flex; justify-content: space-between; color: #334155; }
+  .v-badge { font-size: 9px; color: #0d9488; background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 3px; padding: 0 4px; }
+
+  /* Adjustable Horizontal Splitters (Red-marked lines in working5) */
+  .h-splitter {
+    height: 6px;
+    background: var(--splitter);
+    cursor: row-resize;
+    flex-shrink: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+    user-select: none;
+  }
+  .h-splitter::after {
+    content: "";
+    width: 26px;
+    height: 2px;
+    border-radius: 2px;
+    background: #94a3b8;
+  }
+  .h-splitter:hover, .h-splitter.active { background: var(--splitter-hover); }
+  .h-splitter:hover::after, .h-splitter.active::after { background: #ffffff; }
+
+  /* Center Canvas Area */
+  .center-wrap { flex: 1; display: flex; flex-direction: column; background: #ffffff; overflow: hidden; min-width: 300px; }
+  .breadcrumb-bar { height: 38px; border-bottom: 1px solid var(--border); padding: 0 12px; display: flex; align-items: center; justify-content: space-between; }
+  .crumb { font-size: 11px; color: var(--muted); }
+  .crumb strong { color: var(--text); }
+  .canvas-actions { display: flex; gap: 5px; align-items: center; }
+  .act-btn { height: 26px; padding: 0 9px; border: 1px solid #cbd5e1; background: #fff; border-radius: 4px; font-size: 11px; cursor: pointer; }
+  .act-btn.blue { background: #0284c7; color: #fff; border-color: #0284c7; font-weight: 600; }
+
+  .canvas-body { flex: 1; display: flex; overflow: hidden; position: relative; }
+  .bpmn-palette { width: 42px; border-right: 1px solid var(--border); background: #ffffff; display: flex; flex-direction: column; align-items: center; padding: 8px 0; gap: 8px; flex-shrink: 0; }
+  .pal-icon { width: 28px; height: 28px; border: 1px solid #e2e8f0; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #334155; background: #fff; }
+  .diagram-stage { flex: 1; position: relative; overflow: auto; padding: 24px; background: #ffffff; }
+
+  /* BPMN Diagram Visual */
+  .pool { border: 1.5px solid #0f172a; background: #fff; margin-bottom: 18px; display: flex; min-width: 760px; }
+  .pool-label { width: 32px; border-right: 1.5px solid #0f172a; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; font-weight: 600; padding: 8px 0; }
+  .pool-lanes { flex: 1; display: flex; flex-direction: column; }
+  .lane { display: flex; min-height: 110px; border-bottom: 1px solid #0f172a; }
+  .lane:last-child { border-bottom: none; }
+  .lane-label { width: 30px; border-right: 1px solid #0f172a; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10px; font-weight: 500; }
+  .lane-content { flex: 1; position: relative; display: flex; align-items: center; gap: 38px; padding: 16px 28px; }
+  .ev-circle { width: 34px; height: 34px; border: 2px solid #0f172a; border-radius: 50%; background: #fff; flex-shrink: 0; }
+  .ev-end { border-width: 3.5px; }
+  .task-box { border: 1.5px solid #0f172a; border-radius: 8px; padding: 10px 14px; font-size: 11px; background: #fff; min-width: 118px; text-align: center; }
+  .gw-diamond { width: 34px; height: 34px; border: 1.5px solid #0f172a; transform: rotate(45deg); display: flex; align-items: center; justify-content: center; background: #fff; flex-shrink: 0; }
+  .gw-diamond span { transform: rotate(-45deg); font-weight: 700; font-size: 14px; }
+  .flow-line { height: 1.5px; background: #0f172a; flex: 1; min-width: 24px; position: relative; }
+  .flow-line::after { content: "▸"; position: absolute; right: -5px; top: -8px; font-size: 11px; color: #0f172a; }
+  .caption { font-size: 10px; color: #334155; text-align: center; margin-top: 4px; }
+  .node-col { display: flex; flex-direction: column; align-items: center; }
+
+  /* Right Inspector */
+  .right-sidebar {
+    width: 265px;
+    min-width: 200px;
+    max-width: 440px;
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .right-top {
+    height: 360px;
+    min-height: 90px;
+    padding: 12px;
+    overflow-y: auto;
+  }
+  .right-bottom {
+    flex: 1;
+    min-height: 100px;
+    padding: 10px 12px;
+    overflow-y: auto;
+  }
+  .cls-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .cls-pill { border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; font-size: 10px; padding: 3px 7px; border-radius: 4px; }
+
+  body.resizing-row { cursor: row-resize !important; user-select: none !important; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <span class="app-title">Enterprise Process Ontology Studio</span>
+    <span class="byline">(by Yasen)</span>
+    <span class="ver-pill">v5.0-working6</span>
+    <button class="menu-btn">File ▾</button>
+    <button class="menu-btn">Edit ▾</button>
+    <button class="menu-btn">Insert ▾</button>
+    <button class="menu-btn">View ▾</button>
+  </div>
+  <div class="header-right">
+    <button class="mode-btn active">Diagram</button>
+    <button class="mode-btn">XML Source</button>
+    <button class="mode-btn">Split Diagram/XML</button>
+    <button class="mode-btn">Ontology</button>
+    <button class="save-btn">Save</button>
+  </div>
+</header>
+
+<div class="main">
+  <!-- LEFT SIDEBAR -->
+  <aside class="left-sidebar" id="leftSidebar">
+    <div class="left-top" id="leftTop">
+      <div class="sec-hdr">PROJECT UMBRELLA (EPOS:PROJECTUMBRELLA) <span style="font-weight:400;color:#94a3b8;">CallCenter_...</span></div>
+      <input class="inp" value="CallCenter_Support">
+      <div class="lbl">Base Ontology IRI (epos:)</div>
+      <input class="inp" value="https://w3id.org/epos/ontology/v5#">
+      <div class="sec-hdr" style="margin-top:12px;">
+        <span>PROCESS HIERARCHY</span>
+        <span style="display:flex;gap:4px;">
+          <button class="mini-btn">+ Group</button>
+          <button class="mini-btn primary">+ Process</button>
+        </span>
+      </div>
+      <div class="group-card">
+        <div class="group-title"><span>▾ Core Enterprise Process (1)</span><span style="color:#94a3b8;font-size:10px;">+ ✎ ×</span></div>
+        <div class="proc-item"><span>📄 Call Center Support</span><span style="color:#64748b;font-size:10px;">✎ ×</span></div>
+      </div>
+      <div class="group-card">
+        <div class="group-title"><span>▾ Governance & Risk (0)</span><span style="color:#94a3b8;font-size:10px;">+ ✎ ×</span></div>
+        <div class="drop-hint">Drop a process here or click +</div>
+      </div>
+      <div style="font-size:10px;color:#94a3b8;margin-top:4px;">Drag any process onto the canvas to create a new CallActivity.</div>
+    </div>
+
+    <div class="h-splitter" data-top="leftTop" data-bottom="leftMid" title="Drag to adjust height"></div>
+
+    <div class="left-mid" id="leftMid">
+      <div class="sec-hdr">ACTIVE DIAGRAM ELEMENTS <span style="color:#94a3b8;">28</span></div>
+      <div class="elem-row"><span>• Customer</span><span class="elem-type">Participant</span></div>
+      <div class="elem-row"><span>• Issue Occurs</span><span class="elem-type">StartEvent</span></div>
+      <div class="elem-row"><span>• Dial Support Line</span><span class="elem-type">Task</span></div>
+      <div class="elem-row"><span>• Receive Resolution</span><span class="elem-type">Task</span></div>
+      <div class="elem-row"><span>• Issue Resolved</span><span class="elem-type">EndEvent</span></div>
+    </div>
+
+    <div class="h-splitter" data-top="leftMid" data-bottom="leftBottom" title="Drag to adjust height"></div>
+
+    <div class="left-bottom" id="leftBottom">
+      <div class="sec-hdr">ONTOLOGY MODEL TREE <span style="font-weight:400;color:#94a3b8;">Drag to Canvas / CallActivity</span></div>
+      <div style="font-size:10px;color:#94a3b8;margin-bottom:6px;">Drop onto canvas to reuse, onto SubProcess to nest, or onto CallActivity to link.</div>
+      <div class="tree-cat"><span>⊞ SubProcess</span><span style="color:#94a3b8;">2</span></div>
+      <div class="tree-sub"><span>Tier 2 / Specialist Investigation</span><span class="v-badge">v5.0</span></div>
+      <div class="tree-sub"><span>Tier 2 / Specialist Investigation</span><span class="v-badge">v5.0</span></div>
+      <div class="tree-cat"><span>⇄ CallActivity</span><span style="color:#94a3b8;">0</span></div>
+      <div class="tree-cat"><span>⊞ Participant</span><span style="color:#94a3b8;">4</span></div>
+      <div class="tree-sub"><span>Customer</span><span class="v-badge">v5.0</span></div>
+      <div class="tree-sub"><span>Call Center Operations</span><span class="v-badge">v5.0</span></div>
+      <div class="tree-sub"><span>IVR & Intake</span><span class="v-badge">v5.0</span></div>
+      <div class="tree-sub"><span>Support Agent</span><span class="v-badge">v5.0</span></div>
+    </div>
+  </aside>
+
+  <!-- CENTER BPMN DIAGRAM -->
+  <section class="center-wrap">
+    <div class="breadcrumb-bar">
+      <div class="crumb">Core Enterprise Process &nbsp;/&nbsp; <strong>Call Center Support</strong></div>
+      <div class="canvas-actions">
+        <button class="act-btn blue">+ Append Element ▾</button>
+        <button class="act-btn">◦ Start</button>
+        <button class="act-btn">□ Task</button>
+        <button class="act-btn">◇ XOR</button>
+        <button class="act-btn">⊞ SubProcess</button>
+        <button class="act-btn">• End</button>
+        <button class="act-btn">Fit</button>
+      </div>
+    </div>
+    <div class="canvas-body">
+      <div class="bpmn-palette">
+        <div class="pal-icon">✋</div>
+        <div class="pal-icon">⬓</div>
+        <div class="pal-icon">↔</div>
+        <div class="pal-icon">↗</div>
+        <div class="pal-icon">○</div>
+        <div class="pal-icon">◇</div>
+        <div class="pal-icon">▭</div>
+        <div class="pal-icon">🗄</div>
+      </div>
+      <div class="diagram-stage">
+        <div class="pool">
+          <div class="pool-label">Customer</div>
+          <div class="pool-lanes">
+            <div class="lane">
+              <div class="lane-content">
+                <div class="node-col"><div class="ev-circle"></div><div class="caption">Issue Occurs</div></div>
+                <div class="flow-line"></div>
+                <div class="task-box">Dial Support Line</div>
+                <div class="flow-line" style="flex:3;"></div>
+                <div class="task-box">Receive Resolution</div>
+                <div class="flow-line"></div>
+                <div class="node-col"><div class="ev-circle ev-end"></div><div class="caption">Issue Resolved</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pool">
+          <div class="pool-label">Call Center Operations</div>
+          <div class="pool-lanes">
+            <div class="lane">
+              <div class="lane-label">IVR & Intake</div>
+              <div class="lane-content">
+                <div class="node-col"><div class="ev-circle"></div><div class="caption">Call Received</div></div>
+                <div class="flow-line"></div>
+                <div class="task-box">Verify Caller & Ticket</div>
+                <div class="flow-line"></div>
+                <div class="node-col"><div class="gw-diamond"><span>✕</span></div><div class="caption">Tier 1 Resolves?</div></div>
+                <div class="flow-line" style="flex:2;"></div>
+              </div>
+            </div>
+            <div class="lane">
+              <div class="lane-label">Support Agent</div>
+              <div class="lane-content" style="justify-content:flex-end;">
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  <div class="task-box">Resolve Tier 1 Issue</div>
+                  <div class="task-box">Tier 2 / Specialist Investigation</div>
+                </div>
+                <div class="flow-line"></div>
+                <div class="task-box">Send Resolution & Callback</div>
+                <div class="flow-line"></div>
+                <div class="node-col"><div class="ev-circle ev-end"></div><div class="caption">Ticket Closed</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT INSPECTOR -->
+  <aside class="right-sidebar" id="rightSidebar">
+    <div class="right-top" id="rightTop">
+      <div class="sec-hdr">ELEMENT & SEMANTICS INSPECTOR <span style="font-weight:400;color:#94a3b8;">None</span></div>
+      <div style="margin-top:80px;text-align:center;color:#94a3b8;font-size:11px;line-height:1.5;">
+        Select an element on the canvas, graph, or a Process Group / Process in the hierarchy.
+      </div>
+    </div>
+
+    <div class="h-splitter" data-top="rightTop" data-bottom="rightBottom" title="Drag to adjust height"></div>
+
+    <div class="right-bottom" id="rightBottom">
+      <div class="sec-hdr">EPOS V5.0 OWL CLASSES <span style="color:#0284c7;font-weight:600;">+ Class</span></div>
+      <div class="cls-grid">
+        <span class="cls-pill">ProjectUmbrella</span>
+        <span class="cls-pill">ProcessGroup</span>
+        <span class="cls-pill">BpmnProcess</span>
+        <span class="cls-pill">ExclusiveGateway</span>
+        <span class="cls-pill">InclusiveGateway</span>
+        <span class="cls-pill">ParallelGateway</span>
+        <span class="cls-pill">EventBasedGateway</span>
+        <span class="cls-pill">ComplexGateway</span>
+        <span class="cls-pill">NoneStartEvent</span>
+        <span class="cls-pill">MessageStartEvent</span>
+        <span class="cls-pill">TimerStartEvent</span>
+        <span class="cls-pill">ConditionalStartEvent</span>
+        <span class="cls-pill">SignalStartEvent</span>
+        <span class="cls-pill">MessageCatchEvent</span>
+        <span class="cls-pill">TimerCatchEvent</span>
+        <span class="cls-pill">ConditionalCatchEvent</span>
+        <span class="cls-pill">LinkCatchEvent</span>
+        <span class="cls-pill">SignalCatchEvent</span>
+        <span class="cls-pill">NoneEndEvent</span>
+        <span class="cls-pill">MessageThrowEvent</span>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function() {
+  document.querySelectorAll(".h-splitter").forEach(splitter => {
+    splitter.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      const topEl = document.getElementById(splitter.dataset.top);
+      const botEl = document.getElementById(splitter.dataset.bottom);
+      const startY = e.clientY;
+      const startTopH = topEl.getBoundingClientRect().height;
+      const startBotH = botEl.getBoundingClientRect().height;
+      splitter.classList.add("active");
+      document.body.classList.add("resizing-row");
+
+      function onMove(ev) {
+        const dy = ev.clientY - startY;
+        const minH = 60;
+        const nextTop = Math.max(minH, startTopH + dy);
+        topEl.style.flex = "none";
+        topEl.style.height = nextTop + "px";
+        if (botEl && botEl.style.flex !== "1" && botEl.style.flex !== "1 1 0%") {
+          const nextBot = Math.max(minH, startBotH - dy);
+          botEl.style.flex = "none";
+          botEl.style.height = nextBot + "px";
+        }
+      }
+
+      function onUp() {
+        splitter.classList.remove("active");
+        document.body.classList.remove("resizing-row");
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("mouseup", onUp);
+      }
+
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onUp);
+    });
+  });
+})();
+</script>
+</body>
+</html>

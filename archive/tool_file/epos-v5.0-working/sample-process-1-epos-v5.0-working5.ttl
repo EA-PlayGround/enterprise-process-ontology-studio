@@ -1,0 +1,273 @@
+@prefix epos: <https://w3id.org/epos/ontology#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://w3id.org/epos/bpmn/full-catalog/> .
+
+ex:Definitions_EPOS_Full_Catalog_Valid a epos:ProcessCatalog ;
+  epos:studioVersion "v5.0-working5" ;
+  epos:sampleSource "sample-process-1.bpmn" .
+
+ex:Event_NoneStart a epos:BPMN_startEvent ;
+  rdfs:label "None Start" ;
+  epos:inProcess ex:Proc_External ;
+  epos:bpmnId "Event_NoneStart" .
+ex:Event_MsgStart a epos:BPMN_startEvent ;
+  rdfs:label "Message Start" ;
+  epos:inProcess ex:Proc_External ;
+  epos:hasEventDefinition "messageEventDefinition" ;
+  epos:bpmnId "Event_MsgStart" .
+ex:Event_TimerStart a epos:BPMN_startEvent ;
+  rdfs:label "Timer Start" ;
+  epos:inProcess ex:Proc_External ;
+  epos:hasEventDefinition "timerEventDefinition" ;
+  epos:bpmnId "Event_TimerStart" .
+ex:Event_CondStart a epos:BPMN_startEvent ;
+  rdfs:label "Conditional Start" ;
+  epos:inProcess ex:Proc_External ;
+  epos:hasEventDefinition "conditionalEventDefinition" ;
+  epos:bpmnId "Event_CondStart" .
+ex:Event_SigStart a epos:BPMN_startEvent ;
+  rdfs:label "Signal Start" ;
+  epos:inProcess ex:Proc_External ;
+  epos:hasEventDefinition "signalEventDefinition" ;
+  epos:bpmnId "Event_SigStart" .
+ex:Task_ExtHub a epos:BPMN_task ;
+  rdfs:label "External Gateway Hub" ;
+  epos:inProcess ex:Proc_External ;
+  epos:bpmnId "Task_ExtHub" .
+ex:Event_NoneEnd a epos:BPMN_endEvent ;
+  rdfs:label "None End" ;
+  epos:inProcess ex:Proc_External ;
+  epos:bpmnId "Event_NoneEnd" .
+ex:Event_MsgEnd a epos:BPMN_endEvent ;
+  rdfs:label "Message End" ;
+  epos:inProcess ex:Proc_External ;
+  epos:hasEventDefinition "messageEventDefinition" ;
+  epos:bpmnId "Event_MsgEnd" .
+ex:Event_EscEnd a epos:BPMN_endEvent ;
+  rdfs:label "Escalation End" ;
+  epos:inProcess ex:Proc_External ;
+  epos:hasEventDefinition "escalationEventDefinition" ;
+  epos:bpmnId "Event_EscEnd" .
+ex:Event_ErrEnd a epos:BPMN_endEvent ;
+  rdfs:label "Error End" ;
+  epos:inProcess ex:Proc_External ;
+  epos:hasEventDefinition "errorEventDefinition" ;
+  epos:bpmnId "Event_ErrEnd" .
+ex:Event_CompEnd a epos:BPMN_endEvent ;
+  rdfs:label "Compensation End" ;
+  epos:inProcess ex:Proc_External ;
+  epos:hasEventDefinition "compensateEventDefinition" ;
+  epos:bpmnId "Event_CompEnd" .
+ex:Event_SigEnd a epos:BPMN_endEvent ;
+  rdfs:label "Signal End" ;
+  epos:inProcess ex:Proc_External ;
+  epos:hasEventDefinition "signalEventDefinition" ;
+  epos:bpmnId "Event_SigEnd" .
+ex:Event_TermEnd a epos:BPMN_endEvent ;
+  rdfs:label "Terminate End" ;
+  epos:inProcess ex:Proc_External ;
+  epos:hasEventDefinition "terminateEventDefinition" ;
+  epos:bpmnId "Event_TermEnd" .
+ex:Event_CancelEnd a epos:BPMN_endEvent ;
+  rdfs:label "Cancel End" ;
+  epos:inProcess ex:Proc_External ;
+  epos:hasEventDefinition "cancelEventDefinition" ;
+  epos:bpmnId "Event_CancelEnd" .
+ex:Start_Tasks a epos:BPMN_startEvent ;
+  rdfs:label "Start" ;
+  epos:inProcess ex:Proc_Tasks ;
+  epos:bpmnId "Start_Tasks" .
+ex:Task_Abstract a epos:BPMN_task ;
+  rdfs:label "Abstract Task" ;
+  epos:inProcess ex:Proc_Tasks ;
+  epos:bpmnId "Task_Abstract" .
+ex:Task_User a epos:BPMN_userTask ;
+  rdfs:label "User Task" ;
+  epos:inProcess ex:Proc_Tasks ;
+  epos:bpmnId "Task_User" .
+ex:Task_Service a epos:BPMN_serviceTask ;
+  rdfs:label "Service Task" ;
+  epos:inProcess ex:Proc_Tasks ;
+  epos:bpmnId "Task_Service" .
+ex:Task_Script a epos:BPMN_scriptTask ;
+  rdfs:label "Script Task" ;
+  epos:inProcess ex:Proc_Tasks ;
+  epos:bpmnId "Task_Script" .
+ex:Task_Rule a epos:BPMN_businessRuleTask ;
+  rdfs:label "Business Rule Task (DMN)" ;
+  epos:inProcess ex:Proc_Tasks ;
+  epos:bpmnId "Task_Rule" .
+ex:Task_Manual a epos:BPMN_manualTask ;
+  rdfs:label "Manual Task" ;
+  epos:inProcess ex:Proc_Tasks ;
+  epos:bpmnId "Task_Manual" .
+ex:Task_SendMsg a epos:BPMN_sendTask ;
+  rdfs:label "Send Task" ;
+  epos:inProcess ex:Proc_Tasks ;
+  epos:bpmnId "Task_SendMsg" .
+ex:Task_ReceiveMsg a epos:BPMN_receiveTask ;
+  rdfs:label "Receive Task" ;
+  epos:inProcess ex:Proc_Tasks ;
+  epos:bpmnId "Task_ReceiveMsg" .
+ex:End_Tasks a epos:BPMN_endEvent ;
+  rdfs:label "End" ;
+  epos:inProcess ex:Proc_Tasks ;
+  epos:bpmnId "End_Tasks" .
+ex:Task_CompHandler a epos:BPMN_serviceTask ;
+  rdfs:label "Compensation Handler" ;
+  epos:inProcess ex:Proc_Tasks ;
+  epos:bpmnId "Task_CompHandler" .
+ex:Event_BndComp a epos:BPMN_boundaryEvent ;
+  rdfs:label "Compensate" ;
+  epos:inProcess ex:Proc_Tasks ;
+  epos:hasEventDefinition "compensateEventDefinition" ;
+  epos:bpmnId "Event_BndComp" .
+ex:Start_Sub a epos:BPMN_startEvent ;
+  rdfs:label "Start" ;
+  epos:inProcess ex:Proc_SubProc ;
+  epos:bpmnId "Start_Sub" .
+ex:SubProc_Embedded a epos:BPMN_subProcess ;
+  rdfs:label "Embedded Sub-Process" ;
+  epos:inProcess ex:Proc_SubProc ;
+  epos:bpmnId "SubProc_Embedded" .
+ex:Sub_Start a epos:BPMN_startEvent ;
+  rdfs:label "Start" ;
+  epos:inProcess ex:Proc_SubProc ;
+  epos:bpmnId "Sub_Start" .
+ex:Sub_Task a epos:BPMN_task ;
+  rdfs:label "Inner Work" ;
+  epos:inProcess ex:Proc_SubProc ;
+  epos:bpmnId "Sub_Task" .
+ex:Sub_End a epos:BPMN_endEvent ;
+  rdfs:label "End" ;
+  epos:inProcess ex:Proc_SubProc ;
+  epos:bpmnId "Sub_End" .
+ex:SubProc_Event a epos:BPMN_subProcess ;
+  rdfs:label "Event Sub-Process" ;
+  epos:inProcess ex:Proc_SubProc ;
+  epos:bpmnId "SubProc_Event" .
+ex:SubEv_Start a epos:BPMN_startEvent ;
+  rdfs:label "Error Trigger" ;
+  epos:inProcess ex:Proc_SubProc ;
+  epos:hasEventDefinition "errorEventDefinition" ;
+  epos:bpmnId "SubEv_Start" .
+ex:SubEv_End a epos:BPMN_endEvent ;
+  rdfs:label "Handled" ;
+  epos:inProcess ex:Proc_SubProc ;
+  epos:bpmnId "SubEv_End" .
+ex:SubProc_Tx a epos:BPMN_transaction ;
+  rdfs:label "Transaction Sub-Process" ;
+  epos:inProcess ex:Proc_SubProc ;
+  epos:bpmnId "SubProc_Tx" .
+ex:SubProc_AdHoc a epos:BPMN_adHocSubProcess ;
+  rdfs:label "Ad-Hoc Sub-Process" ;
+  epos:inProcess ex:Proc_SubProc ;
+  epos:bpmnId "SubProc_AdHoc" .
+ex:CallAct_Reusable a epos:BPMN_callActivity ;
+  rdfs:label "Call Activity (Reusable)" ;
+  epos:inProcess ex:Proc_SubProc ;
+  epos:bpmnId "CallAct_Reusable" .
+ex:End_Sub a epos:BPMN_endEvent ;
+  rdfs:label "End" ;
+  epos:inProcess ex:Proc_SubProc ;
+  epos:bpmnId "End_Sub" .
+ex:Start_GW a epos:BPMN_startEvent ;
+  rdfs:label "Start" ;
+  epos:inProcess ex:Proc_Gateways ;
+  epos:bpmnId "Start_GW" .
+ex:GW_XOR a epos:BPMN_exclusiveGateway ;
+  rdfs:label "Exclusive (XOR)" ;
+  epos:inProcess ex:Proc_Gateways ;
+  epos:bpmnId "GW_XOR" .
+ex:GW_OR a epos:BPMN_inclusiveGateway ;
+  rdfs:label "Inclusive (OR)" ;
+  epos:inProcess ex:Proc_Gateways ;
+  epos:bpmnId "GW_OR" .
+ex:GW_AND a epos:BPMN_parallelGateway ;
+  rdfs:label "Parallel (AND)" ;
+  epos:inProcess ex:Proc_Gateways ;
+  epos:bpmnId "GW_AND" .
+ex:GW_Event a epos:BPMN_eventBasedGateway ;
+  rdfs:label "Event-Based Gateway" ;
+  epos:inProcess ex:Proc_Gateways ;
+  epos:bpmnId "GW_Event" .
+ex:GW_Complex a epos:BPMN_complexGateway ;
+  rdfs:label "Complex Gateway" ;
+  epos:inProcess ex:Proc_Gateways ;
+  epos:bpmnId "GW_Complex" .
+ex:GW_Join a epos:BPMN_parallelGateway ;
+  rdfs:label "Parallel Join" ;
+  epos:inProcess ex:Proc_Gateways ;
+  epos:bpmnId "GW_Join" .
+ex:End_GW a epos:BPMN_endEvent ;
+  rdfs:label "End" ;
+  epos:inProcess ex:Proc_Gateways ;
+  epos:bpmnId "End_GW" .
+ex:Start_Ev a epos:BPMN_startEvent ;
+  rdfs:label "Start" ;
+  epos:inProcess ex:Proc_Events ;
+  epos:bpmnId "Start_Ev" .
+ex:Task_EvHost a epos:BPMN_task ;
+  rdfs:label "Monitored Activity" ;
+  epos:inProcess ex:Proc_Events ;
+  epos:bpmnId "Task_EvHost" .
+ex:Event_CatchMsg a epos:BPMN_intermediateCatchEvent ;
+  rdfs:label "Message Catch" ;
+  epos:inProcess ex:Proc_Events ;
+  epos:hasEventDefinition "messageEventDefinition" ;
+  epos:bpmnId "Event_CatchMsg" .
+ex:Event_CatchTimer a epos:BPMN_intermediateCatchEvent ;
+  rdfs:label "Timer Catch" ;
+  epos:inProcess ex:Proc_Events ;
+  epos:hasEventDefinition "timerEventDefinition" ;
+  epos:bpmnId "Event_CatchTimer" .
+ex:Event_CatchCond a epos:BPMN_intermediateCatchEvent ;
+  rdfs:label "Conditional Catch" ;
+  epos:inProcess ex:Proc_Events ;
+  epos:hasEventDefinition "conditionalEventDefinition" ;
+  epos:bpmnId "Event_CatchCond" .
+ex:Event_CatchLink a epos:BPMN_intermediateCatchEvent ;
+  rdfs:label "Link Catch" ;
+  epos:inProcess ex:Proc_Events ;
+  epos:hasEventDefinition "linkEventDefinition" ;
+  epos:bpmnId "Event_CatchLink" .
+ex:Event_CatchSig a epos:BPMN_intermediateCatchEvent ;
+  rdfs:label "Signal Catch" ;
+  epos:inProcess ex:Proc_Events ;
+  epos:hasEventDefinition "signalEventDefinition" ;
+  epos:bpmnId "Event_CatchSig" .
+ex:Event_ThrowNone a epos:BPMN_intermediateThrowEvent ;
+  rdfs:label "None Throw" ;
+  epos:inProcess ex:Proc_Events ;
+  epos:bpmnId "Event_ThrowNone" .
+ex:Event_ThrowMsg a epos:BPMN_intermediateThrowEvent ;
+  rdfs:label "Message Throw" ;
+  epos:inProcess ex:Proc_Events ;
+  epos:hasEventDefinition "messageEventDefinition" ;
+  epos:bpmnId "Event_ThrowMsg" .
+ex:Event_ThrowEsc a epos:BPMN_intermediateThrowEvent ;
+  rdfs:label "Escalation Throw" ;
+  epos:inProcess ex:Proc_Events ;
+  epos:hasEventDefinition "escalationEventDefinition" ;
+  epos:bpmnId "Event_ThrowEsc" .
+ex:Event_ThrowLink a epos:BPMN_intermediateThrowEvent ;
+  rdfs:label "Link Throw" ;
+  epos:inProcess ex:Proc_Events ;
+  epos:hasEventDefinition "linkEventDefinition" ;
+  epos:bpmnId "Event_ThrowLink" .
+ex:Event_ThrowComp a epos:BPMN_intermediateThrowEvent ;
+  rdfs:label "Compensation Throw" ;
+  epos:inProcess ex:Proc_Events ;
+  epos:hasEventDefinition "compensateEventDefinition" ;
+  epos:bpmnId "Event_ThrowComp" .
+ex:Event_ThrowSig a epos:BPMN_intermediateThrowEvent ;
+  rdfs:label "Signal Throw" ;
+  epos:inProcess ex:Proc_Events ;
+  epos:hasEventDefinition "signalEventDefinition" ;
+  epos:bpmnId "Event_ThrowSig" .
+ex:Event_BndTimerInt a epos:BPMN_boundaryEvent ;
+  rdfs:label "Timer (Int)" ;
+  epos:inProcess ex:Proc_Events ;
+  epos:hasEventDefinition "timerEventDefinition" ;
+  epos:bpmnId "Event_BndTimerInt" .
+# ... 14 additional semantic nodes included in JSON-LD export.

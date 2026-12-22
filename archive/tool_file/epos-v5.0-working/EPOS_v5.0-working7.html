@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Enterprise Process Ontology Studio (EPOS) — v5.0-working7</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #0b1220;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+  .badge {
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    font-weight: 600;
+  }
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  button, select, input[type="text"] {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primary {
+    background: #0284c7;
+    border-color: #0ea5e9;
+    color: #fff;
+    font-weight: 600;
+  }
+  button.success {
+    background: #15803d;
+    border-color: #22c55e;
+    color: #fff;
+    font-weight: 600;
+  }
+  .workspace {
+    display: grid;
+    grid-template-columns: 310px 1fr 340px;
+    flex: 1;
+    min-height: 0;
+  }
+  .pane {
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .pane:last-child { border-right: none; }
+  .pane-header {
+    padding: 10px 12px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    background: rgba(15, 23, 42, 0.6);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .pane-body {
+    padding: 12px;
+    overflow: auto;
+    flex: 1;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .card h3 {
+    margin: 0 0 8px 0;
+    font-size: 13px;
+    color: #f8fafc;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .field label {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .field input, .field select, textarea {
+    width: 100%;
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 12px;
+    font-family: inherit;
+  }
+  textarea.rdf-out {
+    height: 100%;
+    min-height: 420px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11.5px;
+    line-height: 1.45;
+    resize: none;
+    white-space: pre;
+  }
+  .elem-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 9px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-size: 12.5px;
+    margin-bottom: 4px;
+    background: rgba(15, 23, 42, 0.45);
+  }
+  .elem-item:hover { border-color: var(--border); }
+  .elem-item.active {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.12);
+  }
+  .tag {
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(148, 163, 184, 0.16);
+    color: #cbd5e1;
+  }
+  .status-bar {
+    padding: 8px 16px;
+    background: var(--panel-2);
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .ok { color: var(--accent-2); font-weight: 600; }
+  .warn { color: var(--warn); font-weight: 600; }
+  .row { display: flex; gap: 6px; }
+  .row > * { flex: 1; }
+  .note {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>EPOS — Enterprise Process Ontology Studio</h1>
+    <span class="badge">v5.0-working7</span>
+  </div>
+  <div class="toolbar">
+    <button class="primary" id="btnExportRdf">Generate &amp; Refresh RDF/XML</button>
+    <button class="success" id="btnDownloadRdf">Download .rdf</button>
+    <button id="btnValidate">Audit Types (owl:Thing Check)</button>
+    <button id="btnResetSample">Load CallCenter_Support Sample</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <!-- Left: Model Elements -->
+  <div class="pane">
+    <div class="pane-header">
+      <span>Model Elements</span>
+      <span id="elemCount">0</span>
+    </div>
+    <div class="pane-body">
+      <div class="card">
+        <h3>Add New Element</h3>
+        <div class="field">
+          <label>BPMN ID (URI Fragment)</label>
+          <input type="text" id="newId" placeholder="e.g. Task_SendSurvey" />
+        </div>
+        <div class="field">
+          <label>BPMN Name</label>
+          <input type="text" id="newName" placeholder="e.g. Send Satisfaction Survey" />
+        </div>
+        <div class="field">
+          <label>Defined OWL Class (Explicit rdf:type)</label>
+          <select id="newClass"></select>
+        </div>
+        <div class="field">
+          <label>Lane Assignment (Optional)</label>
+          <select id="newLane">
+            <option value="">None</option>
+            <option value="Lane_IVR">Lane_IVR</option>
+            <option value="Lane_Agent">Lane_Agent</option>
+          </select>
+        </div>
+        <button class="primary" id="btnAddElem" style="width:100%;">Add Typed Element</button>
+      </div>
+      <div id="elemList"></div>
+    </div>
+  </div>
+
+  <!-- Center: RDF/XML Output -->
+  <div class="pane">
+    <div class="pane-header">
+      <span>Exported OWL/RDF XML (Explicit Class Typing &amp; Clean Hierarchy)</span>
+      <span id="rdfStats">0 individuals</span>
+    </div>
+    <div class="pane-body" style="padding:0;">
+      <textarea id="rdfOutput" class="rdf-out" spellcheck="false"></textarea>
+    </div>
+  </div>
+
+  <!-- Right: Ontology Settings & Audit -->
+  <div class="pane">
+    <div class="pane-header">
+      <span>Ontology &amp; Type Guardrails</span>
+    </div>
+    <div class="pane-body">
+      <div class="card">
+        <h3>Ontology Metadata</h3>
+        <div class="field">
+          <label>Base Namespace</label>
+          <input type="text" id="nsInput" value="https://w3id.org/epos/ontology/v5#" />
+        </div>
+        <div class="field">
+          <label>Version Info</label>
+          <input type="text" id="versionInput" value="5.0-working7" />
+        </div>
+        <div class="field">
+          <label>Project / Model Label</label>
+          <input type="text" id="modelLabelInput" value="CallCenter_Support" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>v5.0-working7 Fixes Applied</h3>
+        <p class="note">
+          1. <strong>Explicit <code>rdf:type</code> on every individual:</strong> Every exported <code>owl:NamedIndividual</code> is strictly typed to its concrete EPOS/BPMN class (never <code>owl:Thing</code>).<br/>
+          2. <strong>No duplicate <code>owl:Class</code> blocks:</strong> Each class IRI is emitted once with its canonical <code>rdfs:subClassOf</code> parent.<br/>
+          3. <strong>Root taxonomy hygiene:</strong> Top-level taxonomy roots omit redundant <code>&lt;rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/&gt;</code> clutter so Protégé's <em>Individuals by class</em> &amp; <em>Direct instances</em> views stay clean.<br/>
+          4. <strong>Strict target-ref validation:</strong> Invalid or missing class mappings are blocked and reported in the Type Audit.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Type Audit Report</h3>
+        <div id="auditReport" class="note">Click "Audit Types (owl:Thing Check)" to verify.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="status-bar">
+  <span id="statusMsg">Ready — v5.0-working7</span>
+  <span id="auditSummary" class="ok">0 owl:Thing violations</span>
+</div>
+
+<script>
+const OWL_THING = "http://www.w3.org/2002/07/owl#Thing";
+
+// Canonical class catalog (each IRI defined once; top-level roots do not self-assert subClassOf owl:Thing)
+const CLASS_DEFS = [
+  { id: "Project_Umbrella", parent: null, label: "Project_Umbrella" },
+  { id: "Process_Group", parent: null, label: "Process_Group" },
+  { id: "Process", parent: null, label: "Process" },
+  { id: "Gateways", parent: null, label: "Gateways" },
+  { id: "Events", parent: null, label: "Events" },
+  { id: "Activities", parent: null, label: "Activities" },
+  { id: "Data", parent: null, label: "Data" },
+  { id: "Artifacts", parent: null, label: "Artifacts" },
+  { id: "Swimlanes", parent: null, label: "Swimlanes" },
+  { id: "ConnectingObjects", parent: null, label: "ConnectingObjects" },
+  { id: "BaseElement", parent: null },
+  { id: "FlowElement", parent: "BaseElement" },
+  { id: "FlowNode", parent: "FlowElement" },
+  { id: "Activity", parent: "FlowNode" },
+  { id: "Event", parent: "FlowNode" },
+  { id: "Gateway", parent: "Gateways", label: "Gateway", status: "BPMN_2.0.2" },
+  { id: "BoundaryEvent", parent: "Events", label: "BoundaryEvent" },
+  { id: "SubProcess", parent: "Activities", label: "SubProcess" },
+  { id: "CallableElement", parent: "BaseElement" },
+  { id: "Collaboration", parent: "BaseElement" },
+  { id: "Participant", parent: "BaseElement" },
+  { id: "ParticipantMultiplicity", parent: "BaseElement" },
+  { id: "InteractionNode", parent: "BaseElement" },
+  { id: "LaneSet", parent: "BaseElement" },
+  { id: "Association", parent: "BaseElement" },
+  { id: "EventDefinition", parent: "BaseElement" },
+  { id: "TimerEventDefinition", parent: "EventDefinition" },
+  { id: "ErrorEventDefinition", parent: "EventDefinition" },
+  { id: "EscalationEventDefinition", parent: "EventDefinition" },
+  { id: "CompensateEventDefinition", parent: "EventDefinition" },
+  { id: "DataState", parent: "BaseElement" },
+  { id: "ResourceRole", parent: "BaseElement" },
+  { id: "Resource", parent: "BaseElement" },
+  { id: "PortfolioContainer", parent: "Project_Umbrella", label: "PortfolioContainer" },
+  { id: "DomainGroup", parent: "Process_Group", label: "DomainGroup" },
+  { id: "ExecutableProcess", parent: "Process", label: "ExecutableProcess" },
+  { id: "StartEvent", parent: "Events", label: "StartEvent" },
+  { id: "IntermediateCatchEvent", parent: "Events", label: "IntermediateCatchEvent" },
+  { id: "IntermediateThrowEvent", parent: "Events", label: "IntermediateThrowEvent" },
+  { id: "EndEvent", parent: "Events", label: "EndEvent" },
+  { id: "Task", parent: "Activities", label: "Task" },
+  { id: "CallActivity", parent: "Activities", label: "CallActivity" },
+  { id: "DataElement", parent: "Data", label: "DataElement" },
+  { id: "Artifact", parent: "Artifacts", label: "Artifact" },
+  { id: "Swimlane", parent: "Swimlanes", label: "Swimlane" },
+  { id: "Flow", parent: "ConnectingObjects", label: "Flow" },
+  { id: "ProjectUmbrella", parent: "PortfolioContainer", status: "EPOS_Tool" },
+  { id: "ProcessGroup", parent: "DomainGroup", status: "EPOS_Tool" },
+  { id: "BpmnProcess", parent: "ExecutableProcess", status: "EPOS_Tool" },
+  { id: "ExclusiveGateway", parent: "Gateway", status: "BPMN_2.0.2" },
+  { id: "InclusiveGateway", parent: "Gateway", status: "BPMN_2.0.2" },
+  { id: "ParallelGateway", parent: "Gateway", status: "BPMN_2.0.2" },
+  { id: "EventBasedGateway", parent: "Gateway", status: "BPMN_2.0.2" },
+  { id: "ComplexGateway", parent: "Gateway", status: "BPMN_2.0.2" },
+  { id: "NoneStartEvent", parent: "StartEvent", status: "BPMN_2.0.2" },
+  { id: "MessageStartEvent", parent: "StartEvent", status: "BPMN_2.0.2" },
+  { id: "TimerStartEvent", parent: "StartEvent", status: "BPMN_2.0.2" },
+  { id: "ConditionalStartEvent", parent: "StartEvent", status: "BPMN_2.0.2" },
+  { id: "SignalStartEvent", parent: "StartEvent", status: "BPMN_2.0.2" },
+  { id: "MessageCatchEvent", parent: "IntermediateCatchEvent", status: "BPMN_2.0.2" },
+  { id: "TimerCatchEvent", parent: "IntermediateCatchEvent", status: "BPMN_2.0.2" },
+  { id: "ConditionalCatchEvent", parent: "IntermediateCatchEvent", status: "BPMN_2.0.2" },
+  { id: "LinkCatchEvent", parent: "IntermediateCatchEvent", status: "BPMN_2.0.2" },
+  { id: "SignalCatchEvent", parent: "IntermediateCatchEvent", status: "BPMN_2.0.2" },
+  { id: "NoneThrowEvent", parent: "IntermediateThrowEvent", status: "BPMN_2.0.2" },
+  { id: "MessageThrowEvent", parent: "IntermediateThrowEvent", status: "BPMN_2.0.2" },
+  { id: "EscalationThrowEvent", parent: "IntermediateThrowEvent", status: "BPMN_2.0.2" },
+  { id: "LinkThrowEvent", parent: "IntermediateThrowEvent", status: "BPMN_2.0.2" },
+  { id: "CompensationThrowEvent", parent: "IntermediateThrowEvent", status: "BPMN_2.0.2" },
+  { id: "SignalThrowEvent", parent: "IntermediateThrowEvent", status: "BPMN_2.0.2" },
+  { id: "InterruptingTimerBoundaryEvent", parent: "BoundaryEvent", status: "BPMN_2.0.2" },
+  { id: "NonInterruptingTimerBoundaryEvent", parent: "BoundaryEvent", status: "BPMN_2.0.2" },
+  { id: "ErrorBoundaryEvent", parent: "BoundaryEvent", status: "BPMN_2.0.2" },
+  { id: "EscalationBoundaryEvent", parent: "BoundaryEvent", status: "BPMN_2.0.2" },
+  { id: "CancelBoundaryEvent", parent: "BoundaryEvent", status: "BPMN_2.0.2" },
+  { id: "CompensationBoundaryEvent", parent: "BoundaryEvent", status: "BPMN_2.0.2" },
+  { id: "SignalBoundaryEvent", parent: "BoundaryEvent", status: "BPMN_2.0.2" },
+  { id: "NoneEndEvent", parent: "EndEvent", status: "BPMN_2.0.2" },
+  { id: "MessageEndEvent", parent: "EndEvent", status: "BPMN_2.0.2" },
+  { id: "EscalationEndEvent", parent: "EndEvent", status: "BPMN_2.0.2" },
+  { id: "ErrorEndEvent", parent: "EndEvent", status: "BPMN_2.0.2" },
+  { id: "CancelEndEvent", parent: "EndEvent", status: "BPMN_2.0.2" },
+  { id: "CompensationEndEvent", parent: "EndEvent", status: "BPMN_2.0.2" },
+  { id: "SignalEndEvent", parent: "EndEvent", status: "BPMN_2.0.2" },
+  { id: "TerminateEndEvent", parent: "EndEvent", status: "BPMN_2.0.2" },
+  { id: "AbstractTask", parent: "Task", status: "BPMN_2.0.2" },
+  { id: "UserTask", parent: "Task", status: "BPMN_2.0.2" },
+  { id: "ServiceTask", parent: "Task", status: "BPMN_2.0.2" },
+  { id: "ScriptTask", parent: "Task", status: "BPMN_2.0.2" },
+  { id: "BusinessRuleTask", parent: "Task", status: "BPMN_2.0.2" },
+  { id: "ManualTask", parent: "Task", status: "BPMN_2.0.2" },
+  { id: "SendTask", parent: "Task", status: "BPMN_2.0.2" },
+  { id: "ReceiveTask", parent: "Task", status: "BPMN_2.0.2" },
+  { id: "EmbeddedSubProcess", parent: "SubProcess", status: "BPMN_2.0.2" },
+  { id: "EventSubProcess", parent: "SubProcess", status: "BPMN_2.0.2" },
+  { id: "TransactionSubProcess", parent: "SubProcess", status: "BPMN_2.0.2" },
+  { id: "AdHocSubProcess", parent: "SubProcess", status: "BPMN_2.0.2" },
+  { id: "DataObjectReference", parent: "DataElement", status: "BPMN_2.0.2" },
+  { id: "DataStoreReference", parent: "DataElement", status: "BPMN_2.0.2" },
+  { id: "TextAnnotation", parent: "Artifact", status: "BPMN_2.0.2" },
+  { id: "ParticipantPool", parent: "Swimlane", status: "BPMN_2.0.2" },
+  { id: "Lane", parent: "Swimlane", status: "BPMN_2.0.2" },
+  { id: "SequenceFlow", parent: "Flow", status: "BPMN_2.0.2" },
+  { id: "MessageFlow", parent: "Flow", status: "BPMN_2.0.2" }
+];
+
+const VALID_CLASS_SET = new Set(CLASS_DEFS.map(c => c.id));
+
+function createSampleModel() {
+  return [
+    { id: "CallCenter_Support", name: "CallCenter_Support", rdfType: "ProjectUmbrella", extra: { containsProcessGroup: ["grp_core", "grp_governance"] } },
+    { id: "grp_core", name: "Core Enterprise Process", rdfType: "ProcessGroup", mappingStatus: "Tool_Specific", extra: { isContainedInProjectUmbrella: "CallCenter_Support", containsProcess: ["proc_root"] } },
+    { id: "grp_governance", name: "Governance & Risk", rdfType: "ProcessGroup", mappingStatus: "Tool_Specific", extra: { isContainedInProjectUmbrella: "CallCenter_Support" } },
+    { id: "proc_root", name: "Call Center Support", rdfType: "BpmnProcess", extra: { isExecutable: false, processType: "None", belongsToProcessGroup: "grp_core", hasLaneSet: "LaneSet_CallCenter" } },
+    { id: "LaneSet_CallCenter", name: "LaneSet_CallCenter", rdfType: "LaneSet", extra: { laneSetOfProcess: "proc_root", hasLane: ["Lane_IVR", "Lane_Agent"] } },
+    { id: "Participant_Customer", name: "Customer", rdfType: "ParticipantPool", mappingStatus: "Completed_v5.0", lane: "", extra: { isFlowElementOf: "proc_root" } },
+    { id: "StartEvent_Issue", name: "Issue Occurs", rdfType: "NoneStartEvent", mappingStatus: "Completed_v5.0", extra: { isFlowElementOf: "proc_root", hasOutgoingSequenceFlow: ["Flow_C1"] } },
+    { id: "Task_DialSupport", name: "Dial Support Line", rdfType: "AbstractTask", mappingStatus: "Completed_v5.0", extra: { isFlowElementOf: "proc_root", hasOutgoingSequenceFlow: ["Flow_C2"] } },
+    { id: "Task_ReceiveResolution", name: "Receive Resolution", rdfType: "AbstractTask", mappingStatus: "Completed_v5.0", extra: { isFlowElementOf: "proc_root", hasOutgoingSequenceFlow: ["Flow_C3"] } },
+    { id: "EndEvent_CustomerDone", name: "Issue Resolved", rdfType: "NoneEndEvent", mappingStatus: "Completed_v5.0", extra: { isFlowElementOf: "proc_root" } },
+    { id: "Participant_CallCenter", name: "Call Center Operations", rdfType: "ParticipantPool", mappingStatus: "Completed_v5.0", extra: { isFlowElementOf: "proc_root" } },
+    { id: "StartEvent_CallReceived", name: "Call Received", rdfType: "NoneStartEvent", mappingStatus: "Completed_v5.0", lane: "Lane_IVR", extra: { isFlowElementOf: "proc_root", hasOutgoingSequenceFlow: ["Flow_1"] } },
+    { id: "Task_VerifyCaller", name: "Verify Caller & Ticket", rdfType: "AbstractTask", mappingStatus: "Completed_v5.0", lane: "Lane_IVR", extra: { isFlowElementOf: "proc_root", hasOutgoingSequenceFlow: ["Flow_2"] } },
+    { id: "Gateway_TierCheck", name: "Tier 1 Resolves?", rdfType: "ExclusiveGateway", mappingStatus: "Normative_Sample", lane: "Lane_IVR", extra: { isFlowElementOf: "proc_root", hasOutgoingSequenceFlow: ["Flow_Tier1", "Flow_Escalation"] } },
+    { id: "Task_ResolveTier1", name: "Resolve Tier 1 Issue", rdfType: "AbstractTask", mappingStatus: "Completed_v5.0", lane: "Lane_Agent", extra: { isFlowElementOf: "proc_root", hasOutgoingSequenceFlow: ["Flow_3"] } },
+    { id: "SubProcess_Escalation", name: "Tier 2 / Specialist Investigation", rdfType: "EmbeddedSubProcess", mappingStatus: "Completed_v5.0", lane: "Lane_Agent", extra: { isFlowElementOf: "proc_root", hasOutgoingSequenceFlow: ["Flow_4"] } },
+    { id: "Task_SendCallback", name: "Send Resolution & Callback", rdfType: "AbstractTask", mappingStatus: "Completed_v5.0", lane: "Lane_Agent", extra: { isFlowElementOf: "proc_root", hasOutgoingSequenceFlow: ["Flow_5"] } },
+    { id: "EndEvent_TicketClosed", name: "Ticket Closed", rdfType: "NoneEndEvent", mappingStatus: "Completed_v5.0", lane: "Lane_Agent", extra: { isFlowElementOf: "proc_root" } },
+    { id: "Lane_IVR", name: "IVR & Intake", rdfType: "Lane", mappingStatus: "Completed_v5.0", extra: { isFlowElementOf: "proc_root", inLaneSet: "LaneSet_CallCenter", flowsNodeRef: ["StartEvent_CallReceived", "Task_VerifyCaller", "Gateway_TierCheck"] } },
+    { id: "Lane_Agent", name: "Support Agent", rdfType: "Lane", mappingStatus: "Completed_v5.0", extra: { isFlowElementOf: "proc_root", inLaneSet: "LaneSet_CallCenter", flowsNodeRef: ["Task_ResolveTier1", "SubProcess_Escalation", "Task_SendCallback", "EndEvent_TicketClosed"] } },
+    { id: "Flow_C1", name: "Flow_C1", rdfType: "SequenceFlow", extra: { hasSourceRef: "StartEvent_Issue", hasTargetRef: "Task_DialSupport" } },
+    { id: "Flow_C2", name: "Flow_C2", rdfType: "SequenceFlow", extra: { hasSourceRef: "Task_DialSupport", hasTargetRef: "Task_ReceiveResolution" } },
+    { id: "Flow_C3", name: "Flow_C3", rdfType: "SequenceFlow", extra: { hasSourceRef: "Task_ReceiveResolution", hasTargetRef: "EndEvent_CustomerDone" } },
+    { id: "Flow_1", name: "Flow_1", rdfType: "SequenceFlow", extra: { hasSourceRef: "StartEvent_CallReceived", hasTargetRef: "Task_VerifyCaller" } },
+    { id: "Flow_2", name: "Flow_2", rdfType: "SequenceFlow", extra: { hasSourceRef: "Task_VerifyCaller", hasTargetRef: "Gateway_TierCheck" } },
+    { id: "Flow_Tier1", name: "Flow_Tier1", rdfType: "SequenceFlow", extra: { hasSourceRef: "Gateway_TierCheck", hasTargetRef: "Task_ResolveTier1" } },
+    { id: "Flow_Escalation", name: "Flow_Escalation", rdfType: "SequenceFlow", extra: { hasSourceRef: "Gateway_TierCheck", hasTargetRef: "SubProcess_Escalation" } },
+    { id: "Flow_3", name: "Flow_3", rdfType: "SequenceFlow", extra: { hasSourceRef: "Task_ResolveTier1", hasTargetRef: "Task_SendCallback" } },
+    { id: "Flow_4", name: "Flow_4", rdfType: "SequenceFlow", extra: { hasSourceRef: "SubProcess_Escalation", hasTargetRef: "Task_SendCallback" } },
+    { id: "Flow_5", name: "Flow_5", rdfType: "SequenceFlow", extra: { hasSourceRef: "Task_SendCallback", hasTargetRef: "EndEvent_TicketClosed" } },
+    { id: "Msg_CallIn", name: "Msg_CallIn", rdfType: "MessageFlow", extra: { hasMessageSource: "Task_DialSupport", hasMessageTarget: "StartEvent_CallReceived" } },
+    { id: "Msg_Callback", name: "Msg_Callback", rdfType: "MessageFlow", extra: { hasMessageSource: "Task_SendCallback", hasMessageTarget: "Task_ReceiveResolution" } }
+  ];
+}
+
+let modelElements = createSampleModel();
+let selectedId = null;
+
+function escXml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function normalizeNs(ns) {
+  const trimmed = (ns || "https://w3id.org/epos/ontology/v5#").trim();
+  return (trimmed.endsWith("#") || trimmed.endsWith("/")) ? trimmed : trimmed + "#";
+}
+
+function populateClassDropdown() {
+  const select = document.getElementById("newClass");
+  select.innerHTML = "";
+  CLASS_DEFS
+    .filter(c => c.status || ["Lane", "LaneSet", "ParticipantPool", "SequenceFlow", "MessageFlow", "EmbeddedSubProcess"].includes(c.id))
+    .forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c.id;
+      opt.textContent = c.id;
+      select.appendChild(opt);
+    });
+  select.value = "AbstractTask";
+}
+
+function renderElementList() {
+  const list = document.getElementById("elemList");
+  const count = document.getElementById("elemCount");
+  count.textContent = String(modelElements.length);
+  list.innerHTML = "";
+  modelElements.forEach(el => {
+    const div = document.createElement("div");
+    div.className = "elem-item" + (el.id === selectedId ? " active" : "");
+    div.innerHTML = `<span>${escXml(el.id)}</span><span class="tag">${escXml(el.rdfType)}</span>`;
+    div.onclick = () => { selectedId = el.id; renderElementList(); };
+    list.appendChild(div);
+  });
+}
+
+function resolveExplicitClass(el, ns) {
+  if (!el.rdfType || !VALID_CLASS_SET.has(el.rdfType) || el.rdfType === "Thing") {
+    throw new Error(`Element "${el.id}" has invalid or missing defined class "${el.rdfType}".`);
+  }
+  return ns + el.rdfType;
+}
+
+function generateRdfXml() {
+  const ns = normalizeNs(document.getElementById("nsInput").value);
+  const ontologyIri = ns.replace(/[#\/]+$/, "");
+  const version = (document.getElementById("versionInput").value || "5.0-working7").trim();
+  const modelLabel = (document.getElementById("modelLabelInput").value || "CallCenter_Support").trim();
+
+  const lines = [];
+  lines.push(`<?xml version="1.0" encoding="UTF-8"?>`);
+  lines.push(`<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"`);
+  lines.push(`         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"`);
+  lines.push(`         xmlns:owl="http://www.w3.org/2002/07/owl#"`);
+  lines.push(`         xmlns:xsd="http://www.w3.org/2001/XMLSchema#"`);
+  lines.push(`         xmlns:epos="${escXml(ns)}">`);
+  lines.push(`  <owl:Ontology rdf:about="${escXml(ontologyIri)}">`);
+  lines.push(`    <rdfs:label>EPOS v5.0 Ontology (${escXml(modelLabel)})</rdfs:label>`);
+  lines.push(`    <owl:versionInfo>${escXml(version)}</owl:versionInfo>`);
+  lines.push(`  </owl:Ontology>`);
+  lines.push(``);
+
+  // Deduplicated classes
+  const seenClasses = new Set();
+  for (const c of CLASS_DEFS) {
+    if (seenClasses.has(c.id)) continue;
+    seenClasses.add(c.id);
+    const parentIri = c.parent ? ns + c.parent : null;
+    const statusTag = c.status ? `<epos:mappingStatus>${escXml(c.status)}</epos:mappingStatus>` : "";
+    const labelTag = c.label ? `<rdfs:label>${escXml(c.label)}</rdfs:label>` : "";
+    if (parentIri) {
+      lines.push(`  <owl:Class rdf:about="${escXml(ns + c.id)}"><rdfs:subClassOf rdf:resource="${escXml(parentIri)}"/>${labelTag}${statusTag}</owl:Class>`);
+    } else {
+      lines.push(`  <owl:Class rdf:about="${escXml(ns + c.id)}">${labelTag}${statusTag}</owl:Class>`);
+    }
+  }
+
+  lines.push(``);
+
+  // Individuals with guaranteed explicit rdf:type (never owl:Thing)
+  for (const el of modelElements) {
+    const classIri = resolveExplicitClass(el, ns);
+    if (classIri.endsWith("#Thing") || classIri === OWL_THING) {
+      throw new Error(`Guardrail blocked owl:Thing typing on ${el.id}`);
+    }
+    const indParts = [];
+    indParts.push(`<rdf:type rdf:resource="${escXml(classIri)}"/>`);
+    indParts.push(`<epos:bpmnId>${escXml(el.id)}</epos:bpmnId>`);
+    if (el.name) indParts.push(`<epos:bpmnName>${escXml(el.name)}</epos:bpmnName>`);
+    if (el.mappingStatus) {
+      indParts.push(`<epos:eposVersion>${escXml(version)}</epos:eposVersion>`);
+      indParts.push(`<epos:mappingStatus>${escXml(el.mappingStatus)}</epos:mappingStatus>`);
+    }
+    if (el.lane) {
+      indParts.push(`<epos:assignedToLane rdf:resource="${escXml(ns + el.lane)}"/>`);
+    }
+    const extra = el.extra || {};
+    for (const [prop, val] of Object.entries(extra)) {
+      if (typeof val === "boolean") {
+        indParts.push(`<epos:${prop}>${val}</epos:${prop}>`);
+      } else if (typeof val === "string") {
+        if (prop === "processType") {
+          indParts.push(`<epos:${prop}>${escXml(val)}</epos:${prop}>`);
+        } else {
+          indParts.push(`<epos:${prop} rdf:resource="${escXml(ns + val)}"/>`);
+        }
+      } else if (Array.isArray(val)) {
+        for (const item of val) {
+          indParts.push(`<epos:${prop} rdf:resource="${escXml(ns + item)}"/>`);
+        }
+      }
+    }
+    lines.push(`  <owl:NamedIndividual rdf:about="${escXml(ns + el.id)}">${indParts.join("")}</owl:NamedIndividual>`);
+  }
+
+  lines.push(`</rdf:RDF>`);
+  const rdf = lines.join("
+");
+  document.getElementById("rdfOutput").value = rdf;
+  document.getElementById("rdfStats").textContent = `${modelElements.length} typed individuals`;
+  return rdf;
+}
+
+function auditRdfTypes() {
+  const rdf = document.getElementById("rdfOutput").value || generateRdfXml();
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(rdf, "application/xml");
+  const parseErr = doc.querySelector("parsererror");
+  if (parseErr) {
+    document.getElementById("auditReport").innerHTML = `<span class="warn">XML Parse Error:</span> ${escXml(parseErr.textContent)}`;
+    return;
+  }
+
+  const RDF_NS = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";
+  const OWL_NS = "http://www.w3.org/2002/07/owl#";
+  const individuals = Array.from(doc.getElementsByTagNameNS(OWL_NS, "NamedIndividual"));
+  const violations = [];
+
+  for (const ind of individuals) {
+    const about = ind.getAttributeNS(RDF_NS, "about") || "(unknown)";
+    const types = Array.from(ind.getElementsByTagNameNS(RDF_NS, "type"))
+      .map(t => t.getAttributeNS(RDF_NS, "resource") || "");
+    if (types.length === 0) {
+      violations.push(`${about}: missing rdf:type`);
+    } else if (types.includes(OWL_THING) || types.some(t => t.endsWith("#Thing"))) {
+      violations.push(`${about}: typed as owl:Thing`);
+    }
+  }
+
+  const summary = document.getElementById("auditSummary");
+  const report = document.getElementById("auditReport");
+  if (violations.length === 0) {
+    summary.className = "ok";
+    summary.textContent = `0 owl:Thing violations (${individuals.length}/${individuals.length} OK)`;
+    report.innerHTML = `<span class="ok">PASS:</span> All ${individuals.length} <code>owl:NamedIndividual</code> entries have explicit non-<code>owl:Thing</code> <code>rdf:type</code> declarations.`;
+  } else {
+    summary.className = "warn";
+    summary.textContent = `${violations.length} violations`;
+    report.innerHTML = `<span class="warn">FAIL:</span><br/>` + violations.map(v => `• ${escXml(v)}`).join("<br/>");
+  }
+}
+
+function downloadRdf() {
+  const rdf = generateRdfXml();
+  const modelLabel = (document.getElementById("modelLabelInput").value || "CallCenter_Support").trim();
+  const version = (document.getElementById("versionInput").value || "5.0-working7").trim();
+  const blob = new Blob([rdf], { type: "application/rdf+xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `EPOS_${modelLabel}_${version}.rdf`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  document.getElementById("statusMsg").textContent = `Downloaded EPOS_${modelLabel}_${version}.rdf`;
+}
+
+document.getElementById("btnAddElem").onclick = () => {
+  const id = document.getElementById("newId").value.trim();
+  const name = document.getElementById("newName").value.trim() || id;
+  const rdfType = document.getElementById("newClass").value;
+  const lane = document.getElementById("newLane").value;
+  if (!id) {
+    alert("Please enter a BPMN ID.");
+    return;
+  }
+  if (modelElements.some(e => e.id === id)) {
+    alert("An element with that ID already exists.");
+    return;
+  }
+  modelElements.push({
+    id,
+    name,
+    rdfType,
+    mappingStatus: "Completed_v5.0",
+    lane,
+    extra: { isFlowElementOf: "proc_root" }
+  });
+  selectedId = id;
+  document.getElementById("newId").value = "";
+  document.getElementById("newName").value = "";
+  renderElementList();
+  generateRdfXml();
+  auditRdfTypes();
+};
+
+document.getElementById("btnExportRdf").onclick = () => { generateRdfXml(); auditRdfTypes(); };
+document.getElementById("btnDownloadRdf").onclick = downloadRdf;
+document.getElementById("btnValidate").onclick = auditRdfTypes;
+document.getElementById("btnResetSample").onclick = () => {
+  modelElements = createSampleModel();
+  selectedId = null;
+  renderElementList();
+  generateRdfXml();
+  auditRdfTypes();
+};
+
+populateClassDropdown();
+renderElementList();
+generateRdfXml();
+auditRdfTypes();
+</script>
+</body>
+</html>

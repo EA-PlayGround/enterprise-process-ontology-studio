@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EPOS v5.0-working6 — Enterprise Process Ontology Studio</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --panel: #ffffff;
+    --border: #d8dee9;
+    --accent: #0284c7;
+    --accent-soft: #e0f2fe;
+    --text: #0f172a;
+    --muted: #64748b;
+    --splitter: #e2e8f0;
+    --splitter-hover: #0284c7;
+    --success: #0d9488;
+    --purple: #6366f1;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; width: 100%; overflow: hidden; font-family: var(--font); font-size: 12px; color: var(--text); background: var(--bg); }
+
+  /* Top Header */
+  .topbar {
+    height: 40px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    flex-shrink: 0;
+  }
+  .brand { font-weight: 700; font-size: 13px; color: var(--text); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .badge { background: var(--accent-soft); color: var(--accent); padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 600; font-family: var(--mono); }
+  .toolbar-group { display: flex; align-items: center; gap: 4px; }
+  .btn {
+    height: 26px; padding: 0 8px; border: 1px solid var(--border); background: var(--panel);
+    color: var(--text); border-radius: 4px; font-size: 11px; cursor: pointer; display: inline-flex;
+    align-items: center; gap: 4px; white-space: nowrap;
+  }
+  .btn:hover { background: #f1f5f9; }
+  .btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .btn.primary { background: var(--success); border-color: var(--success); color: #fff; font-weight: 600; }
+  .sep { width: 1px; height: 18px; background: var(--border); margin: 0 2px; }
+  .search-input { height: 26px; width: 110px; border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-size: 11px; }
+
+  /* Main Workspace */
+  .workspace {
+    display: flex;
+    height: calc(100% - 40px);
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Splitters */
+  .v-splitter {
+    width: 5px;
+    cursor: col-resize;
+    background: var(--splitter);
+    flex-shrink: 0;
+    position: relative;
+    transition: background 0.15s;
+    z-index: 10;
+  }
+  .v-splitter:hover, .v-splitter.dragging { background: var(--splitter-hover); }
+
+  .h-splitter {
+    height: 6px;
+    cursor: row-resize;
+    background: var(--splitter);
+    flex-shrink: 0;
+    position: relative;
+    transition: background 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    z-index: 10;
+  }
+  .h-splitter::after {
+    content: "";
+    width: 28px;
+    height: 2px;
+    border-radius: 2px;
+    background: #94a3b8;
+  }
+  .h-splitter:hover, .h-splitter.dragging { background: var(--splitter-hover); }
+  .h-splitter:hover::after, .h-splitter.dragging::after { background: #ffffff; }
+
+  /* Left Sidebar */
+  .left-pane {
+    width: 245px;
+    min-width: 170px;
+    max-width: 450px;
+    background: var(--panel);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .section-box {
+    padding: 8px 10px;
+    overflow-y: auto;
+    min-height: 44px;
+  }
+  .section-title {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    color: var(--muted); letter-spacing: 0.04em; margin-bottom: 6px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .field-label { font-size: 10px; color: var(--muted); margin-top: 6px; margin-bottom: 2px; }
+  .input, .select {
+    width: 100%; height: 24px; border: 1px solid var(--border); border-radius: 4px;
+    padding: 0 6px; font-size: 11px; background: #fff;
+  }
+  .tree-item {
+    padding: 4px 6px; border-radius: 4px; cursor: pointer; display: flex;
+    justify-content: space-between; align-items: center; font-size: 11px; margin-bottom: 2px;
+  }
+  .tree-item:hover { background: #f1f5f9; }
+  .tree-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .chip { font-size: 9px; padding: 1px 4px; border-radius: 3px; background: #e2e8f0; color: #334155; font-family: var(--mono); }
+  .hint { font-size: 10px; color: var(--muted); margin-top: 6px; line-height: 1.35; }
+
+  /* Center Pane */
+  .center-pane {
+    flex: 1;
+    min-width: 260px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .center-split {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+  .graph-pane {
+    flex: 1;
+    min-width: 180px;
+    position: relative;
+    background: #ffffff;
+    overflow: hidden;
+  }
+  #graphCanvas { width: 100%; height: 100%; display: block; cursor: grab; }
+  #graphCanvas:active { cursor: grabbing; }
+  .legend {
+    position: absolute; left: 10px; bottom: 10px;
+    background: rgba(255,255,255,0.95); border: 1px solid var(--border);
+    border-radius: 6px; padding: 8px 10px; font-size: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+  .legend-title { font-weight: 700; margin-bottom: 4px; color: var(--text); }
+  .legend-row { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  /* Code Pane */
+  .code-pane {
+    width: 44%;
+    min-width: 220px;
+    background: #0f172a;
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .code-header {
+    height: 32px; background: #1e293b; border-bottom: 1px solid #334155;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 8px;
+  }
+  .code-tabs { display: flex; gap: 4px; }
+  .code-tab {
+    padding: 3px 8px; font-size: 10px; border-radius: 3px; cursor: pointer;
+    color: #94a3b8; background: transparent; border: none;
+  }
+  .code-tab.active { background: #0284c7; color: #fff; font-weight: 600; }
+  .code-subbar {
+    height: 28px; background: #162032; border-bottom: 1px solid #334155;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 8px; font-size: 10px;
+  }
+  .code-area {
+    flex: 1; width: 100%; background: #0f172a; color: #e2e8f0; border: none;
+    padding: 10px; font-family: var(--mono); font-size: 11px; line-height: 1.45;
+    resize: none; outline: none; overflow: auto;
+  }
+
+  /* Right Inspector Pane */
+  .right-pane {
+    width: 255px;
+    min-width: 180px;
+    max-width: 460px;
+    background: var(--panel);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .palette-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .palette-item {
+    border: 1px solid var(--border); border-radius: 4px; padding: 4px 6px;
+    font-size: 10px; background: #f8fafc; cursor: grab; text-align: left;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .palette-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .inspector-body { padding: 10px; overflow-y: auto; flex: 1; }
+  .kv { margin-bottom: 6px; }
+  .kv label { display: block; font-size: 10px; color: var(--muted); margin-bottom: 2px; }
+  .kv input, .kv textarea {
+    width: 100%; border: 1px solid var(--border); border-radius: 4px;
+    padding: 4px 6px; font-size: 11px; font-family: var(--font);
+  }
+  .kv textarea { height: 70px; resize: vertical; font-family: var(--mono); font-size: 10px; }
+
+  /* Drag overlay feedback */
+  body.resizing-v { cursor: col-resize !important; user-select: none !important; }
+  body.resizing-h { cursor: row-resize !important; user-select: none !important; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">EPOS Studio <span class="badge">v5.0-working6</span></div>
+  <div class="sep"></div>
+  <div class="toolbar-group">
+    <button class="btn active" id="modeGraphCode">Graph + Code</button>
+    <button class="btn" id="modeGraphOnly">Graph Only</button>
+    <button class="btn" id="modeTurtle">Turtle (.ttl)</button>
+    <button class="btn" id="modeRdf">RDF/XML (.rdf)</button>
+  </div>
+  <div class="sep"></div>
+  <div class="toolbar-group">
+    <button class="btn active" id="fltClasses">OWL Classes</button>
+    <button class="btn active" id="fltSub">SubProcess / CallActivity</button>
+    <button class="btn active" id="fltFlows">SequenceFlows</button>
+    <input class="search-input" id="searchBox" type="text" placeholder="Search node...">
+    <button class="btn" id="btnFit">Fit</button>
+  </div>
+  <div style="margin-left:auto; display:flex; gap:6px; align-items:center;">
+    <span id="statusText" style="font-size:10px; color:var(--muted);">Ready • Horizontal splitters active</span>
+  </div>
+</div>
+
+<div class="workspace" id="workspace">
+  <!-- LEFT PANE (3 vertically resizable sections with 2 horizontal splitters) -->
+  <aside class="left-pane" id="leftPane">
+    <div class="section-box" id="leftSec1" style="height: 220px;">
+      <div class="section-title">Project Umbrella <span class="chip">EPOS</span></div>
+      <div class="field-label">Umbrella Name</div>
+      <input class="input" id="umbrellaName" value="CallCenter_Support">
+      <div class="field-label">Base Ontology IRI (epos)</div>
+      <input class="input" id="baseIri" value="https://w3id.org/epos/ontology/v5#">
+      <div class="section-title" style="margin-top:10px;">Process Hierarchy
+        <span style="display:flex; gap:3px;">
+          <button class="btn" style="height:18px; padding:0 5px; font-size:9px;" id="addGroupBtn">+ Group</button>
+          <button class="btn" style="height:18px; padding:0 5px; font-size:9px;" id="addProcBtn">+ Process</button>
+        </span>
+      </div>
+      <div id="hierarchyList"></div>
+    </div>
+
+    <div class="h-splitter" data-target-top="leftSec1" data-target-bottom="leftSec2" title="Drag to adjust height"></div>
+
+    <div class="section-box" id="leftSec2" style="height: 170px;">
+      <div class="section-title">Active Diagram Elements <span class="chip" id="activeCount">0</span></div>
+      <div id="activeElementsList"></div>
+    </div>
+
+    <div class="h-splitter" data-target-top="leftSec2" data-target-bottom="leftSec3" title="Drag to adjust height"></div>
+
+    <div class="section-box" id="leftSec3" style="flex: 1;">
+      <div class="section-title">Ontology Model Tree <span class="chip">OWL</span></div>
+      <div id="ontologyTree"></div>
+      <div class="hint">Drag any horizontal bar to resize sections vertically. Click nodes to inspect OWL/BPMN semantics.</div>
+    </div>
+  </aside>
+
+  <div class="v-splitter" id="vSplitLeft" title="Drag to resize left pane"></div>
+
+  <!-- CENTER PANE -->
+  <main class="center-pane" id="centerPane">
+    <div class="center-split" id="centerSplit">
+      <div class="graph-pane" id="graphPane">
+        <canvas id="graphCanvas"></canvas>
+        <div class="legend">
+          <div class="legend-title">EPOS V5.0 GRAPH LEGEND</div>
+          <div class="legend-row"><span class="dot" style="background:#6366f1;"></span> epos:Project_Umbrella</div>
+          <div class="legend-row"><span class="dot" style="background:#0284c7;"></span> epos:Process_Group</div>
+          <div class="legend-row"><span class="dot" style="background:#0d9488;"></span> epos:BPMNProcess</div>
+          <div class="legend-row"><span class="dot" style="background:#f59e0b;"></span> epos:SubProcess</div>
+          <div class="legend-row"><span class="dot" style="background:#64748b;"></span> Activity / Event / Gateway</div>
+        </div>
+      </div>
+
+      <div class="v-splitter" id="vSplitCode" title="Drag to resize code pane"></div>
+
+      <section class="code-pane" id="codePane">
+        <div class="code-header">
+          <div class="code-tabs">
+            <button class="code-tab active" id="tabTurtle">Turtle + RDF/XML</button>
+            <button class="code-tab" id="tabTtlOnly">.ttl</button>
+            <button class="code-tab" id="tabRdfOnly">.rdf</button>
+          </div>
+          <button class="btn primary" style="height:22px; font-size:10px;" id="downloadBtn">Download</button>
+        </div>
+        <div class="code-subbar">
+          <span id="codeLabel">Turtle (OWL 2 / EPOS v5.0)</span>
+          <button class="btn" style="height:20px; padding:0 6px; font-size:10px;" id="copyBtn">Copy</button>
+        </div>
+        <textarea class="code-area" id="codeEditor" spellcheck="false"></textarea>
+      </section>
+    </div>
+  </main>
+
+  <div class="v-splitter" id="vSplitRight" title="Drag to resize inspector pane"></div>
+
+  <!-- RIGHT INSPECTOR PANE (2 vertically resizable sections with 1 horizontal splitter) -->
+  <aside class="right-pane" id="rightPane">
+    <div class="section-box" id="rightSecTop" style="height: 250px;">
+      <div class="section-title">Element & Semantics Inspector</div>
+      <div id="inspectorBody" class="inspector-body" style="padding:0;">
+        <div class="hint">Select an element on the canvas, hierarchy, or ontology tree to inspect.</div>
+      </div>
+    </div>
+
+    <div class="h-splitter" data-target-top="rightSecTop" data-target-bottom="rightSecBottom" title="Drag to adjust height"></div>
+
+    <div class="section-box" id="rightSecBottom" style="flex: 1;">
+      <div class="section-title">BPMN 2.0 Element Palette <span class="chip">v5.0</span></div>
+      <div class="palette-grid" id="paletteGrid"></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function() {
+  const state = {
+    version: "5.0-working6",
+    selectedId: "proc_support",
+    showClasses: true,
+    showSub: true,
+    showFlows: true,
+    viewMode: "graph+code",
+    codeTab: "combined",
+    search: "",
+    pan: { x: 0, y: 0 },
+    zoom: 1,
+    draggingNode: null,
+    panning: false,
+    panStart: { x: 0, y: 0 },
+    groups: [
+      { id: "grp_core", name: "Core Enterprise Process", processes: ["proc_support"] },
+      { id: "grp_gov", name: "Governance & Risk", processes: [] }
+    ],
+    nodes: [
+      { id: "umb_1", label: "CallCenter_Support", type: "Project_Umbrella", x: 320, y: 75, color: "#6366f1", desc: "Top-level EPOS v5.0 Project Umbrella" },
+      { id: "grp_core", label: "Core Enterprise Process", type: "Process_Group", x: 320, y: 155, color: "#0284c7", desc: "Core operational process group" },
+      { id: "proc_support", label: "Call Center Support", type: "BPMNProcess", x: 320, y: 245, color: "#0d9488", desc: "Primary customer support workflow" },
+      { id: "ev_start", label: "Issue Occurs", type: "StartEvent", x: 140, y: 340, color: "#64748b", desc: "Customer reports an issue" },
+      { id: "sub_t1", label: "Tier 1 Investigation", type: "SubProcess", x: 250, y: 340, color: "#f59e0b", desc: "Initial triage and troubleshooting" },
+      { id: "sub_t2", label: "Tier 2 Specialist Investigation", type: "CallActivity", x: 390, y: 340, color: "#f59e0b", desc: "Escalated specialist resolution" },
+      { id: "ev_end", label: "Issue Resolved", type: "EndEvent", x: 500, y: 340, color: "#64748b", desc: "Ticket closed and confirmed" },
+      { id: "grp_gov", label: "Governance & Risk", type: "Process_Group", x: 520, y: 155, color: "#0284c7", desc: "Compliance and audit oversight" }
+    ],
+    edges: [
+      { from: "umb_1", to: "grp_core", label: "hasProcessGroup" },
+      { from: "umb_1", to: "grp_gov", label: "hasProcessGroup" },
+      { from: "grp_core", to: "proc_support", label: "hasProcess" },
+      { from: "proc_support", to: "ev_start", label: "contains" },
+      { from: "ev_start", to: "sub_t1", label: "sequenceFlow" },
+      { from: "sub_t1", to: "sub_t2", label: "sequenceFlow" },
+      { from: "sub_t2", to: "ev_end", label: "sequenceFlow" }
+    ],
+    palette: [
+      "CompensationThrowEvent", "SignalThrowEvent", "InterruptingTimerBoundaryEvent",
+      "NonInterruptingTimerBoundaryEvent", "ErrorBoundaryEvent", "EscalationBoundaryEvent",
+      "CancelBoundaryEvent", "CompensationBoundaryEvent", "SignalBoundaryEvent",
+      "NoneEndEvent", "MessageEndEvent", "EscalationEndEvent", "ErrorEndEvent",
+      "CancelEndEvent", "CompensationEndEvent", "SignalEndEvent", "TerminateEndEvent",
+      "AbstractTask", "UserTask", "ServiceTask", "ScriptTask", "BusinessRuleTask",
+      "ManualTask", "SendTask", "ReceiveTask", "EmbeddedSubProcess", "EventSubProcess",
+      "TransactionSubProcess", "AdHocSubProcess", "CallActivity", "DataObjectReference",
+      "DataStoreReference", "TextAnnotation", "ParticipantPool", "Lane", "SequenceFlow", "MessageFlow"
+    ]
+  };
+
+  const canvas = document.getElementById("graphCanvas");
+  const ctx = canvas.getContext("2d");
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawGraph();
+  }
+
+  function isNodeVisible(n) {
+    if (!state.showSub && (n.type === "SubProcess" || n.type === "CallActivity")) return false;
+    if (state.search && !n.label.toLowerCase().includes(state.search.toLowerCase())) return false;
+    return true;
+  }
+
+  function drawGraph() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    ctx.clearRect(0, 0, rect.width, rect.height);
+    ctx.save();
+    ctx.translate(state.pan.x, state.pan.y);
+    ctx.scale(state.zoom, state.zoom);
+
+    const visibleIds = new Set(state.nodes.filter(isNodeVisible).map(n => n.id));
+
+    if (state.showFlows) {
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.4;
+      for (const e of state.edges) {
+        if (!visibleIds.has(e.from) || !visibleIds.has(e.to)) continue;
+        const a = state.nodes.find(n => n.id === e.from);
+        const b = state.nodes.find(n => n.id === e.to);
+        if (!a || !b) continue;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+
+        const angle = Math.atan2(b.y - a.y, b.x - a.x);
+        const r = 18;
+        const tx = b.x - Math.cos(angle) * r;
+        const ty = b.y - Math.sin(angle) * r;
+        ctx.fillStyle = "#64748b";
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(tx - 7 * Math.cos(angle - 0.4), ty - 7 * Math.sin(angle - 0.4));
+        ctx.lineTo(tx - 7 * Math.cos(angle + 0.4), ty - 7 * Math.sin(angle + 0.4));
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    for (const n of state.nodes) {
+      if (!visibleIds.has(n.id)) continue;
+      const selected = n.id === state.selectedId;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, selected ? 20 : 16, 0, Math.PI * 2);
+      ctx.fillStyle = n.color || "#0284c7";
+      ctx.fill();
+      if (selected) {
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#0f172a";
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#0f172a";
+      ctx.font = selected ? "bold 11px sans-serif" : "10px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(n.label, n.x, n.y + 30);
+    }
+    ctx.restore();
+  }
+
+  function buildTurtle() {
+    const iri = document.getElementById("baseIri").value || "https://w3id.org/epos/ontology/v5#";
+    const umb = document.getElementById("umbrellaName").value || "CallCenter_Support";
+    let ttl = `@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix epos: <${iri}> .
+
+<${iri.replace(/#$/, "")}> a owl:Ontology ;
+  rdfs:label "EPOS v5.0 Ontology (${umb})" ;
+  owl:versionInfo "${state.version}" .
+
+`;
+    if (state.showClasses) {
+      for (const n of state.nodes) {
+        const safe = n.label.replace(/[^A-Za-z0-9_]/g, "_");
+        ttl += `epos:${safe} a owl:NamedIndividual , epos:${n.type} ;
+  rdfs:label "${n.label}" .
+`;
+      }
+    }
+    return ttl;
+  }
+
+  function buildRdfXml() {
+    const iri = document.getElementById("baseIri").value || "https://w3id.org/epos/ontology/v5#";
+    const umb = document.getElementById("umbrellaName").value || "CallCenter_Support";
+    let xml = `<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#"
+         xmlns:epos="${iri}">
+  <owl:Ontology rdf:about="${iri.replace(/#$/, "")}">
+    <rdfs:label>EPOS v5.0 Ontology (${umb})</rdfs:label>
+    <owl:versionInfo>${state.version}</owl:versionInfo>
+  </owl:Ontology>
+`;
+    if (state.showClasses) {
+      for (const n of state.nodes) {
+        const safe = n.label.replace(/[^A-Za-z0-9_]/g, "_");
+        xml += `  <epos:${n.type} rdf:about="${iri}${safe}">
+    <rdfs:label>${n.label}</rdfs:label>
+  </epos:${n.type}>
+`;
+      }
+    }
+    xml += `</rdf:RDF>`;
+    return xml;
+  }
+
+  function renderCode() {
+    const editor = document.getElementById("codeEditor");
+    const label = document.getElementById("codeLabel");
+    if (state.codeTab === "ttl") {
+      label.textContent = "Turtle (.ttl)";
+      editor.value = buildTurtle();
+    } else if (state.codeTab === "rdf") {
+      label.textContent = "RDF/XML (.rdf)";
+      editor.value = buildRdfXml();
+    } else {
+      label.textContent = "Turtle + RDF/XML Preview";
+      editor.value = buildTurtle() + "
+
+" + buildRdfXml();
+    }
+  }
+
+  function renderLists() {
+    const hList = document.getElementById("hierarchyList");
+    hList.innerHTML = "";
+    for (const g of state.groups) {
+      const div = document.createElement("div");
+      div.className = "tree-item" + (state.selectedId === g.id ? " active" : "");
+      div.innerHTML = `<span>${g.name}</span><span class="chip">${g.processes.length}</span>`;
+      div.onclick = () => { state.selectedId = g.id; updateAll(); };
+      hList.appendChild(div);
+    }
+
+    const activeList = document.getElementById("activeElementsList");
+    activeList.innerHTML = "";
+    const vis = state.nodes.filter(isNodeVisible);
+    document.getElementById("activeCount").textContent = String(vis.length);
+    for (const n of vis) {
+      const div = document.createElement("div");
+      div.className = "tree-item" + (state.selectedId === n.id ? " active" : "");
+      div.innerHTML = `<span>${n.label}</span><span class="chip">${n.type}</span>`;
+      div.onclick = () => { state.selectedId = n.id; updateAll(); };
+      activeList.appendChild(div);
+    }
+
+    const ontTree = document.getElementById("ontologyTree");
+    ontTree.innerHTML = `
+      <div class="tree-item"><span>epos:Project_Umbrella</span><span class="chip">OWL</span></div>
+      <div class="tree-item"><span>epos:Process_Group</span><span class="chip">OWL</span></div>
+      <div class="tree-item"><span>epos:BPMNProcess</span><span class="chip">OWL</span></div>
+      <div class="tree-item"><span>epos:SubProcess</span><span class="chip">OWL</span></div>
+      <div class="tree-item"><span>epos:CallActivity</span><span class="chip">OWL</span></div>
+    `;
+
+    const pal = document.getElementById("paletteGrid");
+    pal.innerHTML = "";
+    for (const item of state.palette) {
+      const btn = document.createElement("button");
+      btn.className = "palette-item";
+      btn.textContent = item;
+      btn.title = "Click to add node to canvas";
+      btn.onclick = () => {
+        const id = "node_" + (state.nodes.length + 1);
+        const angle = state.nodes.length * 0.7;
+        state.nodes.push({
+          id,
+          label: item,
+          type: item,
+          x: 240 + Math.cos(angle) * 110,
+          y: 260 + Math.sin(angle) * 90,
+          color: "#0284c7",
+          desc: "Added from BPMN 2.0 palette"
+        });
+        state.selectedId = id;
+        updateAll();
+      };
+      pal.appendChild(btn);
+    }
+
+    const sel = state.nodes.find(n => n.id === state.selectedId);
+    const insp = document.getElementById("inspectorBody");
+    if (sel) {
+      insp.innerHTML = `
+        <div class="kv"><label>Label</label><input id="inspLabel" value="${sel.label}"></div>
+        <div class="kv"><label>EPOS / BPMN Type</label><input value="${sel.type}" disabled></div>
+        <div class="kv"><label>Description</label><textarea id="inspDesc">${sel.desc || ""}</textarea></div>
+      `;
+      document.getElementById("inspLabel").oninput = (e) => { sel.label = e.target.value; drawGraph(); renderCode(); };
+      document.getElementById("inspDesc").oninput = (e) => { sel.desc = e.target.value; };
+    }
+  }
+
+  function updateAll() {
+    renderLists();
+    drawGraph();
+    renderCode();
+  }
+
+  // Horizontal splitter dragging (adjusts height of top/bottom sections)
+  document.querySelectorAll(".h-splitter").forEach(splitter => {
+    splitter.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      const topEl = document.getElementById(splitter.dataset.targetTop);
+      const botEl = document.getElementById(splitter.dataset.targetBottom);
+      const startY = e.clientY;
+      const startTopH = topEl.getBoundingClientRect().height;
+      const startBotH = botEl.getBoundingClientRect().height;
+      splitter.classList.add("dragging");
+      document.body.classList.add("resizing-h");
+
+      function onMove(ev) {
+        const dy = ev.clientY - startY;
+        const minH = 48;
+        const nextTop = Math.max(minH, startTopH + dy);
+        topEl.style.flex = "none";
+        topEl.style.height = nextTop + "px";
+        if (botEl && botEl.style.flex !== "1" && botEl.style.flex !== "1 1 0%") {
+          const nextBot = Math.max(minH, startBotH - dy);
+          botEl.style.flex = "none";
+          botEl.style.height = nextBot + "px";
+        }
+      }
+
+      function onUp() {
+        splitter.classList.remove("dragging");
+        document.body.classList.remove("resizing-h");
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("mouseup", onUp);
+      }
+
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onUp);
+    });
+  });
+
+  // Vertical splitters
+  function bindVSplit(splitterId, targetEl, invert = false) {
+    const sp = document.getElementById(splitterId);
+    sp.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      const startX = e.clientX;
+      const startW = targetEl.getBoundingClientRect().width;
+      sp.classList.add("dragging");
+      document.body.classList.add("resizing-v");
+
+      function onMove(ev) {
+        const dx = invert ? (startX - ev.clientX) : (ev.clientX - startX);
+        const nextW = Math.max(160, Math.min(600, startW + dx));
+        targetEl.style.flex = "none";
+        targetEl.style.width = nextW + "px";
+        resizeCanvas();
+      }
+      function onUp() {
+        sp.classList.remove("dragging");
+        document.body.classList.remove("resizing-v");
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("mouseup", onUp);
+      }
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onUp);
+    });
+  }
+  bindVSplit("vSplitLeft", document.getElementById("leftPane"), false);
+  bindVSplit("vSplitCode", document.getElementById("codePane"), true);
+  bindVSplit("vSplitRight", document.getElementById("rightPane"), true);
+
+  // Canvas interactions
+  canvas.addEventListener("mousedown", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left - state.pan.x) / state.zoom;
+    const y = (e.clientY - rect.top - state.pan.y) / state.zoom;
+    const hit = state.nodes.find(n => Math.hypot(n.x - x, n.y - y) <= 20);
+    if (hit) {
+      state.selectedId = hit.id;
+      state.draggingNode = hit;
+      updateAll();
+    } else {
+      state.panning = true;
+      state.panStart = { x: e.clientX - state.pan.x, y: e.clientY - state.pan.y };
+    }
+  });
+  window.addEventListener("mousemove", (e) => {
+    if (state.draggingNode) {
+      const rect = canvas.getBoundingClientRect();
+      state.draggingNode.x = (e.clientX - rect.left - state.pan.x) / state.zoom;
+      state.draggingNode.y = (e.clientY - rect.top - state.pan.y) / state.zoom;
+      drawGraph();
+    } else if (state.panning) {
+      state.pan.x = e.clientX - state.panStart.x;
+      state.pan.y = e.clientY - state.panStart.y;
+      drawGraph();
+    }
+  });
+  window.addEventListener("mouseup", () => {
+    state.draggingNode = null;
+    state.panning = false;
+  });
+
+  // View & Filter controls
+  function setViewMode(mode) {
+    state.viewMode = mode;
+    const graphPane = document.getElementById("graphPane");
+    const codePane = document.getElementById("codePane");
+    const vSplitCode = document.getElementById("vSplitCode");
+    document.querySelectorAll("#modeGraphCode,#modeGraphOnly,#modeTurtle,#modeRdf").forEach(b => b.classList.remove("active"));
+    if (mode === "graph+code") {
+      document.getElementById("modeGraphCode").classList.add("active");
+      graphPane.style.display = "block"; codePane.style.display = "flex"; vSplitCode.style.display = "block";
+    } else if (mode === "graph") {
+      document.getElementById("modeGraphOnly").classList.add("active");
+      graphPane.style.display = "block"; codePane.style.display = "none"; vSplitCode.style.display = "none";
+    } else if (mode === "ttl") {
+      document.getElementById("modeTurtle").classList.add("active");
+      graphPane.style.display = "none"; codePane.style.display = "flex"; vSplitCode.style.display = "none";
+      state.codeTab = "ttl";
+    } else if (mode === "rdf") {
+      document.getElementById("modeRdf").classList.add("active");
+      graphPane.style.display = "none"; codePane.style.display = "flex"; vSplitCode.style.display = "none";
+      state.codeTab = "rdf";
+    }
+    renderCode();
+    resizeCanvas();
+  }
+
+  document.getElementById("modeGraphCode").onclick = () => setViewMode("graph+code");
+  document.getElementById("modeGraphOnly").onclick = () => setViewMode("graph");
+  document.getElementById("modeTurtle").onclick = () => setViewMode("ttl");
+  document.getElementById("modeRdf").onclick = () => setViewMode("rdf");
+
+  document.getElementById("tabTurtle").onclick = () => { state.codeTab = "combined"; updateTabs(); renderCode(); };
+  document.getElementById("tabTtlOnly").onclick = () => { state.codeTab = "ttl"; updateTabs(); renderCode(); };
+  document.getElementById("tabRdfOnly").onclick = () => { state.codeTab = "rdf"; updateTabs(); renderCode(); };
+  function updateTabs() {
+    document.getElementById("tabTurtle").classList.toggle("active", state.codeTab === "combined");
+    document.getElementById("tabTtlOnly").classList.toggle("active", state.codeTab === "ttl");
+    document.getElementById("tabRdfOnly").classList.toggle("active", state.codeTab === "rdf");
+  }
+
+  document.getElementById("fltClasses").onclick = (e) => { state.showClasses = !state.showClasses; e.target.classList.toggle("active", state.showClasses); renderCode(); };
+  document.getElementById("fltSub").onclick = (e) => { state.showSub = !state.showSub; e.target.classList.toggle("active", state.showSub); updateAll(); };
+  document.getElementById("fltFlows").onclick = (e) => { state.showFlows = !state.showFlows; e.target.classList.toggle("active", state.showFlows); drawGraph(); };
+  document.getElementById("searchBox").oninput = (e) => { state.search = e.target.value; updateAll(); };
+  document.getElementById("btnFit").onclick = () => { state.pan = { x: 0, y: 0 }; state.zoom = 1; drawGraph(); };
+
+  document.getElementById("addGroupBtn").onclick = () => {
+    const id = "grp_" + (state.groups.length + 1);
+    state.groups.push({ id, name: "New Process Group " + (state.groups.length + 1), processes: [] });
+    updateAll();
+  };
+  document.getElementById("addProcBtn").onclick = () => {
+    const id = "proc_" + (state.nodes.length + 1);
+    state.nodes.push({ id, label: "New Process", type: "BPMNProcess", x: 180 + Math.random() * 240, y: 220 + Math.random() * 120, color: "#0d9488", desc: "New process" });
+    state.groups[0].processes.push(id);
+    updateAll();
+  };
+
+  document.getElementById("copyBtn").onclick = () => {
+    navigator.clipboard?.writeText(document.getElementById("codeEditor").value);
+    document.getElementById("statusText").textContent = "Copied serialization to clipboard";
+  };
+
+  document.getElementById("downloadBtn").onclick = () => {
+    const ext = state.codeTab === "rdf" ? "rdf" : "ttl";
+    const blob = new Blob([document.getElementById("codeEditor").value], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `epos-v5.0-working6.${ext}`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  window.addEventListener("resize", resizeCanvas);
+  updateAll();
+  resizeCanvas();
+})();
+</script>
+</body>
+</html>
