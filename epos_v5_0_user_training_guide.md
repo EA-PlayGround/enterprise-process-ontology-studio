@@ -7,7 +7,7 @@
 
 ## Module 1: Workbench Orientation
 
-![epos-v5.0-]
+![epos-v5.0-screen1]()
 
 EPOS `v5.0` organizes the screen into three dockable/resizable zones:
 
