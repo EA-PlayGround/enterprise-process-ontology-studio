@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enterprise Process Ontology Studio — EPOS v5.1.1</title>
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/diagram-js.css" />
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-js.css" />
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-font/css/bpmn.css" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --purple: #7c3aed;
+      --purple-soft: #f3e8ff;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .topbar {
+      height: 52px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      gap: 12px;
+      position: relative;
+      z-index: 40;
+    }
+    .logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+    }
+    .brand {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid #bae6fd;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .menus {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 8px;
+    }
+    .menu-wrap {
+      position: relative;
+    }
+    .menu-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .menu-btn:hover, .menu-btn.active {
+      background: #f1f5f9;
+      border-color: var(--border);
+    }
+    .dropdown {
+      display: none;
+      position: absolute;
+      top: 34px;
+      left: 0;
+      min-width: 220px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+      padding: 6px 0;
+      z-index: 60;
+    }
+    .dropdown.open { display: block; }
+    .dropdown button {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 8px 14px;
+      font-size: 13px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .dropdown button:hover {
+      background: #f1f5f9;
+    }
+    .dropdown .sep {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 0;
+    }
+    .shortcut-hint {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: 280px 1fr 340px;
+      height: calc(100% - 52px);
+      overflow: hidden;
+    }
+    .panel {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .panel-right {
+      border-right: none;
+      border-left: 1px solid var(--border);
+    }
+    .section {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .label {
+      font-size: 11px;
+      color: var(--muted);
+      margin: 6px 0 3px;
+      display: block;
+    }
+    input[type="text"], textarea, select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--text);
+      background: #fff;
+      font-family: inherit;
+    }
+    input[type="text"]:focus, textarea:focus, select:focus {
+      outline: 2px solid #bae6fd;
+      border-color: var(--accent);
+    }
+    .btn-row {
+      display: flex;
+      gap: 6px;
+    }
+    .btn {
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 6px;
+      padding: 5px 8px;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-purple {
+      background: var(--purple-soft);
+      border-color: #d8b4fe;
+      color: var(--purple);
+    }
+    .hierarchy {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px;
+    }
+    .group-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: #f8fafc;
+      overflow: hidden;
+    }
+    .group-header {
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .proc-item {
+      padding: 6px 12px 6px 20px;
+      font-size: 12px;
+      border-top: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .proc-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .center-pane {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #fff;
+    }
+    .tab-bar {
+      height: 36px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      gap: 6px;
+      background: #f8fafc;
+    }
+    .tab {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .tab.active {
+      background: #fff;
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .canvas-wrap {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+    #canvas {
+      width: 100%;
+      height: 100%;
+    }
+    #xml-view {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      padding: 10px;
+      gap: 8px;
+    }
+    #xml-view.active { display: flex; }
+    #xml-editor {
+      flex: 1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      resize: none;
+    }
+    .inspector-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+    }
+    .code-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      padding: 10px;
+      border-radius: 8px;
+      overflow-x: auto;
+      white-space: pre;
+      max-height: 300px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: #0f172a;
+      color: #fff;
+      font-size: 12px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 100;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="logo">E</div>
+    <div class="brand">Enterprise Process Ontology Studio</div>
+    <span class="badge">v5.1.1</span>
+    <nav class="menus">
+      <div class="menu-wrap">
+        <button class="menu-btn" data-menu="file-menu">File ▾</button>
+        <div class="dropdown" id="file-menu">
+          <button id="btn-new-project">New Project</button>
+          <button id="btn-open-project">Open Project <span class="shortcut-hint">.proj.json</span></button>
+          <button id="btn-load-sample">Load Sample (Call Center)</button>
+          <button id="btn-save-project">Save Project <span class="shortcut-hint">Ctrl+S</span></button>
+          <div class="sep"></div>
+          <button id="btn-export-xml">Export BPMN XML</button>
+          <button id="btn-export-ttl">Export Turtle (.ttl)</button>
+          <button id="btn-export-rdf">Export RDF/XML (.rdf)</button>
+        </div>
+      </div>
+      <div class="menu-wrap">
+        <button class="menu-btn" data-menu="edit-menu">Edit ▾</button>
+        <div class="dropdown" id="edit-menu">
+          <button id="btn-undo">Undo <span class="shortcut-hint">Ctrl+Z</span></button>
+          <button id="btn-redo">Redo <span class="shortcut-hint">Ctrl+Y</span></button>
+        </div>
+      </div>
+      <div class="menu-wrap">
+        <button class="menu-btn" data-menu="view-menu">View ▾</button>
+        <div class="dropdown" id="view-menu">
+          <button id="btn-fit-viewport">Fit Diagram to Viewport</button>
+          <button id="btn-toggle-xml">Toggle XML Source View</button>
+        </div>
+      </div>
+    </nav>
+    <input type="file" id="project-file-input" accept=".json,.proj.json" style="display:none" />
+  </header>
+
+  <main class="workspace">
+    <!-- Left Sidebar -->
+    <aside class="panel">
+      <div class="section">
+        <div class="section-title">
+          <span>Project Umbrella (epos:ProjectUmbrella)</span>
+        </div>
+        <label class="label" for="umbrella-name">Project Name</label>
+        <input type="text" id="umbrella-name" value="CallCenter_Support" />
+        <label class="label" for="base-iri">Base Ontology IRI (epos:)</label>
+        <input type="text" id="base-iri" value="https://w3id.org/epos/ontology/v5#" />
+      </div>
+      <div class="section" style="padding:8px 12px;">
+        <div class="section-title" style="margin:0;">
+          <span>Process Hierarchy</span>
+          <div class="btn-row">
+            <button class="btn btn-purple" id="btn-add-group">+ Group</button>
+            <button class="btn btn-primary" id="btn-add-process">+ Process</button>
+          </div>
+        </div>
+      </div>
+      <div class="hierarchy" id="hierarchy-list"></div>
+    </aside>
+
+    <!-- Center Canvas / XML -->
+    <section class="center-pane">
+      <div class="tab-bar">
+        <button class="tab active" id="tab-canvas">BPMN Canvas</button>
+        <button class="tab" id="tab-xml">XML Source</button>
+        <span style="margin-left:auto;font-size:11px;color:var(--muted);" id="active-proc-badge">Process: Core_Call_Handling</span>
+      </div>
+      <div class="canvas-wrap">
+        <div id="canvas"></div>
+        <div id="xml-view">
+          <textarea id="xml-editor" spellcheck="false"></textarea>
+          <div class="btn-row" style="justify-content:flex-end;">
+            <button class="btn btn-primary" id="btn-apply-xml">Apply XML to Canvas (Ctrl+Enter)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Semantic Inspector -->
+    <aside class="panel panel-right">
+      <div class="section">
+        <div class="section-title"><span>Semantic Inspector (v5.1.1)</span></div>
+        <div style="font-size:12px;color:var(--muted);" id="selected-summary">Select a BPMN element on the canvas to inspect or edit <code>calledElement</code> / <code>calledProcessId</code>.</div>
+        <div id="call-activity-editor" style="display:none;margin-top:8px;">
+          <label class="label" for="called-element-select">Target Process (<code>calledElement</code> / <code>epos:calledProcessId</code>)</label>
+          <select id="called-element-select"></select>
+        </div>
+      </div>
+      <div class="inspector-scroll">
+        <div class="section-title"><span>Live Turtle Preview (.ttl)</span></div>
+        <div class="code-box" id="ttl-preview"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://unpkg.com/bpmn-js@17.11.1/dist/bpmn-modeler.development.js"></script>
+  <script>
+    const SAMPLE_MAIN_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  id="Definitions_1" targetNamespace="https://w3id.org/epos/ontology/v5#">
+  <bpmn:process id="Process_CallCenter" name="Core_Call_Handling" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_1" name="Call Received">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:callActivity id="CallActivity_Escalate" name="Escalate Ticket" calledElement="Process_Escalation">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:endEvent id="EndEvent_1" name="Resolved">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="CallActivity_Escalate" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="CallActivity_Escalate" targetRef="EndEvent_1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_CallCenter">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="180" y="160" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CallActivity_Escalate_di" bpmnElement="CallActivity_Escalate">
+        <dc:Bounds x="280" y="138" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="460" y="160" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="216" y="178" /><di:waypoint x="280" y="178" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="400" y="178" /><di:waypoint x="460" y="178" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>`;
+
+    const SAMPLE_SUB_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  id="Definitions_2" targetNamespace="https://w3id.org/epos/ontology/v5#">
+  <bpmn:process id="Process_Escalation" name="Tier2_Escalation" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_Esc" name="Escalation Start" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_2">
+    <bpmndi:BPMNPlane id="BPMNPlane_2" bpmnElement="Process_Escalation">
+      <bpmndi:BPMNShape id="StartEvent_Esc_di" bpmnElement="StartEvent_Esc">
+        <dc:Bounds x="200" y="160" width="36" height="36" />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>`;
+
+    function makeDefaultProject() {
+      return {
+        version: 'v5.1.1',
+        umbrellaName: 'CallCenter_Support',
+        baseIri: 'https://w3id.org/epos/ontology/v5#',
+        groups: [
+          {
+            id: 'grp_core',
+            name: 'Core Enterprise Process',
+            processes: [
+              { id: 'Process_CallCenter', name: 'Core_Call_Handling', xml: SAMPLE_MAIN_XML },
+              { id: 'Process_Escalation', name: 'Tier2_Escalation', xml: SAMPLE_SUB_XML }
+            ]
+          }
+        ]
+      };
+    }
+
+    let project = makeDefaultProject();
+    let activeProcessId = 'Process_CallCenter';
+    let selectedElement = null;
+
+    const modeler = new BpmnJS({ container: '#canvas' });
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function getActiveProcess() {
+      for (const g of project.groups) {
+        const p = g.processes.find(item => item.id === activeProcessId);
+        if (p) return p;
+      }
+      return project.groups[0]?.processes[0] || null;
+    }
+
+    async function saveActiveProcessXml() {
+      const proc = getActiveProcess();
+      if (!proc) return;
+      try {
+        const { xml } = await modeler.saveXML({ format: true });
+        proc.xml = xml;
+      } catch (_) {}
+    }
+
+    function renderHierarchy() {
+      const container = document.getElementById('hierarchy-list');
+      container.innerHTML = '';
+      project.groups.forEach(group => {
+        const card = document.createElement('div');
+        card.className = 'group-card';
+        const header = document.createElement('div');
+        header.className = 'group-header';
+        header.textContent = `${group.name} (${group.processes.length})`;
+        card.appendChild(header);
+        group.processes.forEach(proc => {
+          const item = document.createElement('div');
+          item.className = 'proc-item' + (proc.id === activeProcessId ? ' active' : '');
+          item.textContent = proc.name;
+          item.onclick = async () => {
+            await saveActiveProcessXml();
+            activeProcessId = proc.id;
+            await loadActiveProcess();
+          };
+          card.appendChild(item);
+        });
+        container.appendChild(card);
+      });
+    }
+
+    async function loadActiveProcess() {
+      const proc = getActiveProcess();
+      if (!proc) return;
+      document.getElementById('active-proc-badge').textContent = `Process: ${proc.name}`;
+      await modeler.importXML(proc.xml);
+      modeler.get('canvas').zoom('fit-viewport');
+      document.getElementById('xml-editor').value = proc.xml;
+      renderHierarchy();
+      refreshTurtlePreview();
+    }
+
+    function buildTurtle() {
+      const base = document.getElementById('base-iri').value.trim() || 'https://w3id.org/epos/ontology/v5#';
+      const umbrella = document.getElementById('umbrella-name').value.trim() || 'EPOS_Project';
+      const lines = [
+        `@prefix epos: <${base}> .`,
+        `@prefix owl: <http://www.w3.org/2002/07/owl#> .`,
+        `@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .`,
+        ``,
+        `epos:${umbrella.replace(/\W+/g, '_')} a epos:ProjectUmbrella ;`,
+        `  epos:eposVersion "v5.1.1" .`,
+        ``
+      ];
+      project.groups.forEach(g => {
+        const gId = g.id.replace(/\W+/g, '_');
+        lines.push(`epos:${gId} a epos:ProcessGroup ; epos:bpmnName "${g.name}" .`);
+        g.processes.forEach(p => {
+          const pId = p.id.replace(/\W+/g, '_');
+          lines.push(`epos:${gId} epos:containsProcess epos:${pId} .`);
+          lines.push(`epos:${pId} a epos:BpmnProcess ; epos:bpmnId "${p.id}" ; epos:bpmnName "${p.name}" .`);
+          // Extract CallActivity calledElement -> epos:calledElementRef + epos:calledProcessId (v5.1/v5.1.1 fix)
+          const doc = new DOMParser().parseFromString(p.xml, 'application/xml');
+          doc.querySelectorAll('callActivity, bpmn\\:callActivity').forEach(ca => {
+            const caId = ca.getAttribute('id') || 'CallActivity_Unknown';
+            const caName = ca.getAttribute('name') || caId;
+            const called = ca.getAttribute('calledElement') || ca.getAttribute('calledProcessId') || '';
+            lines.push(`epos:${caId} a epos:CallActivity ;`);
+            lines.push(`  epos:bpmnId "${caId}" ;`);
+            lines.push(`  epos:bpmnName "${caName}"` + (called ? ` ;` : ` .`));
+            if (called) {
+              const targetId = called.replace(/\W+/g, '_');
+              lines.push(`  epos:calledProcessId "${called}" ;`);
+              lines.push(`  epos:calledElementRef epos:${targetId} .`);
+            }
+          });
+        });
+      });
+      return lines.join('\n');
+    }
+
+    function refreshTurtlePreview() {
+      document.getElementById('ttl-preview').textContent = buildTurtle();
+    }
+
+    function buildRdfXml() {
+      const base = document.getElementById('base-iri').value.trim() || 'https://w3id.org/epos/ontology/v5#';
+      return `<?xml version="1.0" encoding="UTF-8"?>\n<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"\n  xmlns:epos="${base}">\n  <epos:ProjectUmbrella rdf:about="${base}${encodeURIComponent(project.umbrellaName)}">\n    <epos:eposVersion>v5.1.1</epos:eposVersion>\n  </epos:ProjectUmbrella>\n</rdf:RDF>`;
+    }
+
+    // Menu toggling
+    document.querySelectorAll('.menu-btn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const id = btn.dataset.menu;
+        const dd = document.getElementById(id);
+        const wasOpen = dd.classList.contains('open');
+        document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('open'));
+        if (!wasOpen) dd.classList.add('open');
+      });
+    });
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('open'));
+    });
+
+    // File actions
+    document.getElementById('btn-new-project').onclick = async () => {
+      project = {
+        version: 'v5.1.1',
+        umbrellaName: 'New_EPOS_Project',
+        baseIri: 'https://w3id.org/epos/ontology/v5#',
+        groups: [{ id: 'grp_default', name: 'Core Process Group', processes: [{ id: 'Process_Main', name: 'Main_Process', xml: SAMPLE_SUB_XML.replace('Process_Escalation', 'Process_Main').replace('Tier2_Escalation', 'Main_Process') }] }]
+      };
+      activeProcessId = 'Process_Main';
+      document.getElementById('umbrella-name').value = project.umbrellaName;
+      document.getElementById('base-iri').value = project.baseIri;
+      await loadActiveProcess();
+      toast('Created new project');
+    };
+
+    document.getElementById('btn-open-project').onclick = () => {
+      document.getElementById('project-file-input').click();
+    };
+
+    document.getElementById('project-file-input').addEventListener('change', async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const loaded = JSON.parse(text);
+        if (!loaded.groups || !Array.isArray(loaded.groups) || loaded.groups.length === 0) {
+          throw new Error('Invalid project file: missing groups array.');
+        }
+        project = loaded;
+        project.version = 'v5.1.1';
+        document.getElementById('umbrella-name').value = project.umbrellaName || 'Imported_Project';
+        document.getElementById('base-iri').value = project.baseIri || 'https://w3id.org/epos/ontology/v5#';
+        activeProcessId = project.groups[0].processes[0]?.id || '';
+        await loadActiveProcess();
+        toast(`Opened project: ${file.name}`);
+      } catch (err) {
+        toast(`Open failed: ${err.message}`);
+      } finally {
+        e.target.value = '';
+      }
+    });
+
+    document.getElementById('btn-load-sample').onclick = async () => {
+      project = makeDefaultProject();
+      activeProcessId = 'Process_CallCenter';
+      document.getElementById('umbrella-name').value = project.umbrellaName;
+      document.getElementById('base-iri').value = project.baseIri;
+      await loadActiveProcess();
+      toast('Loaded Call Center sample');
+    };
+
+    async function saveProjectSnapshot() {
+      await saveActiveProcessXml();
+      project.umbrellaName = document.getElementById('umbrella-name').value.trim() || 'EPOS_Project';
+      project.baseIri = document.getElementById('base-iri').value.trim() || 'https://w3id.org/epos/ontology/v5#';
+      downloadFile(`${project.umbrellaName}.v5.proj.json`, JSON.stringify(project, null, 2), 'application/json');
+      toast('Saved project snapshot (.v5.proj.json)');
+    }
+    document.getElementById('btn-save-project').onclick = saveProjectSnapshot;
+
+    document.getElementById('btn-export-xml').onclick = async () => {
+      await saveActiveProcessXml();
+      const proc = getActiveProcess();
+      if (proc) downloadFile(`${proc.name}.bpmn`, proc.xml, 'application/xml');
+    };
+    document.getElementById('btn-export-ttl').onclick = async () => {
+      await saveActiveProcessXml();
+      downloadFile(`${project.umbrellaName}.ttl`, buildTurtle(), 'text/turtle');
+    };
+    document.getElementById('btn-export-rdf').onclick = async () => {
+      await saveActiveProcessXml();
+      downloadFile(`${project.umbrellaName}.rdf`, buildRdfXml(), 'application/rdf+xml');
+    };
+
+    document.getElementById('btn-undo').onclick = () => modeler.get('commandStack').undo();
+    document.getElementById('btn-redo').onclick = () => modeler.get('commandStack').redo();
+    document.getElementById('btn-fit-viewport').onclick = () => modeler.get('canvas').zoom('fit-viewport');
+
+    document.getElementById('btn-add-group').onclick = () => {
+      const name = prompt('New Process Group name:', 'Domain Group');
+      if (!name) return;
+      project.groups.push({ id: `grp_${Date.now()}`, name, processes: [] });
+      renderHierarchy();
+    };
+    document.getElementById('btn-add-process').onclick = async () => {
+      const name = prompt('New Process name:', 'New_Process');
+      if (!name) return;
+      const id = `Process_${Date.now()}`;
+      const xml = SAMPLE_SUB_XML.replace(/Process_Escalation/g, id).replace(/Tier2_Escalation/g, name);
+      project.groups[0].processes.push({ id, name, xml });
+      await saveActiveProcessXml();
+      activeProcessId = id;
+      await loadActiveProcess();
+    };
+
+    // Tabs
+    function showXmlTab(show) {
+      document.getElementById('tab-canvas').classList.toggle('active', !show);
+      document.getElementById('tab-xml').classList.toggle('active', show);
+      document.getElementById('canvas').style.display = show ? 'none' : 'block';
+      document.getElementById('xml-view').classList.toggle('active', show);
+    }
+    document.getElementById('tab-canvas').onclick = () => showXmlTab(false);
+    document.getElementById('tab-xml').onclick = async () => {
+      await saveActiveProcessXml();
+      document.getElementById('xml-editor').value = getActiveProcess()?.xml || '';
+      showXmlTab(true);
+    };
+    document.getElementById('btn-toggle-xml').onclick = () => {
+      const isXml = document.getElementById('xml-view').classList.contains('active');
+      showXmlTab(!isXml);
+    };
+    document.getElementById('btn-apply-xml').onclick = async () => {
+      const proc = getActiveProcess();
+      if (!proc) return;
+      proc.xml = document.getElementById('xml-editor').value;
+      await loadActiveProcess();
+      showXmlTab(false);
+      toast('XML applied to canvas');
+    };
+
+    // Selection & CallActivity calledElement/calledProcessId binding
+    modeler.on('selection.changed', e => {
+      selectedElement = e.newSelection[0] || null;
+      const summary = document.getElementById('selected-summary');
+      const editor = document.getElementById('call-activity-editor');
+      const select = document.getElementById('called-element-select');
+      if (!selectedElement) {
+        summary.textContent = 'Select a BPMN element on the canvas to inspect or edit calledElement / calledProcessId.';
+        editor.style.display = 'none';
+        return;
+      }
+      const bo = selectedElement.businessObject;
+      summary.innerHTML = `<strong>${bo.name || bo.id}</strong> (<code>${bo.$type}</code>)`;
+      if (bo.$type === 'bpmn:CallActivity') {
+        editor.style.display = 'block';
+        select.innerHTML = '<option value="">— None —</option>';
+        project.groups.forEach(g => g.processes.forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p.id;
+          opt.textContent = `${p.name} (${p.id})`;
+          select.appendChild(opt);
+        }));
+        select.value = bo.calledElement || bo.$attrs?.calledProcessId || '';
+      } else {
+        editor.style.display = 'none';
+      }
+    });
+
+    document.getElementById('called-element-select').addEventListener('change', async e => {
+      if (!selectedElement || selectedElement.businessObject.$type !== 'bpmn:CallActivity') return;
+      const val = e.target.value;
+      modeler.get('modeling').updateProperties(selectedElement, {
+        calledElement: val || undefined
+      });
+      await saveActiveProcessXml();
+      refreshTurtlePreview();
+      toast('Updated calledElement & epos:calledProcessId');
+    });
+
+    modeler.on('commandStack.changed', async () => {
+      await saveActiveProcessXml();
+      refreshTurtlePreview();
+    });
+
+    document.getElementById('umbrella-name').addEventListener('input', refreshTurtlePreview);
+    document.getElementById('base-iri').addEventListener('input', refreshTurtlePreview);
+
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveProjectSnapshot();
+      }
+    });
+
+    loadActiveProcess();
+  </script>
+</body>
+</html>

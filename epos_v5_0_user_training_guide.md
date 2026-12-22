@@ -7,8 +7,6 @@
 
 ## Module 1: Workbench Orientation
 
-![epos-v5.0-screen1]()
-
 EPOS `v5.0` organizes the screen into three dockable/resizable zones:
 
 1. **Left Sidebar (Governance & Model Trees):**
@@ -60,3 +58,7 @@ EPOS `v5.0` organizes the screen into three dockable/resizable zones:
 - **IRI Trailing Delimiter:** Ensure Base Ontology IRIs end with `#` or `/`; `updateProjectMeta()` normalizes missing delimiters automatically.
 - **Unlinked Group Deletion:** Delete or reassign child processes before removing a `ProcessGroup`.
 - **Known Scope Boundary:** Full `.proj.json` file loading and expanded keyboard shortcut customization are deferred to post-`v5.0` releases.
+
+---
+
+Last updated at 2026-12-21

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Enterprise Process Ontology Studio (by Yasen) - v5.0</title>
+  <title>Enterprise Process Ontology Studio (by Yasen) - v5.1.1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -110,11 +110,11 @@
     }
     .studio-h-splitter::after {
       content: '';
-      position: absolute;
       left: 0;
       right: 0;
       top: -3px;
       bottom: -3px;
+      position: absolute;
     }
     .studio-h-splitter:hover, .studio-h-splitter.dragging { background-color: #0284c7; }
     body.resizing-h-splitters { cursor: row-resize !important; user-select: none !important; }
@@ -131,17 +131,18 @@
 </head>
 <body class="h-screen w-screen overflow-hidden flex flex-col bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 select-none">
 
-  <!-- TOP HEADER (v5.0 Release) -->
+  <!-- TOP HEADER (v5.1.1 Fixed Release) -->
   <header class="h-12 shrink-0 px-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-2 z-40">
     <div class="flex items-center gap-2 min-w-0">
       <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-sky-600 text-white text-xs font-bold">E</span>
       <span class="font-semibold text-sm whitespace-nowrap">Enterprise Process Ontology Studio <span class="text-xs font-normal text-slate-500 dark:text-slate-400">(by Yasen)</span></span>
-      <span class="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30">v5.0</span>
+      <span class="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30">v5.1.1</span>
       <nav class="hidden md:flex items-center gap-0.5 ml-2 text-xs font-medium">
         <div class="studio-dropdown" data-menu="file">
           <button type="button" onclick="toggleMenu('file')" class="px-2.5 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">File ▾</button>
           <div class="studio-dropdown-menu bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
             <button type="button" onclick="closeAllMenus(); createNewProject();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">New Project</button>
+            <button type="button" onclick="closeAllMenus(); openProjectJson();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Open Project...</button>
             <button type="button" onclick="closeAllMenus(); loadSampleProject();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Load Sample (Call Center)</button>
             <button type="button" onclick="closeAllMenus(); saveProjectJson();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Save Project (Ctrl+S)</button>
             <button type="button" onclick="closeAllMenus(); exportBpmnXml();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Export BPMN XML</button>
@@ -182,6 +183,7 @@
         </div>
       </nav>
     </div>
+    <input type="file" id="open-project-file-input" accept=".json,.proj.json" class="hidden" onchange="handleOpenProjectFile(event)" />
     <div class="flex items-center gap-1.5 shrink-0">
       <div class="flex items-center rounded-md border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 p-0.5 text-xs font-medium">
         <button id="mode-diagram" type="button" onclick="setViewMode('diagram')" class="px-2.5 py-1 rounded bg-white dark:bg-slate-700 shadow-2xs cursor-pointer">Diagram</button>
@@ -197,7 +199,7 @@
   <div class="flex-1 min-h-0 flex overflow-hidden">
     <!-- LEFT SIDEBAR -->
     <aside id="left-sidebar" style="width: 300px; min-width: 210px; max-width: 560px;" class="shrink-0 bg-white dark:bg-slate-900 flex flex-col min-h-0 overflow-hidden">
-      <!-- 1. Project Umbrella (EPOS-5.0-001) -->
+      <!-- 1. Project Umbrella -->
       <section id="left-sec-umbrella" class="p-3 shrink-0 overflow-y-auto">
         <div class="flex items-center justify-between mb-1.5">
           <span class="text-[10px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Project Umbrella (epos:ProjectUmbrella)</span>
@@ -212,7 +214,7 @@
 
       <div id="left-h-splitter-1" class="studio-h-splitter border-y border-slate-200/80 dark:border-slate-800/80 bg-slate-100 dark:bg-slate-900/70" title="Drag to resize height"></div>
 
-      <!-- 2. Process Hierarchy + Process Groups (EPOS-5.0-002) -->
+      <!-- 2. Process Hierarchy + Process Groups -->
       <section id="left-sec-hierarchy" style="height: 220px;" class="p-3 shrink-0 overflow-y-auto">
         <div class="flex items-center justify-between mb-2 gap-1">
           <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Process Hierarchy</span>
@@ -222,7 +224,7 @@
           </div>
         </div>
         <div id="process-hierarchy-list" class="space-y-1.5"></div>
-        <p class="mt-1.5 text-[10px] text-slate-400">Drag any process onto the canvas to create a new <span class="font-mono">CallActivity</span>.</p>
+        <p class="mt-1.5 text-[10px] text-slate-400">Drag any process onto the canvas to create a <span class="font-mono">CallActivity</span> with native <span class="font-mono">calledElement</span>.</p>
       </section>
 
       <div id="left-h-splitter-2" class="studio-h-splitter border-y border-slate-200/80 dark:border-slate-800/80 bg-slate-100 dark:bg-slate-900/70" title="Drag to resize height"></div>
@@ -291,7 +293,7 @@
       <div id="ontology-wrap" class="hidden flex-1 min-h-0 flex flex-col bg-slate-50 dark:bg-slate-950">
         <div class="min-h-10 shrink-0 px-3 py-1.5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">OWL 2 / RDF (v5.0)</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">OWL 2 / RDF (v5.1.1)</span>
             <div class="flex items-center rounded-md bg-slate-200/80 dark:bg-slate-800 p-0.5 text-[11px] font-medium">
               <button id="ont-sub-split" type="button" onclick="setOntSubView('split')" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700 shadow-2xs cursor-pointer">Graph + Code</button>
               <button id="ont-sub-graph" type="button" onclick="setOntSubView('graph')" class="px-2 py-0.5 rounded cursor-pointer">Graph Only</button>
@@ -329,12 +331,12 @@
               </g>
             </svg>
             <div class="absolute bottom-3 left-3 p-2.5 rounded-lg bg-white/95 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 backdrop-blur-xs text-[10px] space-y-1 shadow-md pointer-events-none">
-              <div class="font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider mb-1">EPOS v5.0 Graph Legend</div>
+              <div class="font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider mb-1">EPOS v5.1 Graph Legend</div>
               <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block"></span><span>epos:ProjectUmbrella</span></div>
               <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-purple-600 inline-block"></span><span>epos:ProcessGroup</span></div>
               <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></span><span>epos:BpmnProcess</span></div>
               <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span><span>epos:EmbeddedSubProcess</span></div>
-              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span><span>epos:CallActivity (calledElementRef)</span></div>
+              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span><span>epos:CallActivity (calledElement)</span></div>
               <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span><span>Activity / Event / Gateway (L3)</span></div>
             </div>
             <div id="kg-tooltip" class="hidden absolute z-30 pointer-events-none px-2.5 py-1.5 rounded-md bg-slate-900/95 text-slate-100 border border-slate-700 text-[11px] shadow-xl max-w-sm"></div>
@@ -353,7 +355,7 @@
             </div>
             <div id="turtle-section" class="flex-1 min-h-0 flex flex-col">
               <div class="px-3 py-1 bg-slate-950/70 border-b border-slate-800 flex justify-between text-[11px] text-slate-400">
-                <span>Turtle (OWL 2 / EPOS v5.0)</span>
+                <span>Turtle (OWL 2 / EPOS v5.1)</span>
                 <button type="button" onclick="copyText(document.getElementById('live-turtle-code').value, 'Turtle copied')" class="text-sky-400 cursor-pointer">Copy</button>
               </div>
               <textarea id="live-turtle-code" readonly class="flex-1 w-full p-3 bg-slate-950 text-sky-300 font-mono text-[11.5px] resize-none focus:outline-none"></textarea>
@@ -383,16 +385,18 @@
         <p class="text-slate-400 text-center py-8">Select an element on the canvas or graph.</p>
       </div>
       <div id="right-h-splitter" class="studio-h-splitter border-y border-slate-200/80 dark:border-slate-800/80 bg-slate-100 dark:bg-slate-900/70" title="Drag to resize height"></div>
-      <!-- EPOS v5.0 OWL Classes (L1/L2/L3 Registry) -->
+      <!-- EPOS v5.1 OWL Classes (L1/L2/L3 Registry) -->
       <section id="right-sec-classes" style="height: 220px;" class="shrink-0 overflow-y-auto p-3 bg-slate-50/70 dark:bg-slate-950/50">
         <div class="flex items-center justify-between mb-1.5">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">EPOS v5.0 OWL Classes</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">EPOS v5.1 OWL Classes</span>
           <button type="button" onclick="addDomainClass()" class="text-[11px] text-sky-600 dark:text-sky-400 hover:underline font-medium cursor-pointer">+ Class</button>
         </div>
         <div id="domain-classes-list" class="flex flex-wrap gap-1"></div>
       </section>
     </aside>
   </div>
+
+  
 
   <!-- EXPORT MODAL -->
   <div id="rdf-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 flex items-center justify-center p-4">
@@ -411,7 +415,7 @@
   <div id="studio-toast" class="fixed bottom-5 right-5 z-[100000] hidden px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-medium shadow-xl border border-slate-700"></div>
 
   <script>
-    const STUDIO_VERSION = '5.0';
+    const STUDIO_VERSION = '5.1.1';
     const EPOS_NS = 'https://w3id.org/epos/ontology/v5#';
     const BPMN202_NS = 'https://w3id.org/epos/bpmn202#';
 
@@ -746,6 +750,32 @@
     function getActiveProcess() { return state.processes.find(p => p.id === state.activeProcessId) || state.processes[0]; }
     function getGroupById(id) { return state.processGroups.find(g => g.id === id) || state.processGroups[0]; }
     function getClassMeta(classId) { return EPOS_V5_CLASSES.find(c => c.id === classId) || { id: classId, l1: 'BPMN_2.0.2', l2: 'Custom', l3: classId, scope: 'EPOS_Tool' }; }
+
+    // v5.1 (Issue #8): Canonical native BPMN 2.0.2 calledElement resolver with legacy calledProcessId fallback
+    function getCalledProcessRef(el) {
+      const boRef = el?.businessObject?.calledElement;
+      if (boRef) return String(boRef).trim();
+      const mapped = state.mappings?.[el?.id]?.calledProcessId;
+      return mapped ? String(mapped).trim() : '';
+    }
+
+    // v5.1 (Issue #8): Update native BPMN 2.0.2 calledElement attribute and mirror to legacy mapping for compatibility
+    function setCallActivityTarget(elementId, targetProcessId) {
+      const reg = modeler?.get('elementRegistry');
+      const modeling = modeler?.get('modeling');
+      const shape = reg?.get(elementId);
+      if (!shape || !modeling) return;
+      const cleanRef = String(targetProcessId || '').trim();
+      modeling.updateProperties(shape, { calledElement: cleanRef || undefined });
+      state.mappings[elementId] = {
+        ...(state.mappings[elementId] || { owlClass: 'CallActivity' }),
+        calledProcessId: cleanRef || undefined
+      };
+      renderProcessHierarchy();
+      renderInspector();
+      refreshOntologyOutputs();
+      showToast(cleanRef ? `Set calledElement → ${cleanRef}` : 'Cleared calledElement');
+    }
 
     function updateProjectMeta() {
       const n = document.getElementById('project-name-input').value.trim() || 'EnterpriseProject';
@@ -1097,10 +1127,13 @@
         const payload = JSON.parse(raw);
         if (payload.kind === 'process-call-activity') {
           const sh = modeler.get('modeling').createShape({ type: 'bpmn:CallActivity' }, { x: 420, y: 220 }, modeler.get('canvas').getRootElement());
-          modeler.get('modeling').updateProperties(sh, { name: `Call: ${payload.name}` });
+          modeler.get('modeling').updateProperties(sh, {
+            name: `Call: ${payload.name}`,
+            calledElement: payload.processId
+          });
           state.mappings[sh.id] = { owlClass: 'CallActivity', calledProcessId: payload.processId };
           modeler.get('selection').select(sh);
-          showToast(`Created CallActivity → ${payload.name}`);
+          showToast(`Created CallActivity (calledElement="${payload.processId}")`);
         } else if (payload.type) appendBpmnElement(payload.type, null);
       } catch (_) {}
     }
@@ -1158,7 +1191,8 @@
     function renderProcessHierarchy() {
       const container = document.getElementById('process-hierarchy-list');
       if (!container) return;
-      const linkedTargetId = state.selectedElementId ? (state.mappings[state.selectedElementId]?.calledProcessId || null) : null;
+      const selectedEl = state.selectedElementId ? modeler?.get('elementRegistry')?.get(state.selectedElementId) : null;
+      const linkedTargetId = selectedEl ? getCalledProcessRef(selectedEl) : null;
       const selHier = state.selectedHierarchyItem;
       container.innerHTML = state.processGroups.map(grp => {
         const procs = state.processes.filter(p => p.groupId === grp.id);
@@ -1252,7 +1286,7 @@
       treeEl.innerHTML = Object.entries(groups).map(([name, items]) => `
         <div class="rounded-md border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-1.5">
           <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-300 px-1 pb-1"><span>${icons[name]} ${name}</span><span class="font-mono text-[10px] text-slate-400">${items.length}</span></div>
-          ${items.map(item => `<button type="button" draggable="true" ondragstart="event.dataTransfer.setData('text/plain', JSON.stringify({type:'${item.type}', name:'${escapeHtml(item.businessObject?.name||item.id)}'}))" onclick="modeler.get('selection').select(modeler.get('elementRegistry').get('${escapeHtml(item.id)}'))" class="w-full text-left px-1.5 py-0.5 rounded text-[11px] truncate flex items-center justify-between cursor-pointer ${item.id === state.selectedElementId ? 'bg-sky-500/20 text-sky-700 dark:text-sky-300 font-medium' : 'hover:bg-slate-200/60 dark:hover:bg-slate-800'}"><span class="truncate">${escapeHtml(item.businessObject?.name || item.id)}</span><span class="text-[9px] px-1 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ml-1 shrink-0">v5.0</span></button>`).join('')}
+          ${items.map(item => `<button type="button" draggable="true" ondragstart="event.dataTransfer.setData('text/plain', JSON.stringify({type:'${item.type}', name:'${escapeHtml(item.businessObject?.name||item.id)}'}))" onclick="modeler.get('selection').select(modeler.get('elementRegistry').get('${escapeHtml(item.id)}'))" class="w-full text-left px-1.5 py-0.5 rounded text-[11px] truncate flex items-center justify-between cursor-pointer ${item.id === state.selectedElementId ? 'bg-sky-500/20 text-sky-700 dark:text-sky-300 font-medium' : 'hover:bg-slate-200/60 dark:hover:bg-slate-800'}"><span class="truncate">${escapeHtml(item.businessObject?.name || item.id)}</span><span class="text-[9px] px-1 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ml-1 shrink-0">v5.1</span></button>`).join('')}
         </div>`).join('');
     }
 
@@ -1280,7 +1314,7 @@
       if (state.activeProcessId === procId) loadProcessIntoModeler(state.processes[0]); else { renderProcessHierarchy(); renderInspector(); }
     }
     function renameProcess(id) { const p = state.processes.find(x => x.id === id); if (!p) return; const name = prompt('Rename Process:', p.name); if (name && name.trim()) { p.name = name.trim(); if (p.id === state.activeProcessId) document.getElementById('active-process-title').textContent = p.name; renderLeftSidebar(); } }
-    function addDomainClass() { const name = prompt('New EPOS v5.0 OWL Class name:', `CustomBpmnClass${state.domainClasses.length + 1}`); if (name && name.trim()) { state.domainClasses.push(sanitizeLocalName(name.trim())); renderDomainClasses(); if (state.viewMode === 'ontology') refreshOntologyOutputs(); } }
+    function addDomainClass() { const name = prompt('New EPOS v5.1 OWL Class name:', `CustomBpmnClass${state.domainClasses.length + 1}`); if (name && name.trim()) { state.domainClasses.push(sanitizeLocalName(name.trim())); renderDomainClasses(); if (state.viewMode === 'ontology') refreshOntologyOutputs(); } }
 
     function inferDefaultMapping(el) {
       const t = el?.type || '';
@@ -1293,66 +1327,66 @@
       if (t === 'bpmn:EventBasedGateway') return { owlClass: 'EventBasedGateway', mappingStatus: 'Normative_Sample' };
       if (t === 'bpmn:ComplexGateway') return { owlClass: 'ComplexGateway', mappingStatus: 'Normative_Sample' };
       if (t === 'bpmn:StartEvent') {
-        if (hasDef('MessageEventDefinition')) return { owlClass: 'MessageStartEvent', mappingStatus: 'Completed_v5.0' };
-        if (hasDef('TimerEventDefinition')) return { owlClass: 'TimerStartEvent', mappingStatus: 'Completed_v5.0' };
-        if (hasDef('ConditionalEventDefinition')) return { owlClass: 'ConditionalStartEvent', mappingStatus: 'Completed_v5.0' };
-        if (hasDef('SignalEventDefinition')) return { owlClass: 'SignalStartEvent', mappingStatus: 'Completed_v5.0' };
-        return { owlClass: 'NoneStartEvent', mappingStatus: 'Completed_v5.0' };
+        if (hasDef('MessageEventDefinition')) return { owlClass: 'MessageStartEvent', mappingStatus: 'Completed_v5.1' };
+        if (hasDef('TimerEventDefinition')) return { owlClass: 'TimerStartEvent', mappingStatus: 'Completed_v5.1' };
+        if (hasDef('ConditionalEventDefinition')) return { owlClass: 'ConditionalStartEvent', mappingStatus: 'Completed_v5.1' };
+        if (hasDef('SignalEventDefinition')) return { owlClass: 'SignalStartEvent', mappingStatus: 'Completed_v5.1' };
+        return { owlClass: 'NoneStartEvent', mappingStatus: 'Completed_v5.1' };
       }
       if (t === 'bpmn:IntermediateCatchEvent') {
-        if (hasDef('MessageEventDefinition')) return { owlClass: 'MessageCatchEvent', mappingStatus: 'Completed_v5.0' };
-        if (hasDef('TimerEventDefinition')) return { owlClass: 'TimerCatchEvent', mappingStatus: 'Completed_v5.0' };
-        if (hasDef('ConditionalEventDefinition')) return { owlClass: 'ConditionalCatchEvent', mappingStatus: 'Completed_v5.0' };
-        if (hasDef('LinkEventDefinition')) return { owlClass: 'LinkCatchEvent', mappingStatus: 'Completed_v5.0' };
-        if (hasDef('SignalEventDefinition')) return { owlClass: 'SignalCatchEvent', mappingStatus: 'Completed_v5.0' };
-        return { owlClass: 'MessageCatchEvent', mappingStatus: 'Completed_v5.0' };
+        if (hasDef('MessageEventDefinition')) return { owlClass: 'MessageCatchEvent', mappingStatus: 'Completed_v5.1' };
+        if (hasDef('TimerEventDefinition')) return { owlClass: 'TimerCatchEvent', mappingStatus: 'Completed_v5.1' };
+        if (hasDef('ConditionalEventDefinition')) return { owlClass: 'ConditionalCatchEvent', mappingStatus: 'Completed_v5.1' };
+        if (hasDef('LinkEventDefinition')) return { owlClass: 'LinkCatchEvent', mappingStatus: 'Completed_v5.1' };
+        if (hasDef('SignalEventDefinition')) return { owlClass: 'SignalCatchEvent', mappingStatus: 'Completed_v5.1' };
+        return { owlClass: 'MessageCatchEvent', mappingStatus: 'Completed_v5.1' };
       }
       if (t === 'bpmn:IntermediateThrowEvent') {
-        if (hasDef('MessageEventDefinition')) return { owlClass: 'MessageThrowEvent', mappingStatus: 'Completed_v5.0' };
-        if (hasDef('EscalationEventDefinition')) return { owlClass: 'EscalationThrowEvent', mappingStatus: 'Completed_v5.0' };
-        if (hasDef('LinkEventDefinition')) return { owlClass: 'LinkThrowEvent', mappingStatus: 'Completed_v5.0' };
-        if (hasDef('CompensateEventDefinition')) return { owlClass: 'CompensationThrowEvent', mappingStatus: 'Completed_v5.0' };
-        if (hasDef('SignalEventDefinition')) return { owlClass: 'SignalThrowEvent', mappingStatus: 'Completed_v5.0' };
-        return { owlClass: 'NoneThrowEvent', mappingStatus: 'Completed_v5.0' };
+        if (hasDef('MessageEventDefinition')) return { owlClass: 'MessageThrowEvent', mappingStatus: 'Completed_v5.1' };
+        if (hasDef('EscalationEventDefinition')) return { owlClass: 'EscalationThrowEvent', mappingStatus: 'Completed_v5.1' };
+        if (hasDef('LinkEventDefinition')) return { owlClass: 'LinkThrowEvent', mappingStatus: 'Completed_v5.1' };
+        if (hasDef('CompensateEventDefinition')) return { owlClass: 'CompensationThrowEvent', mappingStatus: 'Completed_v5.1' };
+        if (hasDef('SignalEventDefinition')) return { owlClass: 'SignalThrowEvent', mappingStatus: 'Completed_v5.1' };
+        return { owlClass: 'NoneThrowEvent', mappingStatus: 'Completed_v5.1' };
       }
       if (t === 'bpmn:BoundaryEvent') {
-        if (hasDef('ErrorEventDefinition')) return { owlClass: 'ErrorBoundaryEvent', mappingStatus: 'Completed_v5.0' };
-        if (hasDef('EscalationEventDefinition')) return { owlClass: 'EscalationBoundaryEvent', mappingStatus: 'Completed_v5.0' };
-        if (hasDef('CancelEventDefinition')) return { owlClass: 'CancelBoundaryEvent', mappingStatus: 'Completed_v5.0' };
-        if (hasDef('CompensateEventDefinition')) return { owlClass: 'CompensationBoundaryEvent', mappingStatus: 'Completed_v5.0' };
-        if (hasDef('SignalEventDefinition')) return { owlClass: 'SignalBoundaryEvent', mappingStatus: 'Completed_v5.0' };
-        return bo.cancelActivity === false ? { owlClass: 'NonInterruptingTimerBoundaryEvent', mappingStatus: 'Completed_v5.0' } : { owlClass: 'InterruptingTimerBoundaryEvent', mappingStatus: 'Completed_v5.0' };
+        if (hasDef('ErrorEventDefinition')) return { owlClass: 'ErrorBoundaryEvent', mappingStatus: 'Completed_v5.1' };
+        if (hasDef('EscalationEventDefinition')) return { owlClass: 'EscalationBoundaryEvent', mappingStatus: 'Completed_v5.1' };
+        if (hasDef('CancelEventDefinition')) return { owlClass: 'CancelBoundaryEvent', mappingStatus: 'Completed_v5.1' };
+        if (hasDef('CompensateEventDefinition')) return { owlClass: 'CompensationBoundaryEvent', mappingStatus: 'Completed_v5.1' };
+        if (hasDef('SignalEventDefinition')) return { owlClass: 'SignalBoundaryEvent', mappingStatus: 'Completed_v5.1' };
+        return bo.cancelActivity === false ? { owlClass: 'NonInterruptingTimerBoundaryEvent', mappingStatus: 'Completed_v5.1' } : { owlClass: 'InterruptingTimerBoundaryEvent', mappingStatus: 'Completed_v5.1' };
       }
       if (t === 'bpmn:EndEvent') {
-        if (hasDef('MessageEventDefinition')) return { owlClass: 'MessageEndEvent', mappingStatus: 'Completed_v5.0' };
-        if (hasDef('EscalationEventDefinition')) return { owlClass: 'EscalationEndEvent', mappingStatus: 'Completed_v5.0' };
-        if (hasDef('ErrorEventDefinition')) return { owlClass: 'ErrorEndEvent', mappingStatus: 'Completed_v5.0' };
-        if (hasDef('CancelEventDefinition')) return { owlClass: 'CancelEndEvent', mappingStatus: 'Completed_v5.0' };
-        if (hasDef('CompensateEventDefinition')) return { owlClass: 'CompensationEndEvent', mappingStatus: 'Completed_v5.0' };
-        if (hasDef('SignalEventDefinition')) return { owlClass: 'SignalEndEvent', mappingStatus: 'Completed_v5.0' };
-        if (hasDef('TerminateEventDefinition')) return { owlClass: 'TerminateEndEvent', mappingStatus: 'Completed_v5.0' };
-        return { owlClass: 'NoneEndEvent', mappingStatus: 'Completed_v5.0' };
+        if (hasDef('MessageEventDefinition')) return { owlClass: 'MessageEndEvent', mappingStatus: 'Completed_v5.1' };
+        if (hasDef('EscalationEventDefinition')) return { owlClass: 'EscalationEndEvent', mappingStatus: 'Completed_v5.1' };
+        if (hasDef('ErrorEventDefinition')) return { owlClass: 'ErrorEndEvent', mappingStatus: 'Completed_v5.1' };
+        if (hasDef('CancelEventDefinition')) return { owlClass: 'CancelEndEvent', mappingStatus: 'Completed_v5.1' };
+        if (hasDef('CompensateEventDefinition')) return { owlClass: 'CompensationEndEvent', mappingStatus: 'Completed_v5.1' };
+        if (hasDef('SignalEventDefinition')) return { owlClass: 'SignalEndEvent', mappingStatus: 'Completed_v5.1' };
+        if (hasDef('TerminateEventDefinition')) return { owlClass: 'TerminateEndEvent', mappingStatus: 'Completed_v5.1' };
+        return { owlClass: 'NoneEndEvent', mappingStatus: 'Completed_v5.1' };
       }
-      if (t === 'bpmn:UserTask') return { owlClass: 'UserTask', mappingStatus: 'Completed_v5.0' };
-      if (t === 'bpmn:ServiceTask') return { owlClass: 'ServiceTask', mappingStatus: 'Completed_v5.0' };
-      if (t === 'bpmn:ScriptTask') return { owlClass: 'ScriptTask', mappingStatus: 'Completed_v5.0' };
-      if (t === 'bpmn:BusinessRuleTask') return { owlClass: 'BusinessRuleTask', mappingStatus: 'Completed_v5.0' };
-      if (t === 'bpmn:ManualTask') return { owlClass: 'ManualTask', mappingStatus: 'Completed_v5.0' };
-      if (t === 'bpmn:SendTask') return { owlClass: 'SendTask', mappingStatus: 'Completed_v5.0' };
-      if (t === 'bpmn:ReceiveTask') return { owlClass: 'ReceiveTask', mappingStatus: 'Completed_v5.0' };
-      if (t === 'bpmn:Task') return { owlClass: 'AbstractTask', mappingStatus: 'Completed_v5.0' };
+      if (t === 'bpmn:UserTask') return { owlClass: 'UserTask', mappingStatus: 'Completed_v5.1' };
+      if (t === 'bpmn:ServiceTask') return { owlClass: 'ServiceTask', mappingStatus: 'Completed_v5.1' };
+      if (t === 'bpmn:ScriptTask') return { owlClass: 'ScriptTask', mappingStatus: 'Completed_v5.1' };
+      if (t === 'bpmn:BusinessRuleTask') return { owlClass: 'BusinessRuleTask', mappingStatus: 'Completed_v5.1' };
+      if (t === 'bpmn:ManualTask') return { owlClass: 'ManualTask', mappingStatus: 'Completed_v5.1' };
+      if (t === 'bpmn:SendTask') return { owlClass: 'SendTask', mappingStatus: 'Completed_v5.1' };
+      if (t === 'bpmn:ReceiveTask') return { owlClass: 'ReceiveTask', mappingStatus: 'Completed_v5.1' };
+      if (t === 'bpmn:Task') return { owlClass: 'AbstractTask', mappingStatus: 'Completed_v5.1' };
       if (t === 'bpmn:SubProcess') {
-        if (bo.triggeredByEvent) return { owlClass: 'EventSubProcess', mappingStatus: 'Completed_v5.0' };
-        return { owlClass: 'EmbeddedSubProcess', mappingStatus: 'Completed_v5.0' };
+        if (bo.triggeredByEvent) return { owlClass: 'EventSubProcess', mappingStatus: 'Completed_v5.1' };
+        return { owlClass: 'EmbeddedSubProcess', mappingStatus: 'Completed_v5.1' };
       }
-      if (t === 'bpmn:Transaction') return { owlClass: 'TransactionSubProcess', mappingStatus: 'Completed_v5.0' };
-      if (t === 'bpmn:CallActivity') return { owlClass: 'CallActivity', mappingStatus: 'Completed_v5.0' };
-      if (t === 'bpmn:DataObjectReference') return { owlClass: 'DataObjectReference', mappingStatus: 'Completed_v5.0' };
-      if (t === 'bpmn:DataStoreReference') return { owlClass: 'DataStoreReference', mappingStatus: 'Completed_v5.0' };
-      if (t === 'bpmn:TextAnnotation') return { owlClass: 'TextAnnotation', mappingStatus: 'Completed_v5.0' };
-      if (t === 'bpmn:Participant') return { owlClass: 'ParticipantPool', mappingStatus: 'Completed_v5.0' };
-      if (t === 'bpmn:Lane') return { owlClass: 'Lane', mappingStatus: 'Completed_v5.0' };
-      return { owlClass: 'AbstractTask', mappingStatus: 'Completed_v5.0' };
+      if (t === 'bpmn:Transaction') return { owlClass: 'TransactionSubProcess', mappingStatus: 'Completed_v5.1' };
+      if (t === 'bpmn:CallActivity') return { owlClass: 'CallActivity', mappingStatus: 'Completed_v5.1' };
+      if (t === 'bpmn:DataObjectReference') return { owlClass: 'DataObjectReference', mappingStatus: 'Completed_v5.1' };
+      if (t === 'bpmn:DataStoreReference') return { owlClass: 'DataStoreReference', mappingStatus: 'Completed_v5.1' };
+      if (t === 'bpmn:TextAnnotation') return { owlClass: 'TextAnnotation', mappingStatus: 'Completed_v5.1' };
+      if (t === 'bpmn:Participant') return { owlClass: 'ParticipantPool', mappingStatus: 'Completed_v5.1' };
+      if (t === 'bpmn:Lane') return { owlClass: 'Lane', mappingStatus: 'Completed_v5.1' };
+      return { owlClass: 'AbstractTask', mappingStatus: 'Completed_v5.1' };
     }
 
     function resolveTypedOwlClass(rawClass, fallbackClass = 'BaseElement') {
@@ -1374,7 +1408,7 @@
       const msgEdges = reg ? reg.filter(e => e.type==='bpmn:MessageFlow') : [];
 
       let ttl = `@prefix owl: <http://www.w3.org/2002/07/owl#> .\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n@prefix epos: <${baseIri}> .\n@prefix bpmn202: <${BPMN202_NS}> .\n\n`;
-      ttl += `<${baseNoHash}> a owl:Ontology ; rdfs:label "EPOS v5.0 Ontology (${escapeHtml(state.projectName)})" ; owl:versionInfo "5.0" .\n\n`;
+      ttl += `<${baseNoHash}> a owl:Ontology ; rdfs:label "EPOS v5.1 Ontology (${escapeHtml(state.projectName)})" ; owl:versionInfo "5.1" .\n\n`;
 
       const l1Set = new Set();
       const l2Map = new Map();
@@ -1406,7 +1440,7 @@
         'ResourceRole', 'Resource', 'AdHocSubProcess'
       ];
 
-      let rdfXml = `<?xml version="1.0" encoding="UTF-8"?>\n<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"\n         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"\n         xmlns:owl="http://www.w3.org/2002/07/owl#"\n         xmlns:xsd="http://www.w3.org/2001/XMLSchema#"\n         xmlns:epos="${escapeHtml(baseIri)}">\n  <owl:Ontology rdf:about="${escapeHtml(baseNoHash)}">\n    <rdfs:label>EPOS v5.0 Ontology (${escapeHtml(state.projectName)})</rdfs:label>\n    <owl:versionInfo>5.0</owl:versionInfo>\n  </owl:Ontology>\n\n`;
+      let rdfXml = `<?xml version="1.0" encoding="UTF-8"?>\n<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"\n         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"\n         xmlns:owl="http://www.w3.org/2002/07/owl#"\n         xmlns:xsd="http://www.w3.org/2001/XMLSchema#"\n         xmlns:epos="${escapeHtml(baseIri)}">\n  <owl:Ontology rdf:about="${escapeHtml(baseNoHash)}">\n    <rdfs:label>EPOS v5.1 Ontology (${escapeHtml(state.projectName)})</rdfs:label>\n    <owl:versionInfo>5.1</owl:versionInfo>\n  </owl:Ontology>\n\n`;
 
       Array.from(l1Set).forEach(l1 => {
         ttl += `epos:${l1} a owl:Class ; rdfs:subClassOf owl:Thing ; rdfs:label "${l1}" .\n`;
@@ -1457,11 +1491,11 @@
       });
       ttl += `\n`;
 
-      ttl += `epos:${projLoc} a owl:NamedIndividual, epos:${resolveTypedOwlClass('ProjectUmbrella', 'ProjectUmbrella')} ; epos:bpmnId "${projLoc}" ; epos:bpmnName "${escapeHtml(state.projectName)}" ; epos:eposVersion "5.0"`;
+      ttl += `epos:${projLoc} a owl:NamedIndividual, epos:${resolveTypedOwlClass('ProjectUmbrella', 'ProjectUmbrella')} ; epos:bpmnId "${projLoc}" ; epos:bpmnName "${escapeHtml(state.projectName)}" ; epos:eposVersion "5.1"`;
       state.processGroups.forEach(g => { ttl += ` ; epos:containsProcessGroup epos:${sanitizeLocalName(g.id)}`; });
       ttl += ` .\n`;
 
-      rdfXml += `  <owl:NamedIndividual rdf:about="${escapeHtml(baseIri)}${projLoc}"><rdf:type rdf:resource="${escapeHtml(baseIri)}ProjectUmbrella"/><epos:bpmnId>${projLoc}</epos:bpmnId><epos:bpmnName>${escapeHtml(state.projectName)}</epos:bpmnName><epos:eposVersion>5.0</epos:eposVersion>`;
+      rdfXml += `  <owl:NamedIndividual rdf:about="${escapeHtml(baseIri)}${projLoc}"><rdf:type rdf:resource="${escapeHtml(baseIri)}ProjectUmbrella"/><epos:bpmnId>${projLoc}</epos:bpmnId><epos:bpmnName>${escapeHtml(state.projectName)}</epos:bpmnName><epos:eposVersion>5.1</epos:eposVersion>`;
       state.processGroups.forEach(g => { rdfXml += `<epos:containsProcessGroup rdf:resource="${escapeHtml(baseIri)}${sanitizeLocalName(g.id)}"/>`; });
       rdfXml += `</owl:NamedIndividual>\n`;
 
@@ -1534,11 +1568,12 @@
         const loc = sanitizeLocalName(n.id);
         const clsLoc = resolveTypedOwlClass(m.owlClass, inferDefaultMapping(n).owlClass || 'BaseElement');
         const lbl = escapeHtml(n.businessObject?.name || n.id);
-        const status = escapeHtml(m.mappingStatus || 'Completed_v5.0');
+        const status = escapeHtml(m.mappingStatus || 'Completed_v5.1');
         const out = seqEdges.filter(e => e.businessObject?.sourceRef?.id === n.id && e.businessObject?.targetRef?.id);
         const assignedLanes = nodeToLaneIds.get(n.id) || [];
+        const calledRef = n.type === 'bpmn:CallActivity' ? getCalledProcessRef(n) : '';
 
-        ttl += `epos:${loc} a owl:NamedIndividual, epos:${clsLoc} ; epos:bpmnId "${escapeHtml(n.id)}" ; epos:bpmnName "${lbl}" ; epos:eposVersion "5.0" ; epos:mappingStatus "${status}" ; epos:isFlowElementOf epos:${procLoc}`;
+        ttl += `epos:${loc} a owl:NamedIndividual, epos:${clsLoc} ; epos:bpmnId "${escapeHtml(n.id)}" ; epos:bpmnName "${lbl}" ; epos:eposVersion "5.1" ; epos:mappingStatus "${status}" ; epos:isFlowElementOf epos:${procLoc}`;
         out.forEach(e => ttl += ` ; epos:hasOutgoingSequenceFlow epos:${sanitizeLocalName(e.id)}`);
         assignedLanes.forEach(lId => ttl += ` ; epos:assignedToLane epos:${sanitizeLocalName(lId)}`);
         if (n.type === 'bpmn:Lane') {
@@ -1547,11 +1582,11 @@
           if (lsId) ttl += ` ; epos:inLaneSet epos:${sanitizeLocalName(lsId)}`;
           (lBo.flowNodeRef || []).forEach(fn => { if (fn?.id) ttl += ` ; epos:flowsNodeRef epos:${sanitizeLocalName(fn.id)}`; });
         }
-        if (n.type === 'bpmn:CallActivity' && m.calledProcessId) ttl += ` ; epos:calledElementRef epos:${sanitizeLocalName(m.calledProcessId)}`;
+        if (n.type === 'bpmn:CallActivity' && calledRef) ttl += ` ; epos:calledElementRef epos:${sanitizeLocalName(calledRef)}`;
         if (n.type === 'bpmn:BoundaryEvent' && n.host?.id) ttl += ` ; epos:attachedToActivity epos:${sanitizeLocalName(n.host.id)} ; epos:isInterrupting ${n.businessObject?.cancelActivity !== false}`;
         ttl += ` .\n`;
 
-        rdfXml += `  <owl:NamedIndividual rdf:about="${escapeHtml(baseIri)}${loc}"><rdf:type rdf:resource="${escapeHtml(baseIri)}${clsLoc}"/><epos:bpmnId>${escapeHtml(n.id)}</epos:bpmnId><epos:bpmnName>${lbl}</epos:bpmnName><epos:eposVersion>5.0</epos:eposVersion><epos:mappingStatus>${status}</epos:mappingStatus><epos:isFlowElementOf rdf:resource="${escapeHtml(baseIri)}${procLoc}"/>`;
+        rdfXml += `  <owl:NamedIndividual rdf:about="${escapeHtml(baseIri)}${loc}"><rdf:type rdf:resource="${escapeHtml(baseIri)}${clsLoc}"/><epos:bpmnId>${escapeHtml(n.id)}</epos:bpmnId><epos:bpmnName>${lbl}</epos:bpmnName><epos:eposVersion>5.1</epos:eposVersion><epos:mappingStatus>${status}</epos:mappingStatus><epos:isFlowElementOf rdf:resource="${escapeHtml(baseIri)}${procLoc}"/>`;
         out.forEach(e => { rdfXml += `<epos:hasOutgoingSequenceFlow rdf:resource="${escapeHtml(baseIri)}${sanitizeLocalName(e.id)}"/>`; });
         assignedLanes.forEach(lId => { rdfXml += `<epos:assignedToLane rdf:resource="${escapeHtml(baseIri)}${sanitizeLocalName(lId)}"/>`; });
         if (n.type === 'bpmn:Lane') {
@@ -1560,7 +1595,7 @@
           if (lsId) rdfXml += `<epos:inLaneSet rdf:resource="${escapeHtml(baseIri)}${sanitizeLocalName(lsId)}"/>`;
           (lBo.flowNodeRef || []).forEach(fn => { if (fn?.id) rdfXml += `<epos:flowsNodeRef rdf:resource="${escapeHtml(baseIri)}${sanitizeLocalName(fn.id)}"/>`; });
         }
-        if (n.type === 'bpmn:CallActivity' && m.calledProcessId) rdfXml += `<epos:calledElementRef rdf:resource="${escapeHtml(baseIri)}${sanitizeLocalName(m.calledProcessId)}"/>`;
+        if (n.type === 'bpmn:CallActivity' && calledRef) rdfXml += `<epos:calledElementRef rdf:resource="${escapeHtml(baseIri)}${sanitizeLocalName(calledRef)}"/>`;
         if (n.type === 'bpmn:BoundaryEvent' && n.host?.id) rdfXml += `<epos:attachedToActivity rdf:resource="${escapeHtml(baseIri)}${sanitizeLocalName(n.host.id)}"/><epos:isInterrupting>${n.businessObject?.cancelActivity !== false}</epos:isInterrupting>`;
         rdfXml += `</owl:NamedIndividual>\n`;
       });
@@ -1647,7 +1682,8 @@
           const nodeId = `kg-el-${el.id}`;
           addNode({ id: nodeId, label: el.businessObject?.name || el.id, iri: `${base}${sanitizeLocalName(el.id)}`, kind, color, radius, bpmnId: el.id });
           edges.push({ source: activeProcNodeId, target: nodeId, label: 'epos:hasFlowElement', style: 'default' });
-          if (el.type === 'bpmn:CallActivity' && m.calledProcessId && nodesMap.has(`kg-proc-${m.calledProcessId}`)) edges.push({ source: nodeId, target: `kg-proc-${m.calledProcessId}`, label: 'epos:calledElementRef', style: 'call' });
+          const calledRef = el.type === 'bpmn:CallActivity' ? getCalledProcessRef(el) : '';
+          if (calledRef && nodesMap.has(`kg-proc-${calledRef}`)) edges.push({ source: nodeId, target: `kg-proc-${calledRef}`, label: 'epos:calledElementRef', style: 'call' });
           if (el.type === 'bpmn:SequenceFlow' && kgState.showSequenceFlows && el.businessObject?.sourceRef && el.businessObject?.targetRef) edges.push({ source: `kg-el-${el.businessObject.sourceRef.id}`, target: `kg-el-${el.businessObject.targetRef.id}`, label: 'epos:hasTargetRef', style: 'default' });
         });
       }
@@ -1747,11 +1783,34 @@
           badge.textContent = el.type.replace('bpmn:','');
           const m = state.mappings[el.id] || inferDefaultMapping(el);
           const meta = getClassMeta(m.owlClass);
+          let callActivitySection = '';
+          if (el.type === 'bpmn:CallActivity') {
+            const calledRef = getCalledProcessRef(el);
+            const activeProc = getActiveProcess();
+            const targetProc = state.processes.find(p => p.id === calledRef);
+            const isCrossGroup = Boolean(targetProc && activeProc && targetProc.groupId !== activeProc.groupId);
+            const advisoryHtml = !calledRef
+              ? `<div class="mt-1.5 px-2 py-1 rounded bg-amber-500/15 border border-amber-500/40 text-[10px] text-amber-700 dark:text-amber-300">Missing native <code>calledElement</code>. Assign a target process or consider an async <code>MessageFlow</code>.</div>`
+              : isCrossGroup
+                ? `<div class="mt-1.5 px-2 py-1 rounded bg-amber-500/10 border border-amber-500/35 text-[10px] text-amber-700 dark:text-amber-300">Shared orchestration across groups—confirm this is intentional rather than an async <code>MessageFlow</code>.</div>`
+                : `<div class="mt-1.5 px-2 py-1 rounded bg-emerald-500/10 border border-emerald-500/30 text-[10px] text-emerald-700 dark:text-emerald-300">✓ Native BPMN 2.0.2 <code>calledElement</code> linked.</div>`;
+            callActivitySection = `
+              <div class="p-2 rounded bg-amber-500/5 border border-amber-500/30 space-y-1.5">
+                <label class="block text-[10px] font-bold uppercase text-amber-600 dark:text-amber-400">Called Element (bpmn:calledElement)</label>
+                <select onchange="setCallActivityTarget('${escapeHtml(el.id)}', this.value)" class="w-full px-2 py-1 rounded border border-amber-500/40 bg-white dark:bg-slate-900 font-mono text-[11px]">
+                  <option value="">— Unlinked —</option>
+                  ${state.processes.map(p => `<option value="${escapeHtml(p.id)}" ${calledRef === p.id ? 'selected' : ''}>${escapeHtml(p.name)} (${escapeHtml(p.id)})</option>`).join('')}
+                </select>
+                ${advisoryHtml}
+              </div>
+            `;
+          }
           body.innerHTML = `
             <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">BPMN ID (dp:bpmnId)</label><input readonly value="${escapeHtml(el.id)}" class="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-[11px]"/></div>
             <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">BPMN Type</label><input readonly value="${escapeHtml(el.type)}" class="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-[11px]"/></div>
             <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Name (dp:bpmnName)</label><input value="${escapeHtml(el.businessObject?.name||'')}" onchange="modeler.get('modeling').updateLabel(modeler.get('elementRegistry').get('${escapeHtml(el.id)}'),this.value)" class="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-transparent"/></div>
-            <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">EPOS v5.0 OWL Class (L3)</label><select onchange="state.mappings['${escapeHtml(el.id)}']={...(state.mappings['${escapeHtml(el.id)}']||{}),owlClass:this.value};refreshOntologyOutputs();renderInspector();" class="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-[11px]">${state.domainClasses.map(c=>`<option value="${c}" ${m.owlClass===c?'selected':''}>epos:${c}</option>`).join('')}</select></div>
+            ${callActivitySection}
+            <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">EPOS v5.1 OWL Class (L3)</label><select onchange="state.mappings['${escapeHtml(el.id)}']={...(state.mappings['${escapeHtml(el.id)}']||{}),owlClass:this.value};refreshOntologyOutputs();renderInspector();" class="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-[11px]">${state.domainClasses.map(c=>`<option value="${c}" ${m.owlClass===c?'selected':''}>epos:${c}</option>`).join('')}</select></div>
             <div class="p-2 rounded bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 font-mono text-[10px] space-y-0.5">
               <div><span class="text-slate-400">L1:</span> ${escapeHtml(meta.l1)}</div>
               <div><span class="text-slate-400">L2:</span> ${escapeHtml(meta.l2)}</div>
@@ -1768,7 +1827,7 @@
           const count = state.processes.filter(p => p.groupId === grp.id).length;
           badge.textContent = 'ProcessGroup';
           body.innerHTML = `
-            <div class="px-2 py-1.5 rounded-md bg-purple-500/10 border border-purple-500/30 text-[11px] font-semibold text-purple-700 dark:text-purple-300">🗂 Process Group (EPOS-5.0-002)</div>
+            <div class="px-2 py-1.5 rounded-md bg-purple-500/10 border border-purple-500/30 text-[11px] font-semibold text-purple-700 dark:text-purple-300">🗂 Process Group (EPOS-5.1-002)</div>
             <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Group ID</label><input readonly value="${escapeHtml(grp.id)}" class="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-[11px]"/></div>
             <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">OWL Hierarchy</label><input readonly value="L1: Process Group / L3: epos:ProcessGroup" class="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-[10px] text-purple-600 dark:text-purple-400"/></div>
             <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Group Name (epos:bpmnName)</label><input value="${escapeHtml(grp.name)}" onchange="updateGroupSemantics('${escapeHtml(grp.id)}','name',this.value)" class="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"/></div>
@@ -1784,7 +1843,7 @@
         if (proc) {
           badge.textContent = 'BpmnProcess';
           body.innerHTML = `
-            <div class="px-2 py-1.5 rounded-md bg-sky-500/10 border border-sky-500/30 text-[11px] font-semibold text-sky-700 dark:text-sky-300">📄 Process (EPOS-5.0-003)</div>
+            <div class="px-2 py-1.5 rounded-md bg-sky-500/10 border border-sky-500/30 text-[11px] font-semibold text-sky-700 dark:text-sky-300">📄 Process (EPOS-5.1-003)</div>
             <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Process ID (DP-001)</label><input readonly value="${escapeHtml(proc.id)}" class="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-[11px]"/></div>
             <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">OWL Class</label><input readonly value="epos:BpmnProcess" class="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-[11px] text-sky-600 dark:text-sky-400"/></div>
             <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Process Name (DP-002)</label><input value="${escapeHtml(proc.name)}" onchange="updateProcessSemantics('${escapeHtml(proc.id)}','name',this.value)" class="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"/></div>
@@ -1803,10 +1862,85 @@
     function openRdfModal(fmt) { state.modalRdfFormat=fmt; const {turtle,rdfxml}=generateOntologySerializations(); document.getElementById('rdf-modal-title').textContent=fmt==='rdfxml'?'Export OWL / RDF (RDF/XML)':'Export OWL / RDF (Turtle)'; document.getElementById('rdf-modal-textarea').value=fmt==='rdfxml'?rdfxml:turtle; document.getElementById('rdf-modal').classList.remove('hidden'); }
     function closeRdfModal() { document.getElementById('rdf-modal').classList.add('hidden'); }
     function downloadTextFile(n,c,m) { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([c],{type:m})); a.download=n; a.click(); }
-    function downloadActiveRdf() { const {turtle,rdfxml}=generateOntologySerializations(); if (state.rdfTab==='rdfxml') downloadTextFile('epos-v5-ontology.rdf',rdfxml,'application/rdf+xml'); else downloadTextFile('epos-v5-ontology.ttl',turtle,'text/turtle'); }
-    function downloadModalRdf() { const v=document.getElementById('rdf-modal-textarea').value; if (state.modalRdfFormat==='rdfxml') downloadTextFile('epos-v5-ontology.rdf',v,'application/rdf+xml'); else downloadTextFile('epos-v5-ontology.ttl',v,'text/turtle'); }
-    function saveProjectJson() { downloadTextFile(`${state.projectName}.v5.proj.json`,JSON.stringify({studioVersion:STUDIO_VERSION,projectName:state.projectName,baseIri:state.baseIri,processGroups:state.processGroups,domainClasses:state.domainClasses,processes:state.processes,mappings:state.mappings},null,2),'application/json'); showToast('Saved v5.0 project'); }
-    async function exportBpmnXml() { if (!modeler) return; const {xml}=await modeler.saveXML({format:true}); downloadTextFile('process.bpmn',xml,'application/xml'); }
+    function downloadActiveRdf() { const {turtle,rdfxml}=generateOntologySerializations(); if (state.rdfTab==='rdfxml') downloadTextFile('epos-v5.1-ontology.rdf',rdfxml,'application/rdf+xml'); else downloadTextFile('epos-v5.1-ontology.ttl',turtle,'text/turtle'); }
+    function downloadModalRdf() { const v=document.getElementById('rdf-modal-textarea').value; if (state.modalRdfFormat==='rdfxml') downloadTextFile('epos-v5.1-ontology.rdf',v,'application/rdf+xml'); else downloadTextFile('epos-v5.1-ontology.ttl',v,'text/turtle'); }
+    function saveProjectJson() { downloadTextFile(`${state.projectName}.v5.1.proj.json`,JSON.stringify({studioVersion:STUDIO_VERSION,projectName:state.projectName,baseIri:state.baseIri,processGroups:state.processGroups,domainClasses:state.domainClasses,processes:state.processes,mappings:state.mappings},null,2),'application/json'); showToast('Saved v5.1 project'); }
+    function openProjectJson() {
+      const inp = document.getElementById('open-project-file-input');
+      if (!inp) return;
+      inp.value = '';
+      inp.click();
+    }
+    async function handleOpenProjectFile(ev) {
+      const file = ev?.target?.files?.[0];
+      if (!file) return;
+      try {
+        const raw = JSON.parse(await file.text());
+        if (!raw || typeof raw !== 'object') throw new Error('Invalid JSON object');
+        const hasProcs = Array.isArray(raw.processes);
+        const hasDiags = Array.isArray(raw.diagrams);
+        if (!hasProcs && !hasDiags) throw new Error('Missing processes/diagrams array');
+
+        state.projectName = raw.projectName || raw.umbrellaName || file.name.replace(/(\.v5\.1)?\.proj\.json$/i, '') || 'Imported_Project';
+        state.baseIri = raw.baseIri || EPOS_NS;
+
+        const rawGroups = Array.isArray(raw.processGroups) ? raw.processGroups
+          : Array.isArray(raw.groups) ? raw.groups
+          : Array.isArray(raw.ontologyGroups) ? raw.ontologyGroups
+          : JSON.parse(JSON.stringify(DEFAULT_PROCESS_GROUPS));
+
+        state.processGroups = rawGroups.map((g, i) => ({
+          id: g.id || `grp_${i + 1}`,
+          name: g.name || 'Core Enterprise Process',
+          iri: g.iri || state.baseIri,
+          owlClassL1: g.owlClassL1 || 'Process Group',
+          owlClassL2: g.owlClassL2 || 'DomainGroup',
+          owlClassL3: g.owlClassL3 || 'ProcessGroup',
+          doc: g.doc || ''
+        }));
+        if (!state.processGroups.length) state.processGroups = JSON.parse(JSON.stringify(DEFAULT_PROCESS_GROUPS));
+
+        const defaultGrpId = state.processGroups[0].id;
+        const items = hasProcs ? raw.processes : raw.diagrams;
+        state.processes = items.map((p, i) => {
+          const matched = state.processGroups.find(g => g.id === p.groupId) || state.processGroups.find(g => g.name === p.group) || state.processGroups[0];
+          return {
+            id: p.id || `proc_${i + 1}`,
+            name: p.name || `Process ${i + 1}`,
+            groupId: matched?.id || defaultGrpId,
+            isExecutable: Boolean(p.isExecutable),
+            processType: p.processType || 'None',
+            doc: p.doc || '',
+            xml: p.xml || BLANK_BPMN_XML
+          };
+        });
+        if (!state.processes.length) {
+          state.processes = [{ id: 'proc_root', name: 'Main Process', groupId: defaultGrpId, isExecutable: false, processType: 'None', xml: BLANK_BPMN_XML }];
+        }
+
+        if (Array.isArray(raw.domainClasses) && raw.domainClasses.length) {
+          state.domainClasses = raw.domainClasses;
+        }
+        state.mappings = (raw.mappings && typeof raw.mappings === 'object') ? raw.mappings : {};
+        state.expandedGroupIds = state.processGroups.map(g => g.id);
+        state.selectedElementId = null;
+        state.selectedElementIds = [];
+        state.selectedHierarchyItem = null;
+
+        document.getElementById('project-name-input').value = state.projectName;
+        document.getElementById('project-base-iri-input').value = state.baseIri;
+        document.getElementById('saved-filename-badge').textContent = state.projectName;
+
+        await loadProcessIntoModeler(state.processes[0]);
+        renderInspector();
+        refreshOntologyOutputs();
+        showToast(`Opened project: ${state.projectName}`);
+      } catch (err) {
+        showToast(`Open failed: ${err.message}`);
+      }
+    }
+    function triggerOpenProject() { const inp = document.getElementById('open-project-file-input'); if (!inp) return; inp.value = ''; inp.click(); }
+        async function exportBpmnXml() { if (!modeler) return; const {xml}=await modeler.saveXML({format:true}); downloadTextFile('process.bpmn',xml,'application/xml'); }
     function createNewProject() { state.processes=[{id:`proc_${Date.now()}`,name:'Main Process',groupId:state.processGroups[0]?.id||'',isExecutable:false,processType:'None',xml:BLANK_BPMN_XML}]; loadProcessIntoModeler(state.processes[0]); }
     function loadSampleProject() { state.processes=[{id:'proc_root',name:'Call Center Support',groupId:'grp_core',isExecutable:false,processType:'None',xml:SAMPLE_BPMN_XML}]; loadProcessIntoModeler(state.processes[0]); showToast('Loaded Call Center sample'); }
     function performUndo() { modeler?.get('commandStack')?.undo(); }

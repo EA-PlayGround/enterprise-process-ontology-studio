@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enterprise Process Ontology Studio (by Yasen) — v5.1.1</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --panel: #ffffff;
+      --border: #d8e0ea;
+      --text: #16202e;
+      --muted: #5b6a7e;
+      --accent: #0f62fe;
+      --accent-soft: #e8f0fe;
+      --danger: #c62828;
+      --toast-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+    header {
+      height: 48px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 12px;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
+    .logo {
+      width: 24px; height: 24px; border-radius: 6px;
+      background: var(--accent); color: #fff;
+      display: grid; place-items: center; font-weight: 700; font-size: 13px;
+    }
+    .badge {
+      font-size: 11px; background: var(--accent-soft); color: var(--accent);
+      padding: 2px 8px; border-radius: 999px; font-weight: 600;
+    }
+    .menus { display: flex; gap: 4px; position: relative; }
+    .menu-wrap { position: relative; }
+    .menu-btn {
+      background: transparent; border: 1px solid transparent; border-radius: 6px;
+      padding: 6px 10px; cursor: pointer; font-size: 13px; color: var(--text);
+    }
+    .menu-btn:hover, .menu-btn.active { background: var(--bg); border-color: var(--border); }
+    .dropdown {
+      position: absolute; top: 36px; left: 0;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+      min-width: 220px; padding: 4px; display: none; z-index: 60;
+    }
+    .dropdown.open { display: block; }
+    .dropdown button {
+      width: 100%; text-align: left; background: transparent; border: none;
+      padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 13px; color: var(--text);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .dropdown button:hover { background: var(--accent-soft); color: var(--accent); }
+    .dropdown .sep { height: 1px; background: var(--border); margin: 4px 0; }
+
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 270px 1fr 300px;
+      min-height: 0;
+    }
+    .workspace.inspector-hidden { grid-template-columns: 270px 1fr; }
+
+    /* Left Sidebar */
+    aside.left {
+      background: var(--panel); border-right: 1px solid var(--border);
+      padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+    }
+    .section-title {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+      color: var(--muted); text-transform: uppercase; margin-bottom: 4px;
+    }
+    input[type="text"], textarea, select {
+      width: 100%; padding: 6px 8px; border: 1px solid var(--border);
+      border-radius: 6px; font-size: 12.5px; background: #fff; color: var(--text);
+    }
+    .row-btns { display: flex; gap: 6px; margin-bottom: 6px; }
+    .btn {
+      border: 1px solid var(--border); background: var(--panel); border-radius: 6px;
+      padding: 5px 9px; font-size: 12px; cursor: pointer; color: var(--text); font-weight: 500;
+    }
+    .btn:hover { background: var(--bg); }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover { background: #0b50d6; }
+    .btn-danger { color: var(--danger); border-color: #f3c6c6; }
+
+    .group-card {
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px;
+      background: #fafbfd; margin-bottom: 8px;
+    }
+    .group-hdr { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 600; }
+    .proc-item {
+      margin-top: 6px; padding: 6px 8px; border-radius: 6px;
+      font-size: 12.5px; cursor: pointer; border: 1px solid transparent;
+    }
+    .proc-item.active { background: var(--accent-soft); color: var(--accent); border-color: #bfd4fe; font-weight: 600; }
+    .proc-item:hover:not(.active) { background: var(--bg); }
+
+    /* Center Canvas Area */
+    main.center {
+      display: flex; flex-direction: column; min-width: 0; position: relative;
+    }
+    .breadcrumb-bar {
+      height: 38px; background: var(--panel); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 14px; font-size: 12.5px;
+    }
+    .canvas-shell {
+      flex: 1; position: relative; overflow: hidden;
+      background: radial-gradient(#d4dce8 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+    .palette {
+      position: absolute; left: 14px; top: 14px; z-index: 10;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 6px; display: flex; flex-direction: column; gap: 4px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+    .tool-btn {
+      width: 36px; height: 36px; border: 1px solid transparent; border-radius: 7px;
+      background: transparent; cursor: pointer; display: grid; place-items: center;
+      color: var(--text); font-size: 14px;
+    }
+    .tool-btn:hover { background: var(--bg); }
+    .tool-btn.active { background: var(--accent-soft); color: var(--accent); border-color: #b7cffc; }
+    svg#bpmnCanvas { width: 100%; height: 100%; display: block; cursor: default; }
+    .node-shape { fill: #ffffff; stroke: #1e293b; stroke-width: 1.8; }
+    .node-group.selected .node-shape { stroke: var(--accent); stroke-width: 2.6; filter: drop-shadow(0 0 0 2px rgba(15,98,254,0.18)); }
+    .node-label { font-size: 12px; fill: #0f172a; pointer-events: none; text-anchor: middle; }
+    .edge-line { stroke: #334155; stroke-width: 1.8; fill: none; cursor: pointer; }
+    .edge-line.selected { stroke: var(--accent); stroke-width: 2.6; }
+
+    /* Right Inspector */
+    aside.right {
+      background: var(--panel); border-left: 1px solid var(--border);
+      padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+    }
+    .workspace.inspector-hidden aside.right { display: none; }
+    .field { margin-bottom: 8px; }
+    .field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 3px; }
+    pre.code-box {
+      background: #0f172a; color: #e2e8f0; padding: 10px; border-radius: 8px;
+      font-size: 11px; overflow: auto; max-height: 220px; margin: 0;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      display: none; align-items: center; justify-content: center; z-index: 90;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(760px, 92vw); max-height: 82vh; background: var(--panel);
+      border-radius: 12px; border: 1px solid var(--border); display: flex; flex-direction: column;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
+    .modal-hdr { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+    .modal-body { padding: 14px 16px; overflow: auto; }
+    .modal-body pre { max-height: 55vh; }
+
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: var(--toast-bg); color: #fff; padding: 10px 16px; border-radius: 8px;
+      font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 100;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">E</div>
+      <span>Enterprise Process Ontology Studio (by Yasen)</span>
+      <span class="badge">v5.1.1</span>
+    </div>
+    <div class="menus">
+      <div class="menu-wrap">
+        <button class="menu-btn" data-menu="file">File ▾</button>
+        <div class="dropdown" id="menu-file">
+          <button id="actNew">New Project</button>
+          <button id="actOpen">Open Project (.proj.json)</button>
+          <button id="actSave">Save Project (.proj.json)</button>
+          <div class="sep"></div>
+          <button id="actExportXml">Export BPMN 2.0 (.bpmn)</button>
+          <button id="actExportOwl">Export OWL/RDF (.ttl)</button>
+        </div>
+      </div>
+      <div class="menu-wrap">
+        <button class="menu-btn" data-menu="edit">Edit ▾</button>
+        <div class="dropdown" id="menu-edit">
+          <button id="actUndo">Undo</button>
+          <button id="actDeleteSelected">Delete Selected</button>
+          <button id="actClearCanvas">Clear Active Diagram</button>
+        </div>
+      </div>
+      <div class="menu-wrap">
+        <button class="menu-btn" data-menu="insert">Insert ▾</button>
+        <div class="dropdown" id="menu-insert">
+          <button id="actInsStart">Start Event</button>
+          <button id="actInsTask">User Task</button>
+          <button id="actInsGateway">Exclusive Gateway</button>
+          <button id="actInsEnd">End Event</button>
+        </div>
+      </div>
+      <div class="menu-wrap">
+        <button class="menu-btn" data-menu="view">View ▾</button>
+        <div class="dropdown" id="menu-view">
+          <button id="actToggleInspector">Toggle Semantic Inspector</button>
+          <button id="actViewXml">Inspect BPMN XML</button>
+          <button id="actViewOwl">Inspect OWL/RDF Turtle</button>
+        </div>
+      </div>
+      <input type="file" id="fileInput" accept=".json,.proj.json" style="display:none" />
+    </div>
+  </header>
+
+  <div class="workspace" id="workspace">
+    <aside class="left">
+      <div>
+        <div class="section-title">Project Umbrella</div>
+        <input type="text" id="umbrellaInput" />
+      </div>
+      <div>
+        <div class="section-title">Base Ontology IRI</div>
+        <input type="text" id="baseIriInput" />
+      </div>
+      <div>
+        <div class="section-title">Process Hierarchy</div>
+        <div class="row-btns">
+          <button class="btn" id="addGroupBtn">+ Group</button>
+          <button class="btn btn-primary" id="addProcessBtn">+ Process</button>
+        </div>
+        <div id="hierarchyList"></div>
+      </div>
+      <div>
+        <div class="section-title">Active Diagram Elements</div>
+        <div id="elementList" style="font-size:12px; color:var(--muted);"></div>
+      </div>
+    </aside>
+
+    <main class="center">
+      <div class="breadcrumb-bar">
+        <div>
+          <strong id="breadcrumb">Core Enterprise Process / Main Process</strong>
+          <span id="migrationTag" style="margin-left:8px; color:var(--accent); font-size:11.5px;"></span>
+        </div>
+        <div id="statsText" style="color:var(--muted); font-size:12px;"></div>
+      </div>
+      <div class="canvas-shell">
+        <div class="palette" id="palette">
+          <button class="tool-btn active" data-tool="select" title="Select / Move">✥</button>
+          <button class="tool-btn" data-tool="connect" title="Connect Sequence Flow">↗</button>
+          <button class="tool-btn" data-tool="startEvent" title="Start Event">○</button>
+          <button class="tool-btn" data-tool="task" title="Task">▭</button>
+          <button class="tool-btn" data-tool="gateway" title="Gateway">◇</button>
+          <button class="tool-btn" data-tool="endEvent" title="End Event">◉</button>
+        </div>
+        <svg id="bpmnCanvas" viewBox="0 0 1200 720">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+            </marker>
+          </defs>
+          <g id="edgesLayer"></g>
+          <g id="nodesLayer"></g>
+        </svg>
+      </div>
+    </main>
+
+    <aside class="right">
+      <div class="section-title">Semantic &amp; Ontology Inspector</div>
+      <div id="inspectorEmpty" style="font-size:12px; color:var(--muted);">Select a BPMN element on the canvas to edit its OWL/RDF mapping.</div>
+      <div id="inspectorForm" style="display:none;">
+        <div class="field"><label>Element ID</label><input type="text" id="propId" disabled /></div>
+        <div class="field"><label>Name / Label</label><input type="text" id="propName" /></div>
+        <div class="field"><label>Ontology Scope</label>
+          <select id="propScope">
+            <option value="process">process</option>
+            <option value="domain">domain</option>
+            <option value="governance">governance</option>
+          </select>
+        </div>
+        <div class="field"><label>Domain Class (e.g. epos:Activity)</label><input type="text" id="propDomainClass" /></div>
+        <div class="field"><label>Comment / Rationale</label><textarea id="propComment" rows="3"></textarea></div>
+      </div>
+      <div>
+        <div class="section-title">OWL/RDF Preview (Turtle)</div>
+        <pre class="code-box" id="owlPreview"></pre>
+      </div>
+    </aside>
+  </div>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <div class="modal-hdr">
+        <span id="modalTitle">Preview</span>
+        <button class="btn" id="closeModalBtn">Close</button>
+      </div>
+      <div class="modal-body">
+        <pre class="code-box" id="modalContent"></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "epos_v511_project_state";
+
+    function defaultBpmnXml(procId, name) {
+      return `<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" id="Defs_${procId}">
+  <bpmn:process id="${procId}" name="${escapeXml(name)}" isExecutable="true">
+    <bpmn:startEvent id="Start_1" name="Start" />
+  </bpmn:process>
+</bpmn:definitions>`;
+    }
+
+    function escapeXml(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function parseBpmnXmlToGraph(xml, procName) {
+      const nodes = [];
+      const edges = [];
+      if (!xml || typeof xml !== "string") {
+        return { nodes: [{ id: "Start_1", type: "startEvent", name: "Start", x: 180, y: 220 }], edges: [] };
+      }
+      try {
+        const doc = new DOMParser().parseFromString(xml, "text/xml");
+        const shapes = Array.from(doc.getElementsByTagNameNS("*", "BPMNShape"));
+        const boundsMap = new Map();
+        shapes.forEach(sh => {
+          const elRef = sh.getAttribute("bpmnElement");
+          const b = sh.getElementsByTagNameNS("*", "Bounds")[0];
+          if (elRef && b) {
+            boundsMap.set(elRef, {
+              x: parseFloat(b.getAttribute("x") || "180"),
+              y: parseFloat(b.getAttribute("y") || "220"),
+              w: parseFloat(b.getAttribute("width") || "100"),
+              h: parseFloat(b.getAttribute("height") || "80")
+            });
+          }
+        });
+
+        const processEls = Array.from(doc.getElementsByTagNameNS("*", "process"));
+        const targetProc = processEls[0] || doc.documentElement;
+        const typeMap = {
+          startEvent: "startEvent",
+          endEvent: "endEvent",
+          task: "task",
+          userTask: "task",
+          serviceTask: "task",
+          sendTask: "task",
+          receiveTask: "task",
+          businessRuleTask: "task",
+          callActivity: "task",
+          exclusiveGateway: "gateway",
+          parallelGateway: "gateway",
+          inclusiveGateway: "gateway"
+        };
+
+        let autoX = 180;
+        Array.from(targetProc.children || []).forEach(child => {
+          const local = child.localName;
+          if (typeMap[local]) {
+            const id = child.getAttribute("id") || `El_${nodes.length + 1}`;
+            const name = child.getAttribute("name") || local;
+            const b = boundsMap.get(id);
+            const x = b ? b.x + 350 : autoX;
+            const y = b ? b.y + 120 : 220;
+            autoX += 165;
+            nodes.push({ id, type: typeMap[local], name, x, y });
+          } else if (local === "sequenceFlow") {
+            const id = child.getAttribute("id") || `Flow_${edges.length + 1}`;
+            const source = child.getAttribute("sourceRef");
+            const target = child.getAttribute("targetRef");
+            if (source && target) edges.push({ id, source, target, name: child.getAttribute("name") || "" });
+          }
+        });
+      } catch (_) {}
+
+      if (nodes.length === 0) {
+        nodes.push({ id: "Start_1", type: "startEvent", name: procName || "Start", x: 180, y: 220 });
+      }
+      return { nodes, edges };
+    }
+
+    function graphToBpmnXml(proc) {
+      const nodes = proc.graph?.nodes || [];
+      const edges = proc.graph?.edges || [];
+      const lines = [
+        `<?xml version="1.0" encoding="UTF-8"?>`,
+        `<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" id="Defs_${proc.id}">`,
+        `  <bpmn:process id="${proc.id}" name="${escapeXml(proc.name)}" isExecutable="true">`
+      ];
+      nodes.forEach(n => {
+        const tag = n.type === "gateway" ? "bpmn:exclusiveGateway" : `bpmn:${n.type}`;
+        lines.push(`    <${tag} id="${n.id}" name="${escapeXml(n.name)}" />`);
+      });
+      edges.forEach(e => {
+        lines.push(`    <bpmn:sequenceFlow id="${e.id}" sourceRef="${e.source}" targetRef="${e.target}"${e.name ? ` name="${escapeXml(e.name)}"` : ""} />`);
+      });
+      lines.push(`  </bpmn:process>`, `</bpmn:definitions>`);
+      return lines.join("
+");
+    }
+
+    function createCleanCallCenterProject() {
+      const groupId = "grp-core";
+      const procId = "proc-main";
+      const name = "Main Process";
+      return {
+        version: "5.1.1",
+        schema: "epos-project",
+        projectName: "CallCenter_Support",
+        umbrellaName: "CallCenter_Support",
+        baseIri: "https://w3id.org/epos/ontology/v5#",
+        groups: [{ id: groupId, name: "Core Enterprise Process", iri: "https://w3id.org/epos/ontology/v5#Group_Core-Enterprise-Process" }],
+        processes: [
+          {
+            id: procId,
+            group: "Core Enterprise Process",
+            groupId,
+            name,
+            processIri: "https://w3id.org/epos/ontology/v5#Process_Main-Process",
+            xml: defaultBpmnXml(procId, name),
+            annotations: {
+              Start_1: { scope: "process", domainClass: "epos:StartEvent", comment: "", customProps: [] }
+            },
+            graph: {
+              nodes: [{ id: "Start_1", type: "startEvent", name: "Start", x: 220, y: 240 }],
+              edges: []
+            }
+          }
+        ],
+        domainClasses: [],
+        activeProcessId: procId,
+        migratedFrom: null
+      };
+    }
+
+    function normalizeProjectPayload(raw) {
+      if (!raw || typeof raw !== "object") {
+        throw new Error("Invalid project file: root must be a JSON object.");
+      }
+      const hasProcesses = Array.isArray(raw.processes);
+      const hasDiagrams = Array.isArray(raw.diagrams);
+      if (!hasProcesses && !hasDiagrams) {
+        throw new Error("Invalid project file: missing processes array (and no legacy diagrams array found).");
+      }
+
+      const rawGroups = Array.isArray(raw.groups)
+        ? raw.groups
+        : Array.isArray(raw.ontologyGroups)
+          ? raw.ontologyGroups
+          : [];
+
+      const groups = rawGroups.map((g, i) => ({
+        id: g.id || `grp-${i + 1}`,
+        name: g.name || "Core Enterprise Process",
+        iri: g.iri || `${raw.baseIri || "https://w3id.org/epos/ontology/v5#"}Group_${encodeURIComponent(g.name || "Group")}`
+      }));
+
+      const fallbackGroup = groups[0] || {
+        id: "grp-core",
+        name: "Core Enterprise Process",
+        iri: "https://w3id.org/epos/ontology/v5#Group_Core-Enterprise-Process"
+      };
+      if (groups.length === 0) groups.push(fallbackGroup);
+
+      const items = hasProcesses ? raw.processes : raw.diagrams;
+      const processes = items.map((item, i) => {
+        const matched = groups.find(g => g.id === item.groupId) || groups.find(g => g.name === item.group) || fallbackGroup;
+        const name = item.name || `Process_${i + 1}`;
+        const id = item.id || `proc-${i + 1}`;
+        const xml = item.xml || defaultBpmnXml(id, name);
+        return {
+          id,
+          group: matched.name,
+          groupId: matched.id,
+          name,
+          processIri: item.processIri || `${raw.baseIri || "https://w3id.org/epos/ontology/v5#"}Process_${i + 1}`,
+          xml,
+          annotations: item.annotations || {},
+          graph: item.graph || parseBpmnXmlToGraph(xml, name)
+        };
+      });
+
+      const projectName = raw.projectName || raw.umbrellaName || "Untitled_Project";
+      return {
+        version: "5.1.1",
+        schema: "epos-project",
+        projectName,
+        umbrellaName: projectName,
+        baseIri: raw.baseIri || "https://w3id.org/epos/ontology/v5#",
+        groups,
+        processes,
+        domainClasses: Array.isArray(raw.domainClasses) ? raw.domainClasses : [],
+        activeProcessId: processes[0]?.id || null,
+        migratedFrom: !hasProcesses && hasDiagrams ? (raw.version || "4.x") : null
+      };
+    }
+
+    let state = createCleanCallCenterProject();
+    let activeTool = "select";
+    let selectedNodeId = null;
+    let selectedEdgeId = null;
+    let connectSourceId = null;
+    let draggingNode = null;
+    let undoStack = [];
+
+    function snapshotUndo() {
+      undoStack.push(JSON.stringify(state));
+      if (undoStack.length > 25) undoStack.shift();
+    }
+
+    function persist() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 3800);
+    }
+
+    function getActiveProcess() {
+      return state.processes.find(p => p.id === state.activeProcessId) || state.processes[0];
+    }
+
+    function renderHierarchy() {
+      document.getElementById("umbrellaInput").value = state.umbrellaName;
+      document.getElementById("baseIriInput").value = state.baseIri;
+      const list = document.getElementById("hierarchyList");
+      list.innerHTML = "";
+      state.groups.forEach(group => {
+        const procs = state.processes.filter(p => p.groupId === group.id || p.group === group.name);
+        const card = document.createElement("div");
+        card.className = "group-card";
+        const hdr = document.createElement("div");
+        hdr.className = "group-hdr";
+        hdr.innerHTML = `<span>${group.name} (${procs.length})</span>`;
+        if (state.groups.length > 1) {
+          const del = document.createElement("button");
+          del.className = "btn btn-danger";
+          del.style.padding = "1px 6px";
+          del.textContent = "×";
+          del.onclick = () => {
+            snapshotUndo();
+            state.groups = state.groups.filter(g => g.id !== group.id);
+            state.processes = state.processes.filter(p => p.groupId !== group.id && p.group !== group.name);
+            state.activeProcessId = state.processes[0]?.id || null;
+            selectedNodeId = null;
+            persist();
+            renderAll();
+          };
+          hdr.appendChild(del);
+        }
+        card.appendChild(hdr);
+        procs.forEach(proc => {
+          const item = document.createElement("div");
+          item.className = "proc-item" + (proc.id === state.activeProcessId ? " active" : "");
+          item.textContent = proc.name;
+          item.onclick = () => {
+            state.activeProcessId = proc.id;
+            selectedNodeId = null;
+            selectedEdgeId = null;
+            renderAll();
+          };
+          card.appendChild(item);
+        });
+        list.appendChild(card);
+      });
+    }
+
+    function renderCanvas() {
+      const proc = getActiveProcess();
+      const group = state.groups.find(g => g.id === proc?.groupId) || state.groups[0];
+      document.getElementById("breadcrumb").textContent = `${group?.name || "Group"} / ${proc?.name || "None"}`;
+      document.getElementById("migrationTag").textContent = state.migratedFrom ? `(Migrated from v${state.migratedFrom})` : "";
+
+      const nodesLayer = document.getElementById("nodesLayer");
+      const edgesLayer = document.getElementById("edgesLayer");
+      nodesLayer.innerHTML = "";
+      edgesLayer.innerHTML = "";
+
+      if (!proc) return;
+      proc.graph = proc.graph || { nodes: [], edges: [] };
+      const { nodes, edges } = proc.graph;
+
+      document.getElementById("statsText").textContent =
+        `Groups: ${state.groups.length} | Processes: ${state.processes.length} | Nodes: ${nodes.length} | Flows: ${edges.length}`;
+
+      document.getElementById("elementList").innerHTML = nodes.length
+        ? nodes.map(n => `<div>• ${n.name} <span style="opacity:.7">(${n.type})</span></div>`).join("")
+        : "No elements";
+
+      edges.forEach(e => {
+        const s = nodes.find(n => n.id === e.source);
+        const t = nodes.find(n => n.id === e.target);
+        if (!s || !t) return;
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        const x1 = s.x + (s.type === "task" ? 55 : 22);
+        const y1 = s.y + (s.type === "task" ? 30 : 0);
+        const x2 = t.x - (t.type === "task" ? 55 : 22);
+        const y2 = t.y + (t.type === "task" ? 30 : 0);
+        path.setAttribute("d", `M ${x1} ${y1} L ${x2} ${y2}`);
+        path.setAttribute("class", "edge-line" + (selectedEdgeId === e.id ? " selected" : ""));
+        path.setAttribute("marker-end", "url(#arrow)");
+        path.onclick = (ev) => {
+          ev.stopPropagation();
+          selectedEdgeId = e.id;
+          selectedNodeId = null;
+          renderCanvas();
+          renderInspector();
+        };
+        edgesLayer.appendChild(path);
+      });
+
+      nodes.forEach(n => {
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", "node-group" + (selectedNodeId === n.id ? " selected" : ""));
+        g.style.cursor = activeTool === "connect" ? "crosshair" : "grab";
+
+        if (n.type === "startEvent" || n.type === "endEvent") {
+          const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          c.setAttribute("cx", n.x); c.setAttribute("cy", n.y); c.setAttribute("r", 22);
+          c.setAttribute("class", "node-shape");
+          if (n.type === "endEvent") c.setAttribute("stroke-width", "4");
+          g.appendChild(c);
+        } else if (n.type === "gateway") {
+          const p = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+          p.setAttribute("points", `${n.x},${n.y - 26} ${n.x + 26},${n.y} ${n.x},${n.y + 26} ${n.x - 26},${n.y}`);
+          p.setAttribute("class", "node-shape");
+          g.appendChild(p);
+        } else {
+          const r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+          r.setAttribute("x", n.x - 55); r.setAttribute("y", n.y); r.setAttribute("width", 110); r.setAttribute("height", 60); r.setAttribute("rx", 8);
+          r.setAttribute("class", "node-shape");
+          g.appendChild(r);
+        }
+
+        const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        t.setAttribute("x", n.x);
+        t.setAttribute("y", n.type === "task" ? n.y + 34 : n.y + 42);
+        t.setAttribute("class", "node-label");
+        t.textContent = n.name;
+        g.appendChild(t);
+
+        g.onmousedown = (ev) => {
+          ev.stopPropagation();
+          if (activeTool === "connect") {
+            if (!connectSourceId) {
+              connectSourceId = n.id;
+              selectedNodeId = n.id;
+              showToast(`Select target element to connect from ${n.name}`);
+            } else if (connectSourceId !== n.id) {
+              snapshotUndo();
+              proc.graph.edges.push({ id: `Flow_${Date.now()}`, source: connectSourceId, target: n.id, name: "" });
+              proc.xml = graphToBpmnXml(proc);
+              connectSourceId = null;
+              persist();
+              renderAll();
+            }
+            return;
+          }
+          selectedNodeId = n.id;
+          selectedEdgeId = null;
+          draggingNode = { node: n, startX: ev.clientX, startY: ev.clientY, origX: n.x, origY: n.y, moved: false };
+          renderCanvas();
+          renderInspector();
+        };
+
+        nodesLayer.appendChild(g);
+      });
+    }
+
+    function renderInspector() {
+      const proc = getActiveProcess();
+      const empty = document.getElementById("inspectorEmpty");
+      const form = document.getElementById("inspectorForm");
+      const owlBox = document.getElementById("owlPreview");
+
+      const node = proc?.graph?.nodes?.find(n => n.id === selectedNodeId);
+      if (!node) {
+        empty.style.display = "block";
+        form.style.display = "none";
+      } else {
+        empty.style.display = "none";
+        form.style.display = "block";
+        proc.annotations = proc.annotations || {};
+        const ann = proc.annotations[node.id] || { scope: "process", domainClass: "", comment: "", customProps: [] };
+        document.getElementById("propId").value = node.id;
+        document.getElementById("propName").value = node.name;
+        document.getElementById("propScope").value = ann.scope || "process";
+        document.getElementById("propDomainClass").value = ann.domainClass || "";
+        document.getElementById("propComment").value = ann.comment || "";
+      }
+
+      const base = state.baseIri || "https://w3id.org/epos/ontology/v5#";
+      const ttl = [
+        `@prefix owl: <http://www.w3.org/2002/07/owl#> .`,
+        `@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .`,
+        `@prefix epos: <${base}> .`,
+        ``,
+        `epos:Project_${sanitizeId(state.projectName)} a owl:Ontology ;`,
+        `  rdfs:label "${escapeTurtle(state.projectName)}" .`,
+        ...(proc?.graph?.nodes || []).map(n => {
+          const ann = proc.annotations?.[n.id] || {};
+          const cls = ann.domainClass ? ann.domainClass : "epos:ProcessElement";
+          return `
+epos:${sanitizeId(n.id)} a ${cls} ;
+  rdfs:label "${escapeTurtle(n.name)}" .`;
+        })
+      ].join("
+");
+      owlBox.textContent = ttl;
+    }
+
+    function sanitizeId(s) { return String(s || "Item").replace(/[^A-Za-z0-9_-]/g, "_"); }
+    function escapeTurtle(s) { return String(s || "").replace(/"/g, '\"'); }
+
+    function renderAll() {
+      renderHierarchy();
+      renderCanvas();
+      renderInspector();
+    }
+
+    // Canvas mouse/creation events
+    const svg = document.getElementById("bpmnCanvas");
+    svg.onclick = (ev) => {
+      const proc = getActiveProcess();
+      if (!proc) return;
+      const pt = svg.createSVGPoint();
+      pt.x = ev.clientX; pt.y = ev.clientY;
+      const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
+      if (["startEvent", "task", "gateway", "endEvent"].includes(activeTool)) {
+        snapshotUndo();
+        const id = `${activeTool === "task" ? "Activity" : "Event"}_${Date.now().toString().slice(-5)}`;
+        const label = activeTool === "task" ? "New Task" : activeTool === "gateway" ? "Decision" : activeTool === "startEvent" ? "Start" : "End";
+        proc.graph.nodes.push({ id, type: activeTool, name: label, x: Math.round(loc.x), y: Math.round(loc.y) });
+        proc.xml = graphToBpmnXml(proc);
+        selectedNodeId = id;
+        activeTool = "select";
+        document.querySelectorAll(".tool-btn").forEach(b => b.classList.toggle("active", b.dataset.tool === "select"));
+        persist();
+        renderAll();
+      } else {
+        selectedNodeId = null;
+        selectedEdgeId = null;
+        connectSourceId = null;
+        renderCanvas();
+        renderInspector();
+      }
+    };
+
+    window.addEventListener("mousemove", (ev) => {
+      if (!draggingNode) return;
+      const dx = ev.clientX - draggingNode.startX;
+      const dy = ev.clientY - draggingNode.startY;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
+        if (!draggingNode.moved) snapshotUndo();
+        draggingNode.moved = true;
+      }
+      draggingNode.node.x = Math.round(draggingNode.origX + dx);
+      draggingNode.node.y = Math.round(draggingNode.origY + dy);
+      renderCanvas();
+    });
+
+    window.addEventListener("mouseup", () => {
+      if (draggingNode?.moved) {
+        const proc = getActiveProcess();
+        if (proc) proc.xml = graphToBpmnXml(proc);
+        persist();
+      }
+      draggingNode = null;
+    });
+
+    // Inspector edits
+    ["propName", "propScope", "propDomainClass", "propComment"].forEach(id => {
+      document.getElementById(id).oninput = () => {
+        const proc = getActiveProcess();
+        const node = proc?.graph?.nodes?.find(n => n.id === selectedNodeId);
+        if (!proc || !node) return;
+        node.name = document.getElementById("propName").value;
+        proc.annotations = proc.annotations || {};
+        proc.annotations[node.id] = {
+          scope: document.getElementById("propScope").value,
+          domainClass: document.getElementById("propDomainClass").value,
+          comment: document.getElementById("propComment").value,
+          customProps: []
+        };
+        proc.xml = graphToBpmnXml(proc);
+        persist();
+        renderCanvas();
+        renderInspector();
+      };
+    });
+
+    // Menus
+    document.querySelectorAll(".menu-btn").forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const targetId = `menu-${btn.dataset.menu}`;
+        document.querySelectorAll(".dropdown").forEach(d => d.classList.toggle("open", d.id === targetId && !d.classList.contains("open")));
+      };
+    });
+    document.addEventListener("click", () => document.querySelectorAll(".dropdown").forEach(d => d.classList.remove("open")));
+
+    // Palette
+    document.querySelectorAll(".tool-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeTool = btn.dataset.tool;
+        connectSourceId = null;
+        document.querySelectorAll(".tool-btn").forEach(b => b.classList.toggle("active", b === btn));
+      };
+    });
+
+    // File actions
+    document.getElementById("actNew").onclick = () => {
+      state = createCleanCallCenterProject();
+      selectedNodeId = null;
+      selectedEdgeId = null;
+      undoStack = [];
+      persist();
+      renderAll();
+      showToast("New Project initialized: CallCenter_Support (Core Enterprise Process / Main Process)");
+    };
+
+    const fileInput = document.getElementById("fileInput");
+    document.getElementById("actOpen").onclick = () => { fileInput.value = ""; fileInput.click(); };
+    fileInput.onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const raw = JSON.parse(await file.text());
+        state = normalizeProjectPayload(raw);
+        selectedNodeId = null;
+        selectedEdgeId = null;
+        undoStack = [];
+        persist();
+        renderAll();
+        showToast(state.migratedFrom ? `Opened & migrated v${state.migratedFrom} project: ${state.projectName}` : `Opened: ${state.projectName}`);
+      } catch (err) {
+        showToast(`Failed to open project: ${err.message}`);
+      }
+    };
+
+    function downloadText(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("actSave").onclick = () => {
+      const payload = { ...state, version: "5.1.1" };
+      downloadText(`${state.projectName || "project"}.proj.json`, JSON.stringify(payload, null, 2), "application/json");
+    };
+    document.getElementById("actExportXml").onclick = () => {
+      const proc = getActiveProcess();
+      if (!proc) return;
+      downloadText(`${proc.name || "process"}.bpmn`, graphToBpmnXml(proc), "application/xml");
+    };
+    document.getElementById("actExportOwl").onclick = () => {
+      downloadText(`${state.projectName || "ontology"}.ttl`, document.getElementById("owlPreview").textContent, "text/turtle");
+    };
+
+    // Edit / Insert / View actions
+    document.getElementById("actUndo").onclick = () => {
+      const prev = undoStack.pop();
+      if (!prev) return showToast("Nothing to undo");
+      state = JSON.parse(prev);
+      persist();
+      renderAll();
+    };
+    document.getElementById("actDeleteSelected").onclick = () => {
+      const proc = getActiveProcess();
+      if (!proc) return;
+      snapshotUndo();
+      if (selectedNodeId) {
+        proc.graph.nodes = proc.graph.nodes.filter(n => n.id !== selectedNodeId);
+        proc.graph.edges = proc.graph.edges.filter(e => e.source !== selectedNodeId && e.target !== selectedNodeId);
+        selectedNodeId = null;
+      } else if (selectedEdgeId) {
+        proc.graph.edges = proc.graph.edges.filter(e => e.id !== selectedEdgeId);
+        selectedEdgeId = null;
+      }
+      proc.xml = graphToBpmnXml(proc);
+      persist();
+      renderAll();
+    };
+    document.getElementById("actClearCanvas").onclick = () => {
+      const proc = getActiveProcess();
+      if (!proc) return;
+      snapshotUndo();
+      proc.graph = { nodes: [], edges: [] };
+      proc.xml = graphToBpmnXml(proc);
+      selectedNodeId = null;
+      persist();
+      renderAll();
+    };
+    document.getElementById("actInsStart").onclick = () => { activeTool = "startEvent"; showToast("Click canvas to place Start Event"); };
+    document.getElementById("actInsTask").onclick = () => { activeTool = "task"; showToast("Click canvas to place User Task"); };
+    document.getElementById("actInsGateway").onclick = () => { activeTool = "gateway"; showToast("Click canvas to place Gateway"); };
+    document.getElementById("actInsEnd").onclick = () => { activeTool = "endEvent"; showToast("Click canvas to place End Event"); };
+
+    document.getElementById("actToggleInspector").onclick = () => {
+      document.getElementById("workspace").classList.toggle("inspector-hidden");
+    };
+    const modal = document.getElementById("modal");
+    document.getElementById("closeModalBtn").onclick = () => modal.classList.remove("open");
+    document.getElementById("actViewXml").onclick = () => {
+      const proc = getActiveProcess();
+      document.getElementById("modalTitle").textContent = `BPMN 2.0 XML — ${proc?.name || ""}`;
+      document.getElementById("modalContent").textContent = proc ? graphToBpmnXml(proc) : "";
+      modal.classList.add("open");
+    };
+    document.getElementById("actViewOwl").onclick = () => {
+      document.getElementById("modalTitle").textContent = `OWL/RDF Turtle — ${state.projectName}`;
+      document.getElementById("modalContent").textContent = document.getElementById("owlPreview").textContent;
+      modal.classList.add("open");
+    };
+
+    // Sidebar inputs
+    document.getElementById("umbrellaInput").oninput = (e) => { state.umbrellaName = e.target.value; state.projectName = e.target.value; persist(); };
+    document.getElementById("baseIriInput").oninput = (e) => { state.baseIri = e.target.value; persist(); renderInspector(); };
+    document.getElementById("addGroupBtn").onclick = () => {
+      const name = prompt("Group name:");
+      if (!name) return;
+      snapshotUndo();
+      state.groups.push({ id: `grp-${Date.now()}`, name, iri: `${state.baseIri}Group_${encodeURIComponent(name)}` });
+      persist();
+      renderAll();
+    };
+    document.getElementById("addProcessBtn").onclick = () => {
+      const name = prompt("Process name:");
+      if (!name) return;
+      snapshotUndo();
+      const g = state.groups[0];
+      const id = `proc-${Date.now()}`;
+      state.processes.push({
+        id, group: g.name, groupId: g.id, name,
+        processIri: `${state.baseIri}Process_${id}`,
+        xml: defaultBpmnXml(id, name),
+        annotations: {},
+        graph: { nodes: [{ id: "Start_1", type: "startEvent", name: "Start", x: 220, y: 240 }], edges: [] }
+      });
+      state.activeProcessId = id;
+      persist();
+      renderAll();
+    };
+
+    renderAll();
+  </script>
+</body>
+</html>

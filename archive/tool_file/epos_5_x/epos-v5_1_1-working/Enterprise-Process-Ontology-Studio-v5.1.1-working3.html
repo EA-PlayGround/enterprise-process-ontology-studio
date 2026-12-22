@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enterprise Process Ontology Studio (by Yasen) — v5.1.1</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --panel: #ffffff;
+      --border: #dce3ec;
+      --text: #182230;
+      --muted: #5c6b7f;
+      --accent: #0f62fe;
+      --accent-soft: #e8f0fe;
+      --danger: #c62828;
+      --toast-bg: #101826;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      height: 48px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+    .badge {
+      font-size: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .menu { display: flex; gap: 6px; position: relative; }
+    .menu-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .menu-btn:hover { background: var(--bg); border-color: var(--border); }
+    .dropdown {
+      position: absolute;
+      top: 36px;
+      left: 0;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+      min-width: 190px;
+      padding: 4px;
+      display: none;
+      z-index: 50;
+    }
+    .dropdown.open { display: block; }
+    .dropdown button {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .dropdown button:hover { background: var(--accent-soft); color: var(--accent); }
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      min-height: 0;
+    }
+    aside {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 14px;
+      overflow-y: auto;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 14px 0 6px;
+      text-transform: uppercase;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .group-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      margin-top: 8px;
+      background: #fafbfd;
+    }
+    .group-header { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 13px; }
+    .proc-item {
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-sm {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: 5px;
+      padding: 3px 7px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .btn-danger { color: var(--danger); border-color: #f3c6c6; }
+    main {
+      padding: 18px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .canvas-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      min-height: 360px;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      overflow: auto;
+      max-height: 260px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--toast-bg);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>Enterprise Process Ontology Studio (by Yasen)</span>
+      <span class="badge">v5.1.1</span>
+    </div>
+    <div class="menu">
+      <button class="menu-btn" id="fileMenuBtn">File ▾</button>
+      <div class="dropdown" id="fileDropdown">
+        <button id="newProjectBtn">New Project</button>
+        <button id="openProjectBtn">Open Project (.proj.json)</button>
+        <button id="saveProjectBtn">Save Project (.proj.json)</button>
+      </div>
+      <input type="file" id="projectFileInput" accept=".json,.proj.json" style="display:none" />
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside>
+      <div class="section-title">Project Umbrella</div>
+      <input type="text" id="umbrellaInput" />
+
+      <div class="section-title">Base Ontology IRI</div>
+      <input type="text" id="baseIriInput" />
+
+      <div class="section-title">Process Hierarchy</div>
+      <div style="display:flex; gap:6px; margin-bottom:8px;">
+        <button class="btn-sm" id="addGroupBtn">+ Group</button>
+        <button class="btn-sm" id="addProcessBtn">+ Process</button>
+      </div>
+      <div id="hierarchyContainer"></div>
+    </aside>
+
+    <main>
+      <div class="canvas-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong id="activeBreadcrumb">Core Enterprise Process / Main Process</strong>
+          <span id="migrationNotice" style="font-size:12px; color:var(--muted);"></span>
+        </div>
+        <div id="diagramSummary" style="font-size:13px; color:var(--muted); margin-bottom:10px;"></div>
+        <pre id="xmlPreview"></pre>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "epos_v511_project";
+
+    function createDefaultNewProject() {
+      const groupId = "grp-core";
+      const procId = "proc-main";
+      return {
+        version: "5.1.1",
+        schema: "epos-project",
+        projectName: "CallCenter_Support",
+        umbrellaName: "CallCenter_Support",
+        baseIri: "https://w3id.org/epos/ontology/v5#",
+        groups: [{ id: groupId, name: "Core Enterprise Process", iri: "https://w3id.org/epos/ontology/v5#Group_Core-Enterprise-Process" }],
+        processes: [
+          {
+            id: procId,
+            group: "Core Enterprise Process",
+            groupId,
+            name: "Main Process",
+            processIri: "https://w3id.org/epos/ontology/v5#Process_Main-Process",
+            xml: `<?xml version="1.0" encoding="UTF-8"?>\n<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" id="Defs_Main">\n  <bpmn:process id="Process_Main" name="Main Process" isExecutable="true">\n    <bpmn:startEvent id="Start_1" name="Start" />\n  </bpmn:process>\n</bpmn:definitions>`,
+            annotations: {}
+          }
+        ],
+        diagrams: [],
+        domainClasses: [],
+        activeProcessId: procId,
+        migratedFrom: null
+      };
+    }
+
+    /**
+     * Backward-compatible importer for legacy v4.x project files (e.g., VFS-Global-Retail-Operating-Standards.proj.json)
+     * that use `diagrams` + `ontologyGroups` instead of `processes` + `groups`.
+     */
+    function normalizeProjectPayload(raw) {
+      if (!raw || typeof raw !== "object") {
+        throw new Error("Invalid project file: JSON root must be an object.");
+      }
+      const hasProcesses = Array.isArray(raw.processes);
+      const hasDiagrams = Array.isArray(raw.diagrams);
+      if (!hasProcesses && !hasDiagrams) {
+        throw new Error("Invalid project file: missing processes array (and no legacy diagrams array found).");
+      }
+
+      const sourceGroups = Array.isArray(raw.groups)
+        ? raw.groups
+        : Array.isArray(raw.ontologyGroups)
+          ? raw.ontologyGroups
+          : [];
+
+      const groups = sourceGroups.map((g, idx) => ({
+        id: g.id || `grp-${idx + 1}`,
+        name: g.name || "Core Enterprise Process",
+        iri: g.iri || `${raw.baseIri || "https://w3id.org/epos/ontology/v5#"}Group_${encodeURIComponent(g.name || "Group")}`
+      }));
+
+      const fallbackGroup = groups[0] || {
+        id: "grp-core",
+        name: "Core Enterprise Process",
+        iri: "https://w3id.org/epos/ontology/v5#Group_Core-Enterprise-Process"
+      };
+      if (groups.length === 0) groups.push(fallbackGroup);
+
+      const rawItems = hasProcesses ? raw.processes : raw.diagrams;
+      const processes = rawItems.map((item, idx) => {
+        const matchedGroup =
+          groups.find(g => g.id === item.groupId) ||
+          groups.find(g => g.name === item.group) ||
+          fallbackGroup;
+        return {
+          id: item.id || `proc-${idx + 1}`,
+          group: matchedGroup.name,
+          groupId: matchedGroup.id,
+          name: item.name || `Process_${idx + 1}`,
+          processIri: item.processIri || `${raw.baseIri || "https://w3id.org/epos/ontology/v5#"}Process_${idx + 1}`,
+          xml: item.xml || "",
+          annotations: item.annotations || {}
+        };
+      });
+
+      const projectName = raw.projectName || raw.umbrellaName || "Untitled_Project";
+      return {
+        version: "5.1.1",
+        schema: "epos-project",
+        projectName,
+        umbrellaName: projectName,
+        baseIri: raw.baseIri || "https://w3id.org/epos/ontology/v5#",
+        groups,
+        processes,
+        diagrams: processes,
+        domainClasses: Array.isArray(raw.domainClasses) ? raw.domainClasses : [],
+        activeProcessId: processes[0]?.id || null,
+        migratedFrom: !hasProcesses && hasDiagrams ? (raw.version || "4.x") : null
+      };
+    }
+
+    let state = createDefaultNewProject();
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 3600);
+    }
+
+    function persist() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function render() {
+      document.getElementById("umbrellaInput").value = state.umbrellaName;
+      document.getElementById("baseIriInput").value = state.baseIri;
+
+      const container = document.getElementById("hierarchyContainer");
+      container.innerHTML = "";
+      state.groups.forEach(group => {
+        const card = document.createElement("div");
+        card.className = "group-card";
+        const procs = state.processes.filter(p => p.groupId === group.id || p.group === group.name);
+        const header = document.createElement("div");
+        header.className = "group-header";
+        header.innerHTML = `<span>${group.name} (${procs.length})</span>`;
+        if (state.groups.length > 1) {
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn-sm btn-danger";
+          delBtn.textContent = "×";
+          delBtn.onclick = () => {
+            state.groups = state.groups.filter(g => g.id !== group.id);
+            state.processes = state.processes.filter(p => p.groupId !== group.id && p.group !== group.name);
+            if (!state.processes.some(p => p.id === state.activeProcessId)) {
+              state.activeProcessId = state.processes[0]?.id || null;
+            }
+            persist();
+            render();
+          };
+          header.appendChild(delBtn);
+        }
+        card.appendChild(header);
+
+        procs.forEach(proc => {
+          const item = document.createElement("div");
+          item.className = "proc-item";
+          item.textContent = proc.name;
+          item.onclick = () => { state.activeProcessId = proc.id; render(); };
+          card.appendChild(item);
+        });
+        container.appendChild(card);
+      });
+
+      const active = state.processes.find(p => p.id === state.activeProcessId) || state.processes[0];
+      const activeGroup = state.groups.find(g => g.id === active?.groupId) || state.groups[0];
+      document.getElementById("activeBreadcrumb").textContent =
+        `${activeGroup?.name || "Group"} / ${active?.name || "None"}`;
+      document.getElementById("migrationNotice").textContent =
+        state.migratedFrom ? `Migrated from v${state.migratedFrom} (diagrams → processes)` : "";
+      document.getElementById("diagramSummary").textContent =
+        `Project: ${state.projectName} | Groups: ${state.groups.length} | Processes: ${state.processes.length}`;
+      document.getElementById("xmlPreview").textContent = active?.xml || "(No BPMN XML)";
+    }
+
+    // Menu wiring
+    const fileMenuBtn = document.getElementById("fileMenuBtn");
+    const fileDropdown = document.getElementById("fileDropdown");
+    fileMenuBtn.onclick = () => fileDropdown.classList.toggle("open");
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".menu")) fileDropdown.classList.remove("open");
+    });
+
+    document.getElementById("newProjectBtn").onclick = () => {
+      fileDropdown.classList.remove("open");
+      state = createDefaultNewProject();
+      persist();
+      render();
+      showToast("Created new project: CallCenter_Support");
+    };
+
+    const fileInput = document.getElementById("projectFileInput");
+    document.getElementById("openProjectBtn").onclick = () => {
+      fileDropdown.classList.remove("open");
+      fileInput.value = "";
+      fileInput.click();
+    };
+
+    fileInput.onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const raw = JSON.parse(text);
+        state = normalizeProjectPayload(raw);
+        persist();
+        render();
+        showToast(
+          state.migratedFrom
+            ? `Opened & migrated v${state.migratedFrom} project: ${state.projectName}`
+            : `Opened project: ${state.projectName}`
+        );
+      } catch (err) {
+        showToast(`Failed to open project: ${err.message}`);
+      }
+    };
+
+    document.getElementById("saveProjectBtn").onclick = () => {
+      fileDropdown.classList.remove("open");
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${state.projectName || "project"}.proj.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById("umbrellaInput").oninput = (e) => {
+      state.umbrellaName = e.target.value;
+      state.projectName = e.target.value;
+      persist();
+    };
+    document.getElementById("baseIriInput").oninput = (e) => {
+      state.baseIri = e.target.value;
+      persist();
+    };
+    document.getElementById("addGroupBtn").onclick = () => {
+      const name = prompt("Group name:");
+      if (!name) return;
+      state.groups.push({ id: `grp-${Date.now()}`, name, iri: `${state.baseIri}Group_${encodeURIComponent(name)}` });
+      persist();
+      render();
+    };
+    document.getElementById("addProcessBtn").onclick = () => {
+      const name = prompt("Process name:");
+      if (!name) return;
+      const g = state.groups[0];
+      const id = `proc-${Date.now()}`;
+      state.processes.push({ id, group: g.name, groupId: g.id, name, processIri: `${state.baseIri}Process_${id}`, xml: "", annotations: {} });
+      state.activeProcessId = id;
+      persist();
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>
