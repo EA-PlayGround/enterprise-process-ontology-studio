@@ -4,7 +4,7 @@
 
 *Connecting BPMN, Ontology and Knowledge Graphs to Build Executable Enterprise Knowledge*
 
-[![Version](https://img.shields.io/badge/version-v5.0-0284c7)](https://github.com/EA-PlayGround/enterprise-process-ontology-studio/releases/tag/v5_0)
+[![Version](https://img.shields.io/badge/version-v5.2.1-0284c7)](https://github.com/EA-PlayGround/enterprise-process-ontology-studio/releases/tag/EPOS_v5.2.1)
 ![License](https://img.shields.io/badge/license-GPL--3.0--or--later-10b981)
 [![BPMN 2.0 Compliant](https://img.shields.io/badge/Standard-OMG%20BPMN%202.0-f59e0b.svg)](https://www.omg.org/spec/BPMN/20100524/MODEL)
 [![Semantic Web](https://img.shields.io/badge/OWL%2FRDF-Turtle%20%7C%20RDF%2FXML-8b5cf6)
