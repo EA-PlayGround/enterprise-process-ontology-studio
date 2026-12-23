@@ -4,6 +4,13 @@
 
 *Connecting BPMN, Ontology and Knowledge Graphs to Build Executable Enterprise Knowledge*
 
+[![Version](https://img.shields.io/badge/version-v5.0-0284c7)](https://github.com/EA-PlayGround/enterprise-process-ontology-studio/releases/tag/v5_0)
+![License](https://img.shields.io/badge/license-GPL--3.0--or--later-10b981)
+[![BPMN 2.0 Compliant](https://img.shields.io/badge/Standard-OMG%20BPMN%202.0-f59e0b.svg)](https://www.omg.org/spec/BPMN/20100524/MODEL)
+[![Semantic Web](https://img.shields.io/badge/OWL%2FRDF-Turtle%20%7C%20RDF%2FXML-8b5cf6)
+[![Powered by bpmn-js](https://img.shields.io/badge/Powered%20by-bpmn--js-orange.svg)](https://bpmn.io/toolkit/bpmn-js/)
+[![Download Enterprise Process Ontology Studio -EPOS](https://img.shields.io/sourceforge/dt/bpmn-modeling-playground.svg)](https://sourceforge.net/projects/bpmn-modeling-playground/files/latest/download)
+
 **Mission: To make semantic process engineering accessible, open, extensible, and interoperable.**
 
 **Enterprise Process Ontology Studio `v5.2.1`** (`enterprise_process_ontology_studio_v5_2_1.html`, patch release over `v5.2`) is a zero-backend, single-file workbench built on [`bpmn-js v17.11.1`](https://github.com/bpmn-io/bpmn-js) that unifies **OMG BPMN 2.0.2** process modeling, **OWL 2 / RDF** serialization (Turtle & RDF/XML), cross-process **Global Element Reuse**, hierarchy-aware semantic inspection, and interactive SVG knowledge-graph exploration.
