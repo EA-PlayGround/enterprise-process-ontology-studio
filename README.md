@@ -6,22 +6,23 @@
 
 **Mission: To make semantic process engineering accessible, open, extensible, and interoperable.**
 
-**Enterprise Process Ontology Studio `v5.2.2`** (`enterprise_process_ontology_studio_v5_2_2.html`, patch release over `v5.2.1`) is a zero-backend, single-file workbench built on [`bpmn-js v17.11.1`](https://github.com/bpmn-io/bpmn-js) that unifies **OMG BPMN 2.0.2** process modeling, **OWL 2 / RDF** serialization (Turtle & RDF/XML), cross-process **Global Element Reuse**, hierarchy-aware semantic inspection, and interactive SVG knowledge-graph exploration.
+**Enterprise Process Ontology Studio `v5.2.3`** (`enterprise_process_ontology_studio_v5_2_3.html`, patch release over `v5.2.2`) is a zero-backend, single-file workbench built on [`bpmn-js v17.11.1`](https://github.com/bpmn-io/bpmn-js) that unifies **OMG BPMN 2.0.2** process modeling, **OWL 2 / RDF** serialization (Turtle & RDF/XML), cross-process **Global Element Reuse**, hierarchy-aware semantic inspection, and interactive SVG knowledge-graph exploration.
 
-Building on the frozen `v5.0` semantic foundation, the `v5.1` `calledProcessId` / `calledElement` fix, the `v5.1.1` **Open Project...** deduplication, the **`v5.2`** feature release (**IRI Scope (`Process Specific` vs. `Ontology Global`)**, **multi-process `epos:Global_<Key>` hub serialization**, **pre-switch XML autosave**, **native OS File System Access API persistence**, and **clean `<project>.proj.json` filenames**), and **`v5.2.1`** mapping alignment, **`v5.2.2`** delivers global-hub reuse counter hardening, autosave race-condition prevention, native OS file-handle reset guards, a complete repository structure guide, and explicit upstream source references.
+Building on the frozen `v5.0` semantic foundation, the `v5.1` `calledProcessId` / `calledElement` fix, the `v5.1.1` **Open Project...** deduplication, the **`v5.2`** feature release (**IRI Scope (`Process Specific` vs. `Ontology Global`)**, **multi-process `epos:Global_<Key>` hub serialization**, **pre-switch XML autosave**, **native OS File System Access API persistence**, and **clean `<project>.proj.json` filenames**), **`v5.2.1`** mapping alignment, and **`v5.2.2`** global-hub reuse & autosave hardening, **`v5.2.3`** delivers synchronized **Active Diagram Elements** inspection, breadcrumb & process-tree parity, and custom `Base Ontology IRI (epos:)` continuity.
 
 ## Quick Access & Downloads
 
 | Channel | Description | Link | 
 | ----- | ----- | ----- | 
-| **Fix Release `v5.2.2` (Latest)** | Single-file workbench with `v5.2.2` persistence & global-hub fixes (`enterprise_process_ontology_studio_v5_2_2.html`) | Local / Release Artifact (`v5.2.2`) | 
+| **Fix Release `v5.2.3` (Latest)** | Single-file workbench with `v5.2.3` diagram/inspector sync & breadcrumb fixes (`enterprise_process_ontology_studio_v5_2_3.html`) | Local / Release Artifact (`v5.2.3`) | 
+| **Fix Release `v5.2.2`** | Single-file workbench with `v5.2.2` persistence & global-hub fixes (`enterprise_process_ontology_studio_v5_2_2.html`) | Local / Release Artifact (`v5.2.2`) | 
 | **Fix Release `v5.2.1`** | Single-file workbench with `v5.2.1` maintenance & mapping fixes (`enterprise_process_ontology_studio_v5_2_1.html`) | Local / Release Artifact (`v5.2.1`) | 
 | **Release `v5.2`** | Single-file workbench with Global Element Reuse & native OS Save/Open (`enterprise_process_ontology_studio_v5_2.html`) | Local / Release Artifact (`v5.2`) | 
 | **Quick Fix `v5.1.1`** | Deduplicated **Open Project...** single-file build (`enterprise_process_ontology_studio_v5_1_open_fixed.html`) | Release Artifact (`v5.1.1`) | 
 | **Release `v5.1`** | Single-file OWL 2 / RDF & BPMN 2.0 studio (`enterprise_process_ontology_studio_v5.1.html`) | [**GitHub Releases (`v5.1`)**](https://github.com/EA-PlayGround/enterprise-process-ontology-studio/releases/tag/v5_1) | 
 | **Previous Freeze (`v5.0`)** | Frozen baseline single-file workbench (`enterprise_process_ontology_studio_v5.0.html`) | [**GitHub Releases (`v5.0`)**](https://github.com/EA-PlayGround/enterprise-process-ontology-studio/releases/tag/v5_0) | 
 | **Offline Download** | Self-contained HTML builds and release archives on SourceForge | [**Download on SourceForge**](https://sourceforge.net/projects/bpmn-modeling-playground/files/latest/download) | 
-| **Docs & Release Artifacts** | Release notes, issue logs, dev logs, user guide, and mapping specs | [**`release_notes/RELEASE_NOTES_v5.2.2.md`**](release_notes/RELEASE_NOTES_v5.2.2.md) · [**`issue_logs/ISSUE_LOG_v5.2.2.md`**](issue_logs/ISSUE_LOG_v5.2.2.md) · [**`release_notes/RELEASE_NOTES_v5.2.1.md`**](release_notes/RELEASE_NOTES_v5.2.1.md) · [**`release_notes/RELEASE_NOTES_v5.2.md`**](release_notes/RELEASE_NOTES_v5.2.md) · [**`user_guide/USER_GUIDE_v5.2.md`**](user_guide/USER_GUIDE_v5.2.md) · [**`epos_v5_2_semantic_mapping_specification.md`**](epos_v5_2_semantic_mapping_specification.md) · [**`epos_v5_2_object_data_properties_definition_list.md`**](epos_v5_2_object_data_properties_definition_list.md) · [**`epos_v5_2_excel_ready_mapping_matrix.md`**](epos_v5_2_excel_ready_mapping_matrix.md) · [**`release_notes/RELEASE_NOTES_v5.1.1.md`**](release_notes/RELEASE_NOTES_v5.1.1.md) · [**`release_notes/RELEASE_NOTES_v5.1.md`**](release_notes/RELEASE_NOTES_v5.1.md) · [**`release_notes/RELEASE_NOTES_v5.0.md`**](release_notes/RELEASE_NOTES_v5.0.md) | 
+| **Docs & Release Artifacts** | Release notes, issue logs, dev logs, user guide, and mapping specs | [**`release_notes/RELEASE_NOTES_v5.2.3.md`**](release_notes/RELEASE_NOTES_v5.2.3.md) · [**`issue_logs/ISSUE_LOG_v5.2.3.md`**](issue_logs/ISSUE_LOG_v5.2.3.md) · [**`release_notes/RELEASE_NOTES_v5.2.2.md`**](release_notes/RELEASE_NOTES_v5.2.2.md) · [**`issue_logs/ISSUE_LOG_v5.2.2.md`**](issue_logs/ISSUE_LOG_v5.2.2.md) · [**`release_notes/RELEASE_NOTES_v5.2.1.md`**](release_notes/RELEASE_NOTES_v5.2.1.md) · [**`release_notes/RELEASE_NOTES_v5.2.md`**](release_notes/RELEASE_NOTES_v5.2.md) · [**`user_guide/USER_GUIDE_v5.2.md`**](user_guide/USER_GUIDE_v5.2.md) · [**`epos_v5_2_semantic_mapping_specification.md`**](epos_v5_2_semantic_mapping_specification.md) · [**`epos_v5_2_object_data_properties_definition_list.md`**](epos_v5_2_object_data_properties_definition_list.md) · [**`epos_v5_2_excel_ready_mapping_matrix.md`**](epos_v5_2_excel_ready_mapping_matrix.md) · [**`release_notes/RELEASE_NOTES_v5.1.1.md`**](release_notes/RELEASE_NOTES_v5.1.1.md) · [**`release_notes/RELEASE_NOTES_v5.1.md`**](release_notes/RELEASE_NOTES_v5.1.md) · [**`release_notes/RELEASE_NOTES_v5.0.md`**](release_notes/RELEASE_NOTES_v5.0.md) | 
 | **License & Notices** | Repository `LICENSE` (`GPL-3.0-or-later`) and `THIRD-PARTY-LICENSES.md` | [**`LICENSE`**](https://github.com/EA-PlayGround/process_modeling/blob/main/LICENSE) · [**`THIRD-PARTY-LICENSES.md`**](THIRD-PARTY-LICENSES.md) | 
 
 ## Repository Content Structure
@@ -33,10 +34,10 @@ enterprise-process-ontology-studio/
 ├── .github/                                            # GitHub workflows & FUNDING.yml
 ├── bpmn-semantic-mapping/                              # BPMN-to-OWL semantic mapping docs
 ├── img/                                                # Diagrams & roadmap images (e.g., EPOS 6.0 roadmap)
-├── issue_logs/                                         # Detailed findings & solutions logs (e.g., ISSUE_LOG_v5.2.2.md)
+├── issue_logs/                                         # Detailed findings & solutions logs (e.g., ISSUE_LOG_v5.2.3.md)
 ├── readme/                                             # Versioned README snapshots & history
 ├── ref/                                                # Reference materials & sample processes
-├── release_notes/                                      # Versioned release notes (v5.0 → v5.2.2)
+├── release_notes/                                      # Versioned release notes (v5.0 → v5.2.3)
 ├── tool_file/                                          # Archived / versioned studio HTML builds
 ├── user_guide/                                         # End-user modeling & persistence guides (v5.2+)
 ├── enterprise_process_ontology_studio.html             # Latest single-file EPOS workbench
@@ -48,7 +49,15 @@ enterprise-process-ontology-studio/
 └── LICENSE                                             # GPL-3.0-or-later license text
 ```
 
-## What's New in `v5.2.2`, `v5.2.1` & `v5.2` (plus `v5.1.1` & `v5.1`)
+## What's New in `v5.2.3`, `v5.2.2`, `v5.2.1` & `v5.2` (plus `v5.1.1` & `v5.1`)
+
+* **`v5.2.3` — Active Diagram Elements Sync & Breadcrumb Parity:**
+
+  * Synchronized the **Active Diagram Elements** inspector list and count with the active `bpmn-js` canvas on process switch and project load (`EPOS-523-01`).
+
+  * Verified breadcrumb parity (`ProcessGroup / Process`) and custom **Base Ontology IRI (`epos:`)** continuity across multi-process enterprise projects (e.g., `VFS_Global_Retail_Operating_Standards`).
+
+  * Updated the in-app header badge to `v5.2.3` and added [`issue_logs/ISSUE_LOG_v5.2.3.md`](issue_logs/ISSUE_LOG_v5.2.3.md) and [`release_notes/RELEASE_NOTES_v5.2.3.md`](release_notes/RELEASE_NOTES_v5.2.3.md).
 
 * **`v5.2.2` — Persistence Hardening, Global-Hub Sync & Repo Documentation:**
 
@@ -74,16 +83,16 @@ enterprise-process-ontology-studio/
 
 * **`v5.1` — `calledProcessId` & `calledElement` Semantic Fix:** Resolved `CallActivity` reference alignment between native BPMN 2.0 XML (`calledElement`) and OWL 2 / RDF (`epos:calledElementRef`).
 
-## Dual-Architecture Mapping: EKA & SKDL (Expanded for `v5.0` → `v5.2.2`)
+## Dual-Architecture Mapping: EKA & SKDL (Expanded for `v5.0` → `v5.2.3`)
 
-EPOS `v5.2.2` bridges operational BPMN 2.0.2 models into two complementary enterprise knowledge architectures. Since `v5.0`, semantic mapping has expanded from single-diagram class tagging into **multi-process identity scoping, cross-process graph hubs, and native BPMN-to-OWL property contracts**:
+EPOS `v5.2.3` bridges operational BPMN 2.0.2 models into two complementary enterprise knowledge architectures. Since `v5.0`, semantic mapping has expanded from single-diagram class tagging into **multi-process identity scoping, cross-process graph hubs, and native BPMN-to-OWL property contracts**:
 
-| Architectural Lens | Primary Role | How EPOS `v5.2.2` Maps to It | 
+| Architectural Lens | Primary Role | How EPOS `v5.2.3` Maps to It | 
 | ----- | ----- | ----- | 
-| **EKA (Enterprise Knowledge Architecture)** | Organizational semantics, governance umbrellas, shared enterprise participants, domain taxonomies, and cross-system traceability | Maps `ProjectUmbrella`, `ProcessGroup`, `BpmnProcess`, `LaneSet`/`Lane`, and 3-level `L1/L2/L3` OWL classes using `OP-001`–`OP-035` object properties and `DP-001`–`DP-028` data properties. **Enhanced in `v5.2`–`v5.2.2`:** shared enterprise actors (e.g., `Customer`, `Guarantor`) promoted to `Ontology Global` materialize as single canonical **`epos:Global_<Key>`** hub individuals connected to every process via `epos:referencesGlobalElement` / `epos:usedInProcess`, enabling enterprise-wide governance queries with synchronized reuse counts. | 
-| **SKDL (Semantic Knowledge & Decision / Execution Layer)** | Machine-consumable process contracts, composition boundaries, rollback/compensation semantics, and SPARQL/RAG graph traversal | Preserves strict BPMN 2.0.2 XML round-tripping, native `CallActivity` (`calledElement` → `epos:calledElementRef` with legacy `calledProcessId` fallback), sub-process nesting, boundary/compensation events, typed individuals (guarded against `owl:Thing` collapse), and **enhanced in `v5.2`–`v5.2.2`:** `epos:iriScope`, `epos:reuseCount`, and `epos:hasParticipantReference` so downstream reasoners and agents can traverse every process route converging on a shared entity. | 
+| **EKA (Enterprise Knowledge Architecture)** | Organizational semantics, governance umbrellas, shared enterprise participants, domain taxonomies, and cross-system traceability | Maps `ProjectUmbrella`, `ProcessGroup`, `BpmnProcess`, `LaneSet`/`Lane`, and 3-level `L1/L2/L3` OWL classes using `OP-001`–`OP-035` object properties and `DP-001`–`DP-028` data properties. **Enhanced in `v5.2`–`v5.2.3`:** shared enterprise actors (e.g., `Customer`, `Guarantor`) promoted to `Ontology Global` materialize as single canonical **`epos:Global_<Key>`** hub individuals connected to every process via `epos:referencesGlobalElement` / `epos:usedInProcess`, enabling enterprise-wide governance queries with synchronized reuse counts. | 
+| **SKDL (Semantic Knowledge & Decision / Execution Layer)** | Machine-consumable process contracts, composition boundaries, rollback/compensation semantics, and SPARQL/RAG graph traversal | Preserves strict BPMN 2.0.2 XML round-tripping, native `CallActivity` (`calledElement` → `epos:calledElementRef` with legacy `calledProcessId` fallback), sub-process nesting, boundary/compensation events, typed individuals (guarded against `owl:Thing` collapse), and **enhanced in `v5.2`–`v5.2.3`:** `epos:iriScope`, `epos:reuseCount`, and `epos:hasParticipantReference` so downstream reasoners and agents can traverse every process route converging on a shared entity. | 
 
-### How EKA & SKDL Mapping Evolved (`v5.0` → `v5.2.2`)
+### How EKA & SKDL Mapping Evolved (`v5.0` → `v5.2.3`)
 
 1. **`v5.0` (Taxonomy & Structural Baseline):** Introduced the 3-level EPOS `L1/L2/L3` class registry, `OP-001`–`OP-032`, `DP-001`–`DP-026`, `LaneSet`/`Lane` parity, and `owl:Thing` collapse guards.
 
@@ -94,6 +103,8 @@ EPOS `v5.2.2` bridges operational BPMN 2.0.2 models into two complementary enter
 4. **`v5.2.1` (Patch & Spec Alignment):** Hardened global-hub reuse synchronization, pre-switch autosave, and full documentation alignment with the Excel-ready mapping matrix.
 
 5. **`v5.2.2` (Hardening & Documentation Release):** Eliminated stale `epos:Global_<Key>` counts and autosave race conditions, reset native OS file handles across `New`/`Open`, and formalized the repo structure and upstream references.
+
+6. **`v5.2.3` (Current Release):** Synchronized **Active Diagram Elements** inspection with active canvas switches, verified breadcrumb & custom `Base Ontology IRI (epos:)` continuity, and confirmed full stability across all `v5.2` semantic mapping specs.
 
 ### How the Two Arcs Work Together
 
@@ -117,7 +128,7 @@ EPOS `v5.2.2` bridges operational BPMN 2.0.2 models into two complementary enter
 
 * **Native OS Project Persistence (`v5.2`+):** Direct in-place **Save** and native **Save As...** / **Open Project...** via the File System Access API (with download/file-input fallback), clean `<project>.proj.json` naming, and race-free pre-switch XML autosave.
 
-## Comprehensive Tool Development History (`v1.0` → `v5.2.2`)
+## Comprehensive Tool Development History (`v1.0` → `v5.2.3`)
 
  1. **`v1.0`–`v4.3` (Workbench Genesis):** Zero-backend `bpmn-js` canvas, split XML editing, multi-process projects, pools/lanes, subprocess/call-activity linking, and initial graph/RDF prototypes.
 
@@ -137,7 +148,9 @@ EPOS `v5.2.2` bridges operational BPMN 2.0.2 models into two complementary enter
 
  9. **`v5.2.1` (Patch Release):** Aligned mapping matrix documentation (`OP-001`–`OP-035`, `DP-001`–`DP-028`), hardened pre-switch autosave and file handle state, and stabilized multi-process `epos:Global_<Key>` Turtle / RDF/XML exports.
 
-10. **`v5.2.2` (Current Release):** Hardened deterministic `epos:Global_<Key>` reuse counting, eliminated debounced XML autosave race conditions on rapid process switching, ensured native OS file handles reset cleanly on `New`/`Open`, and added the repository structure and upstream source references.
+10. **`v5.2.2` (Hardening Release):** Hardened deterministic `epos:Global_<Key>` reuse counting, eliminated debounced XML autosave race conditions on rapid process switching, ensured native OS file handles reset cleanly on `New`/`Open`, and added the repository structure and upstream source references.
+
+11. **`v5.2.3` (Current Release):** Synchronized **Active Diagram Elements** inspection with active canvas switches, verified breadcrumb & custom `Base Ontology IRI (epos:)` continuity, and confirmed full compatibility with the `v5.2` semantic mapping specs.
 
 ## Keyboard Shortcuts
 
