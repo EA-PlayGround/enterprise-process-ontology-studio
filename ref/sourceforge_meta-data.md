@@ -1,5 +1,19 @@
 # Meta Data for SourceForge
 
+## Version 5.3
+
+Enterprise Process Ontology Studio (EPOS) is an open-source, zero-backend, single-file modeling and semantic architecture workbench built on bpmn-js v18.33.1 for OMG BPMN 2.0.2 process modeling and OWL 2 / RDF ontology engineering. Designed around Executable Knowledge Architecture (EKA) and the Semantic Knowledge Development Lifecycle (SKDL), it bridges operational process diagrams, enterprise knowledge graphs, and machine-consumable semantic contracts.
+
+What's New in v5.3 (Current Release):
+
+- Upgraded bpmn-js engine from v17.11.1 to v18.33.1 (latest BPMN 2.0.2 rendering & icon support)
+
+- Default light color scheme confirmed on startup
+
+- Removed redundant v5.1 badge from the Ontology Model Tree
+
+- Updated v5.3 metadata, README, and release notes (with special thanks to the bpmn-js team)
+
 ## Version 5.2.2
 
 ### Summary (Short Description - <= 1,000 chars>)
