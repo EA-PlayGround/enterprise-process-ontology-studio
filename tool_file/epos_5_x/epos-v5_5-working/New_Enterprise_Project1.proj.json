@@ -1,0 +1,147 @@
+{
+  "studioVersion": "5.5-working1",
+  "projectName": "New_Enterprise_Project",
+  "baseIri": "https://w3id.org/epos/ontology/v5#",
+  "processGroups": [
+    {
+      "id": "grp_core",
+      "name": "Core Enterprise Process",
+      "iri": "https://w3id.org/epos/ontology/v5#",
+      "owlClassL1": "Process Group",
+      "owlClassL2": "DomainGroup",
+      "owlClassL3": "ProcessGroup",
+      "doc": ""
+    },
+    {
+      "id": "grp_governance",
+      "name": "Governance & Risk",
+      "iri": "https://w3id.org/epos/ontology/v5#",
+      "owlClassL1": "Process Group",
+      "owlClassL2": "DomainGroup",
+      "owlClassL3": "ProcessGroup",
+      "doc": ""
+    }
+  ],
+  "domainClasses": [
+    "OrderEntity",
+    "FulfillmentStage",
+    "RegionalTaxRule",
+    "CreditAssessment"
+  ],
+  "processes": [
+    {
+      "id": "proc_1798209407186",
+      "name": "Main Process",
+      "groupId": "grp_core",
+      "isExecutable": false,
+      "processType": "None",
+      "doc": "",
+      "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<bpmn:definitions xmlns:bpmn=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" xmlns:bpmndi=\"http://www.omg.org/spec/BPMN/20100524/DI\" xmlns:dc=\"http://www.omg.org/spec/DD/20100524/DC\" xmlns:di=\"http://www.omg.org/spec/DD/20100524/DI\" id=\"Definitions_Blank\" targetNamespace=\"https://w3id.org/epos/bpmn/blank\">\n  <bpmn:collaboration id=\"Collaboration_16e1156\">\n    <bpmn:participant id=\"Participant_0ol9lad\" name=\"Pool 1\" processRef=\"Process_Blank\" />\n  </bpmn:collaboration>\n  <bpmn:process id=\"Process_Blank\" name=\"New Process\" isExecutable=\"false\">\n    <bpmn:laneSet id=\"LaneSet_0jjoc75\">\n      <bpmn:lane id=\"Lane_06q8crx\" name=\"Lane1\">\n        <bpmn:flowNodeRef>Activity_1kxj01g</bpmn:flowNodeRef>\n        <bpmn:flowNodeRef>StartEvent_Blank</bpmn:flowNodeRef>\n      </bpmn:lane>\n    </bpmn:laneSet>\n    <bpmn:startEvent id=\"StartEvent_Blank\" name=\"Start\">\n      <bpmn:outgoing>Flow_0sczrqa</bpmn:outgoing>\n    </bpmn:startEvent>\n    <bpmn:task id=\"Activity_1kxj01g\" name=\"Task 1\">\n      <bpmn:incoming>Flow_0sczrqa</bpmn:incoming>\n    </bpmn:task>\n    <bpmn:sequenceFlow id=\"Flow_0sczrqa\" sourceRef=\"StartEvent_Blank\" targetRef=\"Activity_1kxj01g\" />\n  </bpmn:process>\n  <bpmndi:BPMNDiagram id=\"BPMNDiagram_Blank\">\n    <bpmndi:BPMNPlane id=\"BPMNPlane_Blank\" bpmnElement=\"Collaboration_16e1156\">\n      <bpmndi:BPMNShape id=\"Participant_0ol9lad_di\" bpmnElement=\"Participant_0ol9lad\" isHorizontal=\"true\">\n        <dc:Bounds x=\"-995\" y=\"-275\" width=\"600\" height=\"250\" />\n        <bpmndi:BPMNLabel />\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"Lane_06q8crx_di\" bpmnElement=\"Lane_06q8crx\" isHorizontal=\"true\">\n        <dc:Bounds x=\"-965\" y=\"-275\" width=\"570\" height=\"250\" />\n        <bpmndi:BPMNLabel />\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"StartEvent_Blank_di\" bpmnElement=\"StartEvent_Blank\">\n        <dc:Bounds x=\"-753\" y=\"-223\" width=\"36\" height=\"36\" />\n        <bpmndi:BPMNLabel>\n          <dc:Bounds x=\"-747\" y=\"-187\" width=\"24\" height=\"14\" />\n        </bpmndi:BPMNLabel>\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"Activity_1kxj01g_di\" bpmnElement=\"Activity_1kxj01g\">\n        <dc:Bounds x=\"-595\" y=\"-245\" width=\"100\" height=\"80\" />\n        <bpmndi:BPMNLabel />\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNEdge id=\"Flow_0sczrqa_di\" bpmnElement=\"Flow_0sczrqa\">\n        <di:waypoint x=\"-717\" y=\"-205\" />\n        <di:waypoint x=\"-595\" y=\"-205\" />\n      </bpmndi:BPMNEdge>\n    </bpmndi:BPMNPlane>\n  </bpmndi:BPMNDiagram>\n</bpmn:definitions>\n"
+    },
+    {
+      "id": "proc_1798209468330",
+      "name": "new process",
+      "groupId": "grp_governance",
+      "isExecutable": false,
+      "processType": "None",
+      "doc": "",
+      "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<bpmn:definitions xmlns:bpmn=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" xmlns:bpmndi=\"http://www.omg.org/spec/BPMN/20100524/DI\" id=\"Definitions_Blank\" targetNamespace=\"https://w3id.org/epos/bpmn/blank\">\n  <bpmn:process id=\"Process_1myc5rm\" />\n  <bpmndi:BPMNDiagram id=\"BPMNDiagram_Blank\">\n    <bpmndi:BPMNPlane id=\"BPMNPlane_Blank\" bpmnElement=\"Process_1myc5rm\" />\n  </bpmndi:BPMNDiagram>\n</bpmn:definitions>\n"
+    }
+  ],
+  "mappings": {
+    "Lane_1lwssei": {
+      "owlClass": "Lane",
+      "mappingStatus": "Completed_v5.1",
+      "label": "Lane2",
+      "bpmnType": "bpmn:Lane",
+      "iriScope": "global",
+      "globalKey": "Lane2",
+      "computedIri": "https://w3id.org/epos/ontology/v5#Global_Lane2",
+      "parentPoolElementId": "Participant_0ol9lad",
+      "parentPoolLabel": "Pool 1",
+      "parentPoolGlobalKey": "Pool_1"
+    },
+    "Participant_0ol9lad": {
+      "owlClass": "ParticipantPool",
+      "mappingStatus": "Completed_v5.1",
+      "label": "Pool 1",
+      "bpmnType": "bpmn:Participant",
+      "iriScope": "global",
+      "globalKey": "Pool_1",
+      "computedIri": "https://w3id.org/epos/ontology/v5#Global_Pool_1"
+    },
+    "Participant_0vjtysw": {
+      "label": "Pool 1",
+      "bpmnType": "bpmn:Participant",
+      "owlClass": "ParticipantPool",
+      "iriScope": "global",
+      "globalKey": "Pool_1",
+      "computedIri": "https://w3id.org/epos/ontology/v5#Global_Pool_1"
+    },
+    "Lane_1sh68pz": {
+      "label": "Lane2",
+      "bpmnType": "bpmn:Lane",
+      "owlClass": "Lane",
+      "iriScope": "process",
+      "globalKey": "Lane2",
+      "computedIri": "https://w3id.org/epos/ontology/v5#proc_1798209468330_Lane2_Lane_1sh68pz",
+      "parentPoolElementId": "Participant_0vjtysw",
+      "parentPoolLabel": "Pool 1",
+      "parentPoolGlobalKey": "Pool_1"
+    },
+    "Lane_06um5cz": {
+      "label": "Lane2",
+      "bpmnType": "bpmn:Lane",
+      "owlClass": "Lane",
+      "iriScope": "global",
+      "globalKey": "Lane2",
+      "computedIri": "https://w3id.org/epos/ontology/v5#Global_Lane2",
+      "parentPoolElementId": "Participant_0vjtysw",
+      "parentPoolLabel": "Pool 1",
+      "parentPoolGlobalKey": "Pool_1"
+    },
+    "Lane_0lmhl6d": {
+      "label": "Lane2",
+      "bpmnType": "bpmn:Lane",
+      "owlClass": "Lane",
+      "iriScope": "process",
+      "globalKey": "Lane2",
+      "computedIri": "https://w3id.org/epos/ontology/v5#proc_1798209468330_Lane2_Lane_0lmhl6d",
+      "parentPoolElementId": "Participant_0vjtysw",
+      "parentPoolLabel": "Pool 1",
+      "parentPoolGlobalKey": "Pool_1"
+    },
+    "Lane_00cntoj": {
+      "label": "Lane2",
+      "bpmnType": "bpmn:Lane",
+      "owlClass": "Lane",
+      "iriScope": "global",
+      "globalKey": "Lane2",
+      "computedIri": "https://w3id.org/epos/ontology/v5#Global_Lane2",
+      "parentPoolElementId": "Participant_0vjtysw",
+      "parentPoolLabel": "Pool 1",
+      "parentPoolGlobalKey": "Pool_1"
+    },
+    "Lane_06q8crx": {
+      "owlClass": "Lane",
+      "mappingStatus": "Completed_v5.1",
+      "label": "Lane1",
+      "bpmnType": "bpmn:Lane",
+      "iriScope": "global",
+      "globalKey": "Lane1",
+      "computedIri": "https://w3id.org/epos/ontology/v5#Global_Lane1",
+      "parentPoolElementId": "Participant_0ol9lad",
+      "parentPoolLabel": "Pool 1",
+      "parentPoolGlobalKey": null
+    },
+    "Participant_12eht0p": {
+      "label": "Pool 1",
+      "bpmnType": "bpmn:Participant",
+      "owlClass": "ParticipantPool",
+      "iriScope": "global",
+      "globalKey": "Pool_1",
+      "computedIri": "https://w3id.org/epos/ontology/v5#Global_Pool_1"
+    }
+  },
+  "globalElements": {}
+}
